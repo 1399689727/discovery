@@ -72,8 +72,9 @@ func (server *Server)PostHosts() error {
 		err := server.postHost(url)
 		if err != nil {
 			fmt.Println(err.Error())
+			return err
 		}
-		return err
+
 	}
 	return nil
 }
