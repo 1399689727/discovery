@@ -28,7 +28,10 @@ func main() {
 	fmt.Println("update port monitor and get n9e updating branch")
 	// 生成待更新的n9e分支
 	category.Template = client.Template
-	category.GetServices()
+	err := category.GetServices()
+	if err != nil {
+		fmt.Println(err.Error())
+	}
 	category.SetBranchs()
 	category.Write(force)
 
