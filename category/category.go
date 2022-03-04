@@ -1,0 +1,89 @@
+package category
+
+import (
+	"os/exec"
+	"fmt"
+	"strings"
+	"strconv"
+)
+
+
+type Category struct {
+
+	Template    map[string]int	 // service port
+	Current     map[int]string	 // port    service
+	UpdateBranches []int
+
+}
+
+
+func (category *Category)Write(force bool) error {
+
+	// 需求1：组装端口告警
+	if force {
+		// 删除目录下的所有文件
+	}
+
+	// 生成新的文件
+
+	return nil
+}
+
+
+func (category *Category)SetBranchs() error {
+
+	// 需求2：生成需要插入的n9e branch的记录
+	var branch int
+	var current_db_map   map[string]int
+
+	// 去重
+	for _, db := range category.Current {
+		current_db_map[db] = 0
+	}
+
+	// 生成待更新的分支
+	for db, _ := range current_db_map {
+		branch = category.Template[db]
+		category.UpdateBranches = append(category.UpdateBranches, branch)
+	}
+
+	return nil
+
+}
+
+
+
+func  (category *Category)GetServices() error {
+
+
+
+
+	var out_byte []byte
+	var err error
+	var cmd *exec.Cmd
+	var out_str, db string
+	var out_slice, db_slice []string
+	var port int
+
+	// n9e_url = "https://n9e-cn.tigerbrokers.net/api/rdb/node/2323/resources/bind"
+
+	cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
+	if out_byte, err = cmd.Output(); err != nil {
+		fmt.Println(err)
+		return err
+	}
+	out_str = string(out_byte)
+	out_slice = strings.Split(out_str, "\n")
+
+	for _, value := range out_slice {
+
+		if len(value) > 0 {
+			db_slice = strings.Split(value, " ")
+			port, _ = strconv.Atoi(db_slice[0])
+			db = db_slice[1]
+			category.Current[port] = db
+		}
+	}
+	return nil
+
+}
