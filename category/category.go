@@ -80,7 +80,7 @@ func  (category *Category)GetServices() error {
 
 		if len(value) > 0 {
 			db_slice = strings.Split(value, " ")
-			port, _ = strconv.Atoi(db_slice[0])
+			port, _ = strconv.Atoi(strings.Split(db_slice[1], ":")[1])
 			db = db_slice[1]
 			fmt.Println("port:", port, "db:", db)
 			category.Current[port] = db
