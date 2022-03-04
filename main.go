@@ -2,9 +2,9 @@
 package main
 
 import (
-"fmt"
-"github.com/1399689727/n9e_register/n9e"
-"github.com/1399689727/n9e_register/category"
+	"fmt"
+	"git.tigerbrokers.net/sunlong/discovery/n9e"
+	"git.tigerbrokers.net/sunlong/discovery/category"
 )
 
 
