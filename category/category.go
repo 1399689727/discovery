@@ -34,7 +34,7 @@ func (category *Category)SetBranchs() error {
 
 	// 需求2：生成需要插入的n9e branch的记录
 	var branch int
-	var current_db_map   map[string]int
+	current_db_map := make(map[string]int)
 
 	// 去重
 	for _, db := range category.Current {
