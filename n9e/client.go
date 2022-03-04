@@ -9,16 +9,12 @@ import (
 	"strconv"
 )
 
-type Host struct {
-	FIELD string
-	ITEMS []string
-}
 
 
 type Server struct {
 	Template          map[string]int
 	Token			  string
-	Hosts             *Host
+	Hosts             map[string]interface{}
 	PrefixURL         string
 	PostfixURL        string
 	UpdateBranches       []int
@@ -42,9 +38,10 @@ func (server *Server)SetEnv(env string, ip string) error {
 		}
 		server.Token = "acdbc1a1e4ac98f9ec21ba67f96079b5"
 
-		host := &Host{}
-		host.FIELD = "ident"
-		host.ITEMS = []string{ip}
+		host := make(map[string]interface{})
+
+		host["FIELD"] = "ident"
+		host["ITEMS"] = []string{ip,}
 		server.Hosts = host
 		fmt.Println("hosts:", server.Hosts)
 	} else if env == "us" {
