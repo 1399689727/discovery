@@ -42,10 +42,10 @@ func (server *Server)SetEnv(env string, ip string) error {
 		}
 		server.Token = "acdbc1a1e4ac98f9ec21ba67f96079b5"
 
-		server.Hosts = Host{
-			FIELD: "ident",
-			ITEMS: []string{ip},
-		}
+		host := Host{}
+		host.FIELD = "ident"
+		host.ITEMS = []string{ip}
+		server.Hosts = host
 		fmt.Println("hosts:", server.Hosts)
 	} else if env == "us" {
 
