@@ -44,7 +44,10 @@ func (category *Category)SetBranchs() error {
 	// 生成待更新的分支
 	for db, _ := range current_db_map {
 		branch = category.Template[db]
-		category.UpdateBranches = append(category.UpdateBranches, branch)
+		if branch > 0 {
+			fmt.Println("branch:", branch)
+			category.UpdateBranches = append(category.UpdateBranches, branch)
+		}
 	}
 	fmt.Println("UpdateBranches:", category.UpdateBranches)
 	return nil
