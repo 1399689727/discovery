@@ -83,8 +83,8 @@ func  (category *Category)GetServices() error {
 			db_slice = strings.Split(value, " ")
 
 			port_slice := strings.Split(db_slice[1], ":")
-			fmt.Println(port_slice[len(port_slice)])
-			port, _ = strconv.Atoi(port_slice[len(port_slice)])
+			fmt.Println(len(port_slice))
+			port, _ = strconv.Atoi(port_slice[len(port_slice)-1])
 
 			db = strings.Split(db_slice[0], "/")[1]
 			fmt.Println("port:", port, "db:", db)
