@@ -64,6 +64,7 @@ func  (category *Category)GetServices() error {
 	var out_str, db string
 	var out_slice, db_slice []string
 	var port int
+	current_map := make(map[int]string)
 
 	// n9e_url = "https://n9e-cn.tigerbrokers.net/api/rdb/node/2323/resources/bind"
 
@@ -83,9 +84,10 @@ func  (category *Category)GetServices() error {
 			port, _ = strconv.Atoi(strings.Split(db_slice[1], ":")[1])
 			db = strings.Split(db_slice[0], "/")[1]
 			fmt.Println("port:", port, "db:", db)
-			category.Current[port] = db
+			current_map[port] = db
 		}
 	}
+	category.Current = current_map
 	fmt.Println(category.Current)
 	return nil
 
