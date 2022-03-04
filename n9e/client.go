@@ -79,7 +79,7 @@ func (server *Server)PostHosts() error {
 }
 
 
-func (server *Server)postHost (url string) (error) {
+func (server *Server)postHost (url string) error {
 
 	//var n9e_url string
 	//
@@ -115,7 +115,7 @@ func (server *Server)postHost (url string) (error) {
 		fmt.Println(err.Error())
 		return err
 	}
-	fmt.Println(resp.Body)
+	fmt.Println("Body:", resp.Body)
 	respBytes, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
 		fmt.Println(err.Error())
