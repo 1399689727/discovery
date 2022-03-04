@@ -75,6 +75,7 @@ func  (category *Category)GetServices() error {
 	out_str = string(out_byte)
 	out_slice = strings.Split(out_str, "\n")
 
+	fmt.Println(out_slice)
 	for _, value := range out_slice {
 
 		if len(value) > 0 {
