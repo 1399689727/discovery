@@ -41,7 +41,7 @@ func (server *Server)SetEnv(env string, ip string) error {
 		host := make(map[string]interface{})
 
 		host["FIELD"] = "ident"
-		host["ITEMS"] = []string{ip,}
+		host["ITEMS"] = []string{ip}
 		server.Hosts = host
 		fmt.Println("hosts:", server.Hosts)
 	} else if env == "us" {
