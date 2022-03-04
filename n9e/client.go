@@ -71,6 +71,7 @@ func (server *Server)PostHosts() error {
 
 	for _, url := range server.URLSlice {
 
+		fmt.Println("url: ", url)
 		err := server.postHost(url)
 		if err != nil {
 			fmt.Println(err.Error())
@@ -94,6 +95,7 @@ func (server *Server)postHost (url string) (error) {
 	//	ITEMS: []string{"172.30.65.68", "172.30.65.67"},
 	//}
 
+	fmt.Println("Hosts:", *server.Hosts)
 	bytesData, err := json.Marshal(*server.Hosts)
 	if err != nil {
 		fmt.Println(err.Error())
