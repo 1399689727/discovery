@@ -81,7 +81,11 @@ func  (category *Category)GetServices() error {
 
 		if len(value) > 0 {
 			db_slice = strings.Split(value, " ")
-			port, _ = strconv.Atoi(strings.Split(db_slice[1], ":")[-1])
+
+			port_slice := strings.Split(db_slice[1], ":")
+			fmt.Println(port_slice[len(port_slice)])
+			port, _ = strconv.Atoi(port_slice[len(port_slice)])
+
 			db = strings.Split(db_slice[0], "/")[1]
 			fmt.Println("port:", port, "db:", db)
 			current_map[port] = db
