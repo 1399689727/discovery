@@ -38,6 +38,7 @@ func main() {
 	// 更新n9e
 	fmt.Println("update n9e")
 	client.UpdateBranches = category.UpdateBranches
+	fmt.Println("UpdateBranches:", client.UpdateBranches)
 	client.TransferBranchesToURL()
 	client.PostHosts()
 
