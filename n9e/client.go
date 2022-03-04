@@ -117,6 +117,7 @@ func (server *Server)postHost (url string) error {
 	}
 	fmt.Println("Body:", resp.Body)
 	respBytes, err := ioutil.ReadAll(resp.Body)
+	fmt.Println(respBytes)
 	if err != nil {
 		fmt.Println(err.Error())
 	}
