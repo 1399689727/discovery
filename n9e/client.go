@@ -18,7 +18,7 @@ type Host struct {
 type Server struct {
 	Template          map[string]int
 	Token			  string
-	Hosts             Host
+	Hosts             *Host
 	PrefixURL         string
 	PostfixURL        string
 	UpdateBranches       []int
@@ -42,7 +42,7 @@ func (server *Server)SetEnv(env string, ip string) error {
 		}
 		server.Token = "acdbc1a1e4ac98f9ec21ba67f96079b5"
 
-		host := Host{}
+		host := &Host{}
 		host.FIELD = "ident"
 		host.ITEMS = []string{ip}
 		server.Hosts = host
