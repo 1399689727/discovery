@@ -120,6 +120,6 @@ func (server *Server)postHost (url string) error {
 	if err != nil {
 		fmt.Println(err.Error())
 	}
-	fmt.Println(string((respBytes)))
+	fmt.Println("respBytes: ", string((respBytes)))
 	return nil
 }
