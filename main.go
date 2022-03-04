@@ -40,6 +40,7 @@ func main() {
 	client.UpdateBranches = category.UpdateBranches
 	fmt.Println("UpdateBranches:", client.UpdateBranches)
 	client.TransferBranchesToURL()
+	fmt.Println(client.URLSlice)
 	client.PostHosts()
 
 }
