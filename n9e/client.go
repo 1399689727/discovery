@@ -94,7 +94,7 @@ func (server *Server)postHost (url string) (error) {
 	//	ITEMS: []string{"172.30.65.68", "172.30.65.67"},
 	//}
 
-	bytesData, err := json.Marshal(server.Hosts)
+	bytesData, err := json.Marshal(*server.Hosts)
 	if err != nil {
 		fmt.Println(err.Error())
 		return err
