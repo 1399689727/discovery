@@ -46,7 +46,7 @@ func (category *Category)SetBranchs() error {
 		branch = category.Template[db]
 		category.UpdateBranches = append(category.UpdateBranches, branch)
 	}
-
+	fmt.Println("UpdateBranches:", category.UpdateBranches)
 	return nil
 
 }
