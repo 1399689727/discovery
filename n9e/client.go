@@ -46,7 +46,7 @@ func (server *Server)SetEnv(env string, ip string) error {
 			FIELD: "ident",
 			ITEMS: []string{ip},
 		}
-
+		fmt.Println("hosts:", server.Hosts)
 	} else if env == "us" {
 
 	}
