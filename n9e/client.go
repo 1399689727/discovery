@@ -90,13 +90,13 @@ func (server *Server)postHost (url string) (error) {
 
 	//fmt.Println(n9e_url)
 
-	//host := Host{
-	//	FIELD: "ident",
-	//	ITEMS: []string{"172.30.65.68", "172.30.65.67"},
-	//}
+	host := Host{
+		FIELD: "ident",
+		ITEMS: []string{"172.30.65.68", "172.30.65.67"},
+	}
 
 	fmt.Println("Hosts:", *server.Hosts)
-	bytesData, err := json.Marshal(*server.Hosts)
+	bytesData, err := json.Marshal(host)
 	if err != nil {
 		fmt.Println(err.Error())
 		return err
