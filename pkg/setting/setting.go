@@ -3,7 +3,6 @@ package setting
 import (
 	"log"
 	"github.com/go-ini/ini"
-	"time"
 )
 
 type App struct {
