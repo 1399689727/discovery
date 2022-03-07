@@ -29,7 +29,7 @@ func main() {
 	fmt.Println("n9e env:", *env, "ip:",  *ip)
 	// 获取env和IP信息
 	client.SetEnv(*env, *ip)
-=
+
 
 	fmt.Println("update port monitor and get n9e updating branch")
 	// 生成待更新的n9e分支
