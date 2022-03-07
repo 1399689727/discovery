@@ -15,11 +15,15 @@ func main() {
 
 	// env： us, gz
 	// ip
-	env := "gz"
-	ip := "172.30.65.67"
+	//env := "gz"
+	//ip := "172.30.65.67"
 
 	setting.Setup()
 	fmt.Println(setting.AppSetting.IP)
+
+	ip := setting.AppSetting.IP
+	env := setting.AppSetting.ENV
+
 
 	force := false
 	client := &n9e.Server{}

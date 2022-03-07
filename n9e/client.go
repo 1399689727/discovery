@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"io/ioutil"
 	"strconv"
+	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
 )
 
 
@@ -22,12 +23,16 @@ type Server struct {
 }
 
 
-func (server *Server)SetEnv(env string, ip string) error {
+func (server *Server)SetEnv(env string, ip string, PrefixURL string) error {
 
 	server.PostfixURL = "/resources/bind"
-	server.PrefixURL = "https://n9e-cn.tigerbrokers.net/api/rdb/node/"
+	//server.PrefixURL = "https://n9e-cn.tigerbrokers.net/api/rdb/node/"
 
 	if env == "gz" {
+
+		server.PrefixURL = setting.GzSetting.URL
+		server.Token = setting.GzSetting.TOKEN
+
 
 		server.Template = map[string]int{"cdc": 2043, "dm-master": 2043, "dm-worker": 2043, "pd-server": 2043, "tidb-server": 2043, "tikv-server": 2043,
 			"codis-dashboard": 2040, "codis-fe": 2040, "codis-proxy": 2040, "codis-server": 2040,
@@ -36,8 +41,8 @@ func (server *Server)SetEnv(env string, ip string) error {
 			"canal": 2223,
 			"zookeeper": 2322,
 		}
-		server.Token = "acdbc1a1e4ac98f9ec21ba67f96079b5"
-
+		//server.Token = "acdbc1a1e4ac98f9ec21ba67f96079b5"
+		fmt.Println("server.PrefixURL: ", server.PrefixURL, "server.Token: ", server.Token)
 		host := make(map[string]interface{})
 
 		host["FIELD"] = "ident"
