@@ -14,7 +14,6 @@ type App struct {
 	LogFileExt  string
 	TimeFormat  string
 }
-}
 
 var AppSetting = &App{}
 
