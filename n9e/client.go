@@ -23,7 +23,7 @@ type Server struct {
 }
 
 
-func (server *Server)SetEnv(env string, ip string, PrefixURL string) error {
+func (server *Server)SetEnv(env string, ip string) error {
 
 	server.PostfixURL = "/resources/bind"
 	//server.PrefixURL = "https://n9e-cn.tigerbrokers.net/api/rdb/node/"
