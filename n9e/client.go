@@ -8,6 +8,7 @@ import (
 	"io/ioutil"
 	"strconv"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
+	"strings"
 )
 
 
@@ -30,19 +31,27 @@ func (server *Server)SetEnv(env string, ip string) error {
 
 	if env == "gz" {
 
+		server.Template = make(map[string]int)
 		server.PrefixURL = setting.GzSetting.URL
 		server.Token = setting.GzSetting.TOKEN
 
 		fmt.Println("setting.GzSetting.BRANCHES:", setting.GzSetting.BRANCHES)
 
-		server.Template = map[string]int{"cdc": 2043, "dm-master": 2043, "dm-worker": 2043, "pd-server": 2043, "tidb-server": 2043, "tikv-server": 2043,
-			"codis-dashboard": 2040, "codis-fe": 2040, "codis-proxy": 2040, "codis-server": 2040,
-			"redis-server": 2039, "redis-sentinel": 2039,
-			"mongod": 2041,
-			"canal": 2223,
-			"zookeeper": 2322,
-			"mysqld": 2042,
-			"haproxy": 2326,
+		for _, val  := range strings.Split(setting.GzSetting.BRANCHES, "|") {
+
+			service_slice := strings.Split(val, ":")
+			port, _ := strconv.Atoi(service_slice[1])
+			server.Template[service_slice[0]] = port
+		}
+
+		//server.Template = map[string]int{"cdc": 2043, "dm-master": 2043, "dm-worker": 2043, "pd-server": 2043, "tidb-server": 2043, "tikv-server": 2043,
+		//	"codis-dashboard": 2040, "codis-fe": 2040, "codis-proxy": 2040, "codis-server": 2040,
+		//	"redis-server": 2039, "redis-sentinel": 2039,
+		//	"mongod": 2041,
+		//	"canal": 2223,
+		//	"zookeeper": 2322,
+		//	"mysqld": 2042,
+		//	"haproxy": 2326,
 		}
 		//server.Token = "acdbc1a1e4ac98f9ec21ba67f96079b5"
 		fmt.Println("server.PrefixURL: ", server.PrefixURL, "server.Token: ", server.Token)
