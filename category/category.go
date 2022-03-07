@@ -73,6 +73,7 @@ func  (category *Category)GetServices() error {
 	// n9e_url = "https://n9e-cn.tigerbrokers.net/api/rdb/node/2323/resources/bind"
 	// fmt.Println(setting.AppSetting.Netstat)
 	cmd = exec.Command("/bin/sh", "-c", setting.AppSetting.Netstat)
+
 	//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
 	if out_byte, err = cmd.Output(); err != nil {
 		fmt.Println(err)

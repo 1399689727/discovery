@@ -33,6 +33,7 @@ func (server *Server)SetEnv(env string, ip string) error {
 		server.PrefixURL = setting.GzSetting.URL
 		server.Token = setting.GzSetting.TOKEN
 
+		fmt.Println("setting.GzSetting.BRANCHES:", setting.GzSetting.BRANCHES)
 
 		server.Template = map[string]int{"cdc": 2043, "dm-master": 2043, "dm-worker": 2043, "pd-server": 2043, "tidb-server": 2043, "tikv-server": 2043,
 			"codis-dashboard": 2040, "codis-fe": 2040, "codis-proxy": 2040, "codis-server": 2040,
