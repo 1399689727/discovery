@@ -58,7 +58,6 @@ func (server *Server)SetEnv(env string, ip string) error {
 		//fmt.Println(setting.AppSetting.Netstat)
 		host := make(map[string]interface{})
 
-		ip = "172.30.65.37"
 		host["FIELD"] = "ident"
 		host["ITEMS"] = []string{ip}
 		server.Hosts = host
