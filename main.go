@@ -16,7 +16,7 @@ func main() {
 
 	setting.Setup()
 
-
+	// go run main.go  -i 172.30.65.37 -e gz
 
 	force := kingpin.Flag("force", "force").Short('f').Default("0").Int()
 	ip    :=  kingpin.Flag("ip", "ip").Short('i').Required().String()
@@ -29,6 +29,7 @@ func main() {
 	fmt.Println("get n9e env and ip")
 	// 获取env和IP信息
 	client.SetEnv(*env, *ip)
+	fmt.Println(*env, *ip)
 
 	fmt.Println("update port monitor and get n9e updating branch")
 	// 生成待更新的n9e分支
