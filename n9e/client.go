@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
 	"strings"
+	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
 )
 
 
@@ -35,7 +36,7 @@ func (server *Server)SetEnv(env string, ip string) error {
 		server.PrefixURL = setting.GzSetting.URL
 		server.Token = setting.GzSetting.TOKEN
 
-		fmt.Println("setting.GzSetting.BRANCHES:", setting.GzSetting.BRANCHES)
+		logging.Info("setting.GzSetting.BRANCHES:", setting.GzSetting.BRANCHES)
 
 		for _, val  := range strings.Split(setting.GzSetting.BRANCHES, "|") {
 
@@ -43,7 +44,7 @@ func (server *Server)SetEnv(env string, ip string) error {
 			port, _ := strconv.Atoi(service_slice[1])
 			server.Template[service_slice[0]] = port
 		}
-		fmt.Println("server.Template:", server.Template)
+		logging.Info("server.Template:", server.Template)
 		//server.Template = map[string]int{"cdc": 2043, "dm-master": 2043, "dm-worker": 2043, "pd-server": 2043, "tidb-server": 2043, "tikv-server": 2043,
 		//	"codis-dashboard": 2040, "codis-fe": 2040, "codis-proxy": 2040, "codis-server": 2040,
 		//	"redis-server": 2039, "redis-sentinel": 2039,
@@ -53,14 +54,14 @@ func (server *Server)SetEnv(env string, ip string) error {
 		//	"mysqld": 2042,
 		//	"haproxy": 2326,
 		//}
-		fmt.Println("server.PrefixURL: ", server.PrefixURL, "server.Token: ", server.Token)
+		logging.Info("server.PrefixURL: ", server.PrefixURL, "server.Token: ", server.Token)
 		//fmt.Println(setting.AppSetting.Netstat)
 		host := make(map[string]interface{})
 
 		host["FIELD"] = "ident"
 		host["ITEMS"] = []string{ip}
 		server.Hosts = host
-		fmt.Println("hosts:", server.Hosts)
+		logging.Info("hosts:", server.Hosts)
 	} else if env == "us" {
 
 	}
@@ -85,10 +86,10 @@ func (server *Server)PostHosts() error {
 
 	for _, url := range server.URLSlice {
 
-		fmt.Println("url: ", url)
+		logging.Info("url: ", url)
 		err := server.postHost(url)
 		if err != nil {
-			fmt.Println(err.Error())
+			logging.Error(err.Error())
 			return err
 		}
 
@@ -105,10 +106,10 @@ func (server *Server)postHost (url string) error {
 	//	"items": ["172.30.65.67", "172.30.65.68", "172.30.65.69"]
 	//}
 
-	fmt.Println("Hosts:", server.Hosts)
+	logging.Info("Hosts:", server.Hosts)
 	bytesData, err := json.Marshal(server.Hosts)
 	if err != nil {
-		fmt.Println(err.Error())
+		logging.Error(err.Error())
 		return err
 	}
 	reader := bytes.NewReader(bytesData)
@@ -116,7 +117,7 @@ func (server *Server)postHost (url string) error {
 	request, err := http.NewRequest("POST", url, reader)
 	defer request.Body.Close()
 	if err != nil {
-		fmt.Println(err.Error())
+		logging.Error(err.Error())
 		return err
 	}
 	request.Header.Set("Content-Type", "application/json")
@@ -125,7 +126,7 @@ func (server *Server)postHost (url string) error {
 	client := http.Client{}
 	resp, err := client.Do(request)
 	if err != nil {
-		fmt.Println(err.Error())
+		logging.Error(err.Error())
 		return err
 	}
 	//fmt.Println("Body:", resp.Body, "Status:",  resp.Status)
@@ -133,6 +134,6 @@ func (server *Server)postHost (url string) error {
 
 	//if err != nil {
 	//	fmt.Println(err.Error())
-	fmt.Println("respBytes: ", string((respBytes)))
+	logging.Info("respBytes: ", string((respBytes)))
 	return nil
 }
