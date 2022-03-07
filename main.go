@@ -3,18 +3,21 @@ package main
 
 import (
 	"fmt"
+	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
 	"git.tigerbrokers.net/sunlong/discovery/n9e"
 	"git.tigerbrokers.net/sunlong/discovery/category"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
 	"github.com/alecthomas/kingpin"
 )
 
+func init() {
+
+	setting.Setup()
+	logging.Setup()
+}
 
 
 func main() {
-
-
-	setting.Setup()
 
 	// go run main.go  -i 172.30.65.37 -e gz
 

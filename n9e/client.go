@@ -53,7 +53,6 @@ func (server *Server)SetEnv(env string, ip string) error {
 		//	"mysqld": 2042,
 		//	"haproxy": 2326,
 		//}
-		//server.Token = "acdbc1a1e4ac98f9ec21ba67f96079b5"
 		fmt.Println("server.PrefixURL: ", server.PrefixURL, "server.Token: ", server.Token)
 		//fmt.Println(setting.AppSetting.Netstat)
 		host := make(map[string]interface{})
