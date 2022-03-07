@@ -41,6 +41,7 @@ func (server *Server)SetEnv(env string, ip string) error {
 			"canal": 2223,
 			"zookeeper": 2322,
 			"mysqld": 2042,
+			"haproxy": 2326,
 		}
 		//server.Token = "acdbc1a1e4ac98f9ec21ba67f96079b5"
 		fmt.Println("server.PrefixURL: ", server.PrefixURL, "server.Token: ", server.Token)
