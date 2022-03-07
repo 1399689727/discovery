@@ -8,8 +8,6 @@ import (
 type App struct {
 
 	Netstat string
-	IP      string
-	ENV     string
 }
 
 var AppSetting = &App{}
