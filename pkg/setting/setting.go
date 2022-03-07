@@ -8,6 +8,12 @@ import (
 type App struct {
 
 	Netstat string
+	RuntimeRootPath string
+	LogSavePath string
+	LogSaveName string
+	LogFileExt  string
+	TimeFormat  string
+}
 }
 
 var AppSetting = &App{}
@@ -18,12 +24,6 @@ type GZ struct {
 	URL      string
 	TOKEN     string
 	BRANCHES  string
-	RuntimeRootPath string
-	LogSavePath string
-	LogSaveName string
-	LogFileExt  string
-	TimeFormat  string
-}
 
 var GzSetting = &GZ{}
 
