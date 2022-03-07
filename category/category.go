@@ -18,10 +18,10 @@ type Category struct {
 }
 
 
-func (category *Category)Write(force string) error {
+func (category *Category)Write(force int) error {
 
 	// 需求1：组装端口告警
-	if force == "1" {
+	if force == 1 {
 		// 删除目录下的所有文件
 	}
 
