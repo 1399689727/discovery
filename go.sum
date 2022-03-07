@@ -1,2 +1,4 @@
 github.com/1399689727/n9e_register v0.0.0-20220304094058-eaa6399d3c34 h1:5oSb42Pd6NyjbJPufI4Fq+MBMTOFNHooTg5d5errVnI=
 github.com/1399689727/n9e_register v0.0.0-20220304094058-eaa6399d3c34/go.mod h1:rAtRSrGDhqqM79bBKCZmBu0cyCNlT2b4ElXAwMEkQs8=
+github.com/go-ini/ini v1.66.4 h1:dKjMqkcbkzfddhIhyglTPgMoJnkvmG+bSLrU9cTHc5M=
+github.com/go-ini/ini v1.66.4/go.mod h1:ByCAeIL28uOIIG0E3PJtZPDL8WnHpFKFOtgjp+3Ies8=

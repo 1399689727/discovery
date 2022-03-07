@@ -6,6 +6,7 @@ import (
 	"git.tigerbrokers.net/sunlong/discovery/n9e"
 	"git.tigerbrokers.net/sunlong/discovery/category"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
+	"flag"
 )
 
 
@@ -21,11 +22,16 @@ func main() {
 	setting.Setup()
 	fmt.Println(setting.AppSetting.IP)
 
-	ip := setting.AppSetting.IP
-	env := setting.AppSetting.ENV
+	var ip, env string
+	var force bool
 
+	flag.StringVar(&ip, "ip", "", "本机IP")
+	flag.StringVar(&env, "env", "", "N9E服务器")
+	flag.Parse()
+	//ip := setting.AppSetting.IP
+	//env := setting.AppSetting.ENV
 
-	force := false
+	force = false
 	client := &n9e.Server{}
 	category := &category.Category{}
 
