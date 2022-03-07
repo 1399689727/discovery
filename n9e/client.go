@@ -43,7 +43,7 @@ func (server *Server)SetEnv(env string, ip string) error {
 			port, _ := strconv.Atoi(service_slice[1])
 			server.Template[service_slice[0]] = port
 		}
-
+		fmt.Println("server.Template:", server.Template)
 		//server.Template = map[string]int{"cdc": 2043, "dm-master": 2043, "dm-worker": 2043, "pd-server": 2043, "tidb-server": 2043, "tikv-server": 2043,
 		//	"codis-dashboard": 2040, "codis-fe": 2040, "codis-proxy": 2040, "codis-server": 2040,
 		//	"redis-server": 2039, "redis-sentinel": 2039,
@@ -134,7 +134,6 @@ func (server *Server)postHost (url string) error {
 
 	//if err != nil {
 	//	fmt.Println(err.Error())
-	//}
 	fmt.Println("respBytes: ", string((respBytes)))
 	return nil
 }
