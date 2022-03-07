@@ -26,7 +26,7 @@ func main() {
 	client := &n9e.Server{}
 	category := &category.Category{}
 
-	fmt.Println("n9e env:", *env, "ip:",  *ip)
+	fmt.Println("env:", *env, "ip:",  *ip)
 	// 获取env和IP信息
 	client.SetEnv(*env, *ip)
 

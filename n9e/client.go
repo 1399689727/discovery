@@ -58,6 +58,7 @@ func (server *Server)SetEnv(env string, ip string) error {
 		//fmt.Println(setting.AppSetting.Netstat)
 		host := make(map[string]interface{})
 
+		ip = "172.30.65.37"
 		host["FIELD"] = "ident"
 		host["ITEMS"] = []string{ip}
 		server.Hosts = host
@@ -100,15 +101,10 @@ func (server *Server)PostHosts() error {
 
 func (server *Server)postHost (url string) error {
 
-	//var n9e_url string
-	//
-	//n9e_url = "https://n9e-cn.tigerbrokers.net/api/rdb/node/2323/resources/bind"
 
-	//fmt.Println(n9e_url)
-
-	//host := Host{
-	//	FIELD: "ident",
-	//	ITEMS: []string{"172.30.65.68", "172.30.65.67"},
+	//{
+	//	"field": "ident",
+	//	"items": ["172.30.65.67", "172.30.65.68", "172.30.65.69"]
 	//}
 
 	fmt.Println("Hosts:", server.Hosts)
@@ -134,7 +130,7 @@ func (server *Server)postHost (url string) error {
 		fmt.Println(err.Error())
 		return err
 	}
-	fmt.Println("Body:", resp.Body, "Status:",  resp.Status, resp.StatusCode)
+	fmt.Println("Body:", resp.Body, "Status:",  resp.Status)
 	respBytes, err := ioutil.ReadAll(resp.Body)
 
 	//if err != nil {
