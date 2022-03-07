@@ -14,13 +14,7 @@ import (
 func main() {
 
 
-	// env： us, gz
-	// ip
-	//env := "gz"
-	//ip := "172.30.65.67"
-
 	setting.Setup()
-	fmt.Println(setting.AppSetting.IP)
 
 	var ip, n9e string
 	var force string
