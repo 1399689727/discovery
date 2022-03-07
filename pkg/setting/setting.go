@@ -19,10 +19,10 @@ var AppSetting = &App{}
 
 
 type GZ struct {
-
 	URL      string
-	TOKEN     string
-	BRANCHES  string
+	TOKEN    string
+	BRANCHES string
+}
 
 var GzSetting = &GZ{}
 
