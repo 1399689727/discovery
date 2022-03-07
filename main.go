@@ -10,16 +10,12 @@ import (
 	"github.com/alecthomas/kingpin"
 )
 
-func init() {
-
-	setting.Setup()
-	logging.Setup()
-}
-
 
 func main() {
 
 	// go run main.go  -i 172.30.65.37 -e gz
+	setting.Setup()
+	logging.Setup()
 
 	force := kingpin.Flag("force", "force").Short('f').Default("0").Int()
 	ip    :=  kingpin.Flag("ip", "ip").Short('i').Required().String()
