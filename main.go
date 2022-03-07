@@ -16,11 +16,11 @@ func main() {
 
 	setting.Setup()
 
-	var ip, n9e string
+	var ip, env string
 	var force string
 
 	flag.StringVar(&ip, "ip", "", "本机IP")
-	flag.StringVar(&n9e, "n9e", "", "gz|us")
+	flag.StringVar(&env, "env", "", "gz|us")
 	flag.StringVar(&force, "force", "0", "0|1")
 	flag.Parse()
 
@@ -29,8 +29,8 @@ func main() {
 	category := &category.Category{}
 
 	fmt.Println("get n9e env and ip")
-	// 获取n9e和IP信息
-	client.SetEnv(n9e, ip)
+	// 获取env和IP信息
+	client.SetEnv(env, ip)
 
 	fmt.Println("update port monitor and get n9e updating branch")
 	// 生成待更新的n9e分支
