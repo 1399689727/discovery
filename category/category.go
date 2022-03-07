@@ -2,10 +2,10 @@ package category
 
 import (
 	"os/exec"
-	"fmt"
 	"strings"
 	"strconv"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
+	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
 )
 
 
@@ -46,11 +46,11 @@ func (category *Category)SetBranchs() error {
 	for db, _ := range current_db_map {
 		branch = category.Template[db]
 		if branch > 0 {
-			fmt.Println("branch:", branch)
+			logging.Info("branch:", branch)
 			category.UpdateBranches = append(category.UpdateBranches, branch)
 		}
 	}
-	fmt.Println("UpdateBranches:", category.UpdateBranches)
+	logging.Info("UpdateBranches:", category.UpdateBranches)
 	return nil
 
 }
@@ -76,29 +76,29 @@ func  (category *Category)GetServices() error {
 
 	//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
 	if out_byte, err = cmd.Output(); err != nil {
-		fmt.Println(err)
+		logging.Error(err)
 		return err
 	}
 	out_str = string(out_byte)
 	out_slice = strings.Split(out_str, "\n")
 
-	fmt.Println(out_slice)
+	logging.Info(out_slice)
 	for _, value := range out_slice {
 
 		if len(value) > 0 {
 			db_slice = strings.Split(value, " ")
 
 			port_slice := strings.Split(db_slice[1], ":")
-			fmt.Println(len(port_slice))
+			logging.Info(len(port_slice))
 			port, _ = strconv.Atoi(port_slice[len(port_slice)-1])
 
 			db = strings.Split(db_slice[0], "/")[1]
-			fmt.Println("port:", port, "db:", db)
+			logging.Info("port:", port, "db:", db)
 			current_map[port] = db
 		}
 	}
 	category.Current = current_map
-	fmt.Println(category.Current)
+	logging.Info(category.Current)
 	return nil
 
 }
