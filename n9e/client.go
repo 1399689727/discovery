@@ -40,6 +40,7 @@ func (server *Server)SetEnv(env string, ip string) error {
 			"mongod": 2041,
 			"canal": 2223,
 			"zookeeper": 2322,
+			"mysqld": 2042,
 		}
 		//server.Token = "acdbc1a1e4ac98f9ec21ba67f96079b5"
 		fmt.Println("server.PrefixURL: ", server.PrefixURL, "server.Token: ", server.Token)
