@@ -60,8 +60,6 @@ func (category *Category)SetBranchs() error {
 func  (category *Category)GetServices() error {
 
 
-
-
 	var out_byte []byte
 	var err error
 	var cmd *exec.Cmd

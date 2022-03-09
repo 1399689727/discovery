@@ -13,6 +13,8 @@ type App struct {
 	LogSaveName string
 	LogFileExt  string
 	TimeFormat  string
+	IP	        string
+	ENV         string
 }
 
 var AppSetting = &App{}
