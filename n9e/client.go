@@ -99,10 +99,10 @@ func (server *Server)GetId() error {
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("X-User-Token", server.Token)
 
-	defer request.Body.Close()
 
 	client := http.Client{}
 	resp, err := client.Do(request)
+	defer resp.Body.Close()
 	if err != nil {
 		logging.Error("******111")
 		logging.Error(err.Error())
