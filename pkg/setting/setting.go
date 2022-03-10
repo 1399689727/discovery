@@ -15,6 +15,9 @@ type App struct {
 	TimeFormat  string
 	IP	        string
 	ENV         string
+	JAVA	    string
+	AGENT    	string
+	FREQUENCE	string
 }
 
 var AppSetting = &App{}

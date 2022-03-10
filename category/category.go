@@ -11,9 +11,11 @@ import (
 
 type Category struct {
 
-	Template    map[string]int	 // service port
-	Current     map[int]string	 // port    service
-	UpdateBranches []int
+	Template    		    map[string]int	     // service port
+	JAVATemplate            map[int]string
+	DistinctCurrentService  map[string]int
+	CurrentService     		map[int][]string	 // port    service
+	UpdateBranches 		    []int
 
 }
 
@@ -27,23 +29,40 @@ func (category *Category)Write(force int) error {
 
 	// 生成新的文件
 
+	//cmd := exec.Command("/bin/sh", "-c", setting.AppSetting.Netstat)
+
 	return nil
 }
 
+func (category *Category)JAVA() error {
 
-func (category *Category)SetBranchs() error {
+
+	for _, val  := range strings.Split(setting.AppSetting.JAVA, "|") {
+
+		// JAVA = 2181:zookeeper|9092:kafka|11111:canal
+		service_slice := strings.Split(val, ":")
+		port, _ := strconv.Atoi(service_slice[0])
+		category.JAVATemplate[port] = service_slice[1]
+	}
+
+	logging.Info("category.JAVATemplate:", category.JAVATemplate)
+
+	return nil
+}
+
+func (category *Category)SetN9eBranches() error {
 
 	// 需求2：生成需要插入的n9e branch的记录
 	var branch int
-	current_db_map := make(map[string]int)
-
-	// 去重
-	for _, db := range category.Current {
-		current_db_map[db] = 0
-	}
+	//current_db_map := make(map[string]int)
+	//
+	//// 按照数据库类型去重
+	//for _, db := range category.CurrentService {
+	//	current_db_map[db] = 0
+	//}
 
 	// 生成待更新的分支
-	for db, _ := range current_db_map {
+	for db, _ := range category.DistinctCurrentService {
 		branch = category.Template[db]
 		if branch > 0 {
 			logging.Info("branch:", branch)
@@ -63,10 +82,11 @@ func  (category *Category)GetServices() error {
 	var out_byte []byte
 	var err error
 	var cmd *exec.Cmd
-	var out_str, db string
-	var out_slice, db_slice []string
+	var out_str, service string
+	var out_slice, row_slice []string
 	var port int
-	current_map := make(map[int]string)
+	distinct_current_map := make(map[string]int)
+	current_map := make(map[int][]string)
 
 	// n9e_url = "https://n9e-cn.tigerbrokers.net/api/rdb/node/2323/resources/bind"
 	// fmt.Println(setting.AppSetting.Netstat)
@@ -81,22 +101,28 @@ func  (category *Category)GetServices() error {
 	out_slice = strings.Split(out_str, "\n")
 
 	logging.Info(out_slice)
+	
 	for _, value := range out_slice {
 
 		if len(value) > 0 {
-			db_slice = strings.Split(value, " ")
 
-			port_slice := strings.Split(db_slice[1], ":")
-			logging.Info(len(port_slice))
+			row_slice = strings.Split(value, " ")
+			
+			port_slice := strings.Split(row_slice[1], ":")
 			port, _ = strconv.Atoi(port_slice[len(port_slice)-1])
+			
+			service = strings.Split(row_slice[0], "/")[1]
+			pid_str := strings.Split(row_slice[0], "/")[0]
+			//pid, _ = strconv.Atoi(strings.Split(row_slice[0], "/")[0])
+			logging.Info("port:", port, "service:", service, "pid:", pid_str)
 
-			db = strings.Split(db_slice[0], "/")[1]
-			logging.Info("port:", port, "db:", db)
-			current_map[port] = db
+			current_map[port] = []string{pid_str, service}
+			distinct_current_map[service] = 0
 		}
 	}
-	category.Current = current_map
-	logging.Info(category.Current)
+	category.DistinctCurrentService = distinct_current_map
+	category.CurrentService = current_map
+	logging.Info(category.CurrentService)
 	return nil
 
 }

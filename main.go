@@ -28,15 +28,37 @@ func main() {
 	// 获取env和IP信息
 	client.SetEnv(setting.AppSetting.ENV, setting.AppSetting.IP)
 
+	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
+	// Request Method: GET
+	//
+	//limit: 10
+	//p: 1
+	//query: 172.30.65.36
+	//
+	// {"dat":{"list":[
+	// {"id":1766,"uuid":"host-1771","ident":"172.30.65.36","name":"gz-vm-30-65-36","labels":"","note":"[db-devops]:gz-devops-172.30.65.241:3306(m)",
+	// "extend":"{\"cpu\":\"8\",\"disk\":\"614Gi\",\"mem\":\"31Gi\"}","cate":"physical","tenant":"inner","last_updated":"2021-11-19T22:33:33+08:00"}],
+	// "total":1},"err":""}
+
+	// 	https://n9e-cn.tigerbrokers.net/api/rdb/node/
+
+
+	// unbind
+	// https://n9e-cn.tigerbrokers.net/api/rdb/node/2326/resources/unbind
+	// post
+	// {ids: [1773]}
+    // ids: [1773]
+
 
 	logging.Info("update port monitor and get n9e updating branch")
 	// 生成待更新的n9e分支
 	category.Template = client.Template
+	category.JAVA()
 	err := category.GetServices()
 	if err != nil {
 		logging.Error(err.Error())
 	}
-	category.SetBranchs()
+	category.SetN9eBranches()
 	category.Write(*force)
 
 	// 更新n9e
