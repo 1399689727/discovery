@@ -86,6 +86,8 @@ func (server *Server)GetId() error {
 	full_url := server.PrefixURL +  fmt.Sprintf("1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
 	fmt.Println("full_url:", full_url )
 
+	var result map[string]interface{}
+
 	request, err := http.NewRequest("GET", full_url, nil)
 
 	if err != nil {
@@ -113,7 +115,9 @@ func (server *Server)GetId() error {
 		logging.Error(err.Error())
 		return err
 	}
+	fmt.Println(json.Unmarshal(body, &result))
 	fmt.Println(string(body))
+	fmt.Println(result)
 	return nil
 }
 
