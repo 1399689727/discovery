@@ -17,7 +17,7 @@ type App struct {
 	ENV         string
 	JAVA	    string
 	AGENT    	string
-	FREQUENCE	string
+	FREQUENCE	int
 }
 
 var AppSetting = &App{}
