@@ -27,7 +27,6 @@ func (category *Category)SetServer(force int) error {
 	var out_byte []byte
 	var err error
 
-	// 需求1：组装端口告警
 	if force == 1 {
 
 		// delete folder
@@ -39,7 +38,7 @@ func (category *Category)SetServer(force int) error {
 			logging.Error(err)
 			return err
 		}
-		fmt.Println("string(out_byte):", string(out_byte))
+		logging.Info("string(out_byte):", string(out_byte))
 
 	}
 
@@ -52,7 +51,7 @@ func (category *Category)SetServer(force int) error {
 		logging.Error(err)
 		return err
 	}
-	fmt.Println("string(out_byte):", string(out_byte))
+	logging.Info("string(out_byte):", string(out_byte))
 
 
 	for port, service := range category.ServerMap {
@@ -64,7 +63,7 @@ func (category *Category)SetServer(force int) error {
 			logging.Error(err)
 			return err
 		}
-		fmt.Println("string(out_byte):", string(out_byte))
+		logging.Info("string(out_byte):", string(out_byte))
 	}
 
 

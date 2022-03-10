@@ -17,12 +17,12 @@ func main() {
 	logging.Setup()
 
 	force := kingpin.Flag("force", "force").Short('f').Default("0").Int()
-	//ip    :=  kingpin.Flag("ip", "ip").Short('i').Required().String()
-	//env   := kingpin.Flag("env", "env").Short('e').Required().String()
 	kingpin.Parse()
 
 	client := &n9e.Server{}
 	category := &category.Category{}
+
+	// go run main.go -f 1
 
 	//logging.Info("env:", *env, "ip:",  *ip)
 	// 获取env和IP信息
@@ -69,5 +69,6 @@ func main() {
 	client.TransferBranchesToURL()
 	logging.Info(client.URLSlice)
 	client.PostHosts()
-
+	// 获取id
+	client.GetId()
 }

@@ -9,6 +9,8 @@ import (
 	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
 	"strings"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
+	"fmt"
+	"github.com/aws/aws-sdk-go/aws/request"
 )
 
 
@@ -79,6 +81,28 @@ func (server *Server)TransferBranchesToURL() error {
 }
 
 
+func (server *Server)GetId() error {
+
+	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/node/1/resources?limit=10&query=%s", setting.AppSetting.IP)
+
+	resp, err := http.Get(full_url)
+	defer resp.Body.Close()
+	if err != nil {
+		logging.Error(err.Error())
+		return err
+	}
+	body, _ := ioutil.ReadAll(resp.Body)
+	fmt.Println(string(body))
+	return nil
+}
+
+
+func (server *Server)DeleteBranches() error {
+
+
+
+	return nil
+}
 
 
 func (server *Server)PostHosts() error {
