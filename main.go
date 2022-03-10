@@ -29,6 +29,7 @@ func main() {
 	client.SetEnv(setting.AppSetting.ENV, setting.AppSetting.IP)
 
 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
+	//              https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&query=172.30.65.37
 	// Request Method: GET
 	//
 	//limit: 10

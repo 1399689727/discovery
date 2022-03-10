@@ -82,7 +82,7 @@ func (server *Server)TransferBranchesToURL() error {
 
 func (server *Server)GetId() error {
 
-	full_url := server.PrefixURL +  fmt.Sprintf("/1/resources?limit=10&query=%s", setting.AppSetting.IP)
+	full_url := server.PrefixURL +  fmt.Sprintf("1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
 	fmt.Println("full_url:", full_url )
 	resp, err := http.Get(full_url)
 	defer resp.Body.Close()
