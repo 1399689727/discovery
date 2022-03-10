@@ -121,7 +121,7 @@ func  (category *Category)GetServices() error {
 			port, _ := strconv.Atoi(port_slice[len(port_slice)-1])
 			pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
 
-			proc := fmt.Sprintf("cat /proc/%s/status|grep Name|awk '{print $NF}'", pid)
+			proc := fmt.Sprintf("cat /proc/%d/status|grep Name|awk '{print $NF}'", pid)
 			logging.Info("proc: ", proc)
 			cmd_proc = exec.Command("/bin/sh", "-c", proc)
 
