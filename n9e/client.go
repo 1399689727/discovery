@@ -87,6 +87,11 @@ func (server *Server)GetId() error {
 	fmt.Println("full_url:", full_url )
 
 	request, err := http.NewRequest("GET", full_url, nil)
+
+	if err != nil {
+		logging.Error(err.Error())
+		return err
+	}
 	request.Header.Add("limit", "100")
 	request.Header.Add("p", "1")
 	request.Header.Add("query", setting.AppSetting.IP)
