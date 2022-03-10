@@ -36,14 +36,16 @@ func (category *Category)Write(force int) error {
 
 func (category *Category)JAVA() error {
 
-
+	java_map := make(map[int]string)
 	for _, val  := range strings.Split(setting.AppSetting.JAVA, "|") {
 
 		// JAVA = 2181:zookeeper|9092:kafka|11111:canal
 		service_slice := strings.Split(val, ":")
 		port, _ := strconv.Atoi(service_slice[0])
-		category.JAVATemplate[port] = service_slice[1]
+		java_map[port] = service_slice[1]
 	}
+
+	category.JAVATemplate = java_map
 
 	logging.Info("category.JAVATemplate:", category.JAVATemplate)
 
