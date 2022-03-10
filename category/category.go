@@ -122,6 +122,7 @@ func  (category *Category)GetServices() error {
 			pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
 
 			proc := fmt.Sprintf("cat /proc/%s/status|grep Name|awk '{print $NF}'", pid)
+			logging.Info("proc: ", proc)
 			cmd_proc = exec.Command("/bin/sh", "-c", proc)
 
 			if out_byte_proc, err = cmd_proc.Output(); err != nil {
