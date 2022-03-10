@@ -29,8 +29,9 @@ func (category *Category)SetServer(force int) error {
 
 	// 需求1：组装端口告警
 	if force == 1 {
-		// 删除目录下的所有文件
-		force_cmd := fmt.Sprintf("/bin/rm -rf %s", setting.AppSetting.AGENT)
+
+		// delete folder
+		force_cmd := fmt.Sprintf("/bin/rm -f %s/*", setting.AppSetting.AGENT)
 		logging.Info("command_str: ", force_cmd)
 		cmd = exec.Command("/bin/sh", "-c", force_cmd)
 		//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
@@ -39,7 +40,19 @@ func (category *Category)SetServer(force int) error {
 			return err
 		}
 		fmt.Println("string(out_byte):", string(out_byte))
+
 	}
+
+	// add folder
+	add_cmd := fmt.Sprintf("/bin/mkdir -p %s", setting.AppSetting.AGENT)
+	logging.Info("command_str: ", add_cmd)
+	cmd = exec.Command("/bin/sh", "-c", add_cmd)
+	//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
+	if out_byte, err = cmd.Output(); err != nil {
+		logging.Error(err)
+		return err
+	}
+	fmt.Println("string(out_byte):", string(out_byte))
 
 
 	for port, service := range category.ServerMap {
