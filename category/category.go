@@ -62,7 +62,7 @@ func (category *Category)SetN9eBranches() error {
 	//for _, db := range category.CurrentService {
 	//	current_db_map[db] = 0
 	//}
-
+	logging.Info("category.DistinctCurrentService:", category.DistinctCurrentService)
 	// 生成待更新的分支
 	for db, _ := range category.DistinctCurrentService {
 		branch = category.Template[db]
