@@ -59,6 +59,7 @@ func main() {
 		logging.Error(err.Error())
 	}
 	category.SetN9e()
+	logging.Info("force:", *force)
 	category.SetServer(*force)
 
 	// 更新n9e
