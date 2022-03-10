@@ -58,8 +58,8 @@ func main() {
 	if err != nil {
 		logging.Error(err.Error())
 	}
-	category.SetN9eBranches()
-	category.Write(*force)
+	category.SetN9e()
+	category.SetServer(*force)
 
 	// 更新n9e
 	logging.Info("update n9e")
