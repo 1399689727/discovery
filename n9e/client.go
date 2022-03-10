@@ -83,7 +83,7 @@ func (server *Server)TransferBranchesToURL() error {
 func (server *Server)GetId() error {
 
 	// ?limit=10&p=1&query=%s
-	full_url := server.PrefixURL +  "1/resources"
+	full_url := server.PrefixURL +  fmt.Sprintf("1/resources", "?limit=10&p=1&query=%s", setting.AppSetting.IP)
 	fmt.Println("full_url:", full_url )
 
 	request, err := http.NewRequest("GET", full_url, nil)
@@ -93,9 +93,7 @@ func (server *Server)GetId() error {
 		logging.Error(err.Error())
 		return err
 	}
-	request.Header.Add("limit", "100")
-	request.Header.Add("p", "1")
-	request.Header.Add("query", setting.AppSetting.IP)
+
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("X-User-Token", server.Token)
 
