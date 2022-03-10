@@ -10,7 +10,6 @@ import (
 	"strings"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
 	"fmt"
-	"github.com/aws/aws-sdk-go/aws/request"
 )
 
 
