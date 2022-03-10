@@ -84,13 +84,24 @@ func (server *Server)GetId() error {
 
 	full_url := server.PrefixURL +  fmt.Sprintf("1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
 	fmt.Println("full_url:", full_url )
-	resp, err := http.Get(full_url)
-	defer resp.Body.Close()
+
+	request, err := http.NewRequest("GET", full_url, nil)
+	defer request.Body.Close()
 	if err != nil {
 		logging.Error(err.Error())
 		return err
 	}
-	body, _ := ioutil.ReadAll(resp.Body)
+	request.Header.Set("Content-Type", "application/json")
+	request.Header.Set("X-User-Token", server.Token)
+
+	client := http.Client{}
+	resp, err := client.Do(request)
+	if err != nil {
+		logging.Error(err.Error())
+		return err
+	}
+	//fmt.Println("Body:", resp.Body, "Status:",  resp.Status)
+	body, err := ioutil.ReadAll(resp.Body)
 	fmt.Println(string(body))
 	return nil
 }
