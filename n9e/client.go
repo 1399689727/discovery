@@ -74,7 +74,7 @@ func (server *Server)TransferBranchesToURL() error {
 
 	var full_url string
 	for _, db := range server.UpdateBranches {
-		full_url = server.PrefixURL + strconv.Itoa(db) + server.PostfixURL
+		full_url = server.PrefixURL + "/api/rdb/node/" + strconv.Itoa(db) + server.PostfixURL
 		server.URLSlice = append(server.URLSlice, full_url)
 	}
 	return nil
@@ -84,7 +84,7 @@ func (server *Server)TransferBranchesToURL() error {
 func (server *Server)GetId() error {
 
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
-	full_url := server.PrefixURL +  fmt.Sprintf("1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
+	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/node/1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
 	logging.Info("full_url:", full_url)
 
 	var result map[string]map[string][]map[string]int
@@ -129,7 +129,7 @@ func (server *Server) GetBranches() error {
 
 
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
-	full_url := server.PrefixURL +  fmt.Sprintf("1/resources/bindings?ids=%s", server.ID)
+	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/resources/bindings?ids=%s", server.ID)
 	logging.Info("full_url:", full_url)
 
 	// {"dat":
@@ -195,7 +195,7 @@ func (server *Server)PostHosts() error {
 }
 
 
-func (server *Server)postHost (url string) error {
+func (server *Server)postHost(url string) error {
 
 
 	//{
