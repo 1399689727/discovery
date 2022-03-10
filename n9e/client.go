@@ -83,7 +83,7 @@ func (server *Server)TransferBranchesToURL() error {
 func (server *Server)GetId() error {
 
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
-	full_url := server.PrefixURL +  fmt.Sprintf("1/resources/", "?limit=10&p=1&query=%s", setting.AppSetting.IP)
+	full_url := server.PrefixURL +  fmt.Sprintf("1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
 	fmt.Println("full_url:", full_url )
 
 	request, err := http.NewRequest("GET", full_url, nil)
