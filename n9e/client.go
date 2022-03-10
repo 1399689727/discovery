@@ -89,6 +89,7 @@ func (server *Server)GetId() error {
 	request, err := http.NewRequest("GET", full_url, nil)
 
 	if err != nil {
+		logging.Error("******")
 		logging.Error(err.Error())
 		return err
 	}
