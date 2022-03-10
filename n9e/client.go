@@ -86,7 +86,7 @@ func (server *Server)GetId() error {
 	full_url := server.PrefixURL +  fmt.Sprintf("1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
 	fmt.Println("full_url:", full_url )
 
-	var result map[string]map[string]map[string]interface{}
+	var result map[string]map[string][]map[string]interface{}
 	// {"dat":
 	//
 	// {"list":[{"id":1773,"uuid":"host-1778","ident":"172.30.65.37","name":"gz-vm-30-65-37","labels":"","note":"[db-devops]:gz-devops-172.30.65.241:3306(s)","extend":"{\"cpu\":\"8\",\"disk\":\"614Gi\",\"mem\":\"31Gi\"}","cate":"physical","tenant":"inner","last_updated":"2021-11-19T22:33:33+08:00"}] ,
@@ -123,7 +123,7 @@ func (server *Server)GetId() error {
 	fmt.Println(json.Unmarshal(body, &result))
 	fmt.Println(string(body))
 	fmt.Println("***********")
-	fmt.Println(result["dat"]["list"]["id"])
+	fmt.Println(result["dat"]["list"][0]["id"])
 	return nil
 }
 
