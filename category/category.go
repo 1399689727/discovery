@@ -6,25 +6,43 @@ import (
 	"strconv"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
+	"fmt"
 )
 
 
 type Category struct {
 
 	Template    		    map[string]int	     // service port
-	JAVATemplate            map[int]string
-	DistinctCurrentService  map[string]int
-	CurrentService     		map[int][]string	 // port    service
+	JAVATemplate            map[int]string       //  2181:zookeeper|9092:kafka|11111:canal
+	N9eMap  			    map[string]int
+	ServerMap     		    map[int]string	 // port    service
 	UpdateBranches 		    []int
 
 }
 
 
-func (category *Category)Write(force int) error {
+func (category *Category)SetServer(force int) error {
+
+	var cmd *exec.Cmd
+	var out_byte []byte
+	var err error
 
 	// 需求1：组装端口告警
 	if force == 1 {
 		// 删除目录下的所有文件
+	}
+
+
+	for port, service := range category.ServerMap {
+		command_str := fmt.Sprintf("echo %s > %s/%s_%s", service, setting.AppSetting.AGENT, setting.AppSetting.FREQUENCE, port)
+		logging.Info("command_str: ", command_str)
+		cmd = exec.Command("/bin/sh", "-c", command_str)
+		//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
+		if out_byte, err = cmd.Output(); err != nil {
+			logging.Error(err)
+			return err
+		}
+		fmt.Println("string(out_byte):", string(out_byte))
 	}
 
 	// 生成新的文件
@@ -52,20 +70,16 @@ func (category *Category)JAVA() error {
 	return nil
 }
 
-func (category *Category)SetN9eBranches() error {
+func (category *Category)SetN9e() error {
 
 	// 需求2：生成需要插入的n9e branch的记录
 	var branch int
-	//current_db_map := make(map[string]int)
-	//
-	//// 按照数据库类型去重
-	//for _, db := range category.CurrentService {
-	//	current_db_map[db] = 0
-	//}
-	logging.Info("category.DistinctCurrentService:", category.DistinctCurrentService)
+
+	logging.Info("category.N9eMap:", category.N9eMap)
 	// 生成待更新的分支
-	for db, _ := range category.DistinctCurrentService {
-		branch = category.Template[db]
+	for service, _ := range category.N9eMap {
+
+		branch = category.Template[service]
 		if branch > 0 {
 			logging.Info("branch:", branch)
 			category.UpdateBranches = append(category.UpdateBranches, branch)
@@ -81,50 +95,55 @@ func (category *Category)SetN9eBranches() error {
 func  (category *Category)GetServices() error {
 
 
-	var out_byte []byte
+	var out_byte, out_byte_proc []byte
 	var err error
-	var cmd *exec.Cmd
-	var out_str, service string
-	var out_slice, row_slice []string
-	var port int
-	distinct_current_map := make(map[string]int)
-	current_map := make(map[int][]string)
+	var cmd, cmd_proc *exec.Cmd
+	n9e_map := make(map[string]int)
+	server_map := make(map[int]string)
 
-	// n9e_url = "https://n9e-cn.tigerbrokers.net/api/rdb/node/2323/resources/bind"
-	// fmt.Println(setting.AppSetting.Netstat)
 	cmd = exec.Command("/bin/sh", "-c", setting.AppSetting.Netstat)
-
 	//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
 	if out_byte, err = cmd.Output(); err != nil {
 		logging.Error(err)
 		return err
 	}
-	out_str = string(out_byte)
-	out_slice = strings.Split(out_str, "\n")
+	out_slice := strings.Split(string(out_byte), "\n")
 
-	logging.Info(out_slice)
+	logging.Info("out_slice: ", out_slice)
 	
 	for _, value := range out_slice {
 
 		if len(value) > 0 {
 
-			row_slice = strings.Split(value, " ")
+			row_slice := strings.Split(value, " ")
 			
 			port_slice := strings.Split(row_slice[1], ":")
-			port, _ = strconv.Atoi(port_slice[len(port_slice)-1])
-			
-			service = strings.Split(row_slice[0], "/")[1]
-			pid_str := strings.Split(row_slice[0], "/")[0]
-			//pid, _ = strconv.Atoi(strings.Split(row_slice[0], "/")[0])
-			logging.Info("port:", port, "service:", service, "pid:", pid_str)
+			port, _ := strconv.Atoi(port_slice[len(port_slice)-1])
+			pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
 
-			current_map[port] = []string{pid_str, service}
-			distinct_current_map[service] = 0
+			proc := fmt.Sprintf("cat /proc/%s/status|grep Name|awk '{print $NF}'", pid)
+			cmd_proc = exec.Command("/bin/sh", "-c", proc)
+
+			if out_byte_proc, err = cmd_proc.Output(); err != nil {
+				logging.Error(err)
+				return err
+			}
+			service := string(out_byte_proc)
+			logging.Info("service: ", service)
+			if service == "java" {
+				service = category.JAVATemplate[port]
+			}
+			
+			logging.Info("port:", port, "service:", service, "pid:", pid)
+
+			server_map[port] = service
+			// n9e_map 去重
+			n9e_map[service] = 0
 		}
 	}
-	category.DistinctCurrentService = distinct_current_map
-	category.CurrentService = current_map
-	logging.Info(category.CurrentService)
+	category.N9eMap = n9e_map
+	category.ServerMap = server_map
+	logging.Info("category.N9eMap: ", category.N9eMap, " category.ServerMap: ", category.ServerMap)
 	return nil
 
 }
