@@ -134,6 +134,7 @@ func  (category *Category)GetServices() error {
 			if service == "java" {
 				service = category.JAVATemplate[port]
 			}
+			service = strings.TrimSpace(service)
 			
 			logging.Info("port:", port, "service:", service, "pid:", pid)
 
