@@ -96,22 +96,25 @@ func (server *Server)GetId() error {
 	request.Header.Add("limit", "100")
 	request.Header.Add("p", "1")
 	request.Header.Add("query", setting.AppSetting.IP)
-	defer request.Body.Close()
-	if err != nil {
-		logging.Error(err.Error())
-		return err
-	}
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("X-User-Token", server.Token)
+
+	defer request.Body.Close()
 
 	client := http.Client{}
 	resp, err := client.Do(request)
 	if err != nil {
+		logging.Error("******111")
 		logging.Error(err.Error())
 		return err
 	}
 	//fmt.Println("Body:", resp.Body, "Status:",  resp.Status)
 	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		logging.Error("******122")
+		logging.Error(err.Error())
+		return err
+	}
 	fmt.Println(string(body))
 	return nil
 }
