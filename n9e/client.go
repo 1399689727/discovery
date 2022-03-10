@@ -117,7 +117,8 @@ func (server *Server)GetId() error {
 	}
 	fmt.Println(json.Unmarshal(body, &result))
 	fmt.Println(string(body))
-	fmt.Println(result)
+	fmt.Println("***********")
+	fmt.Println(result["dat"])
 	return nil
 }
 
