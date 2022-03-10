@@ -125,6 +125,51 @@ func (server *Server)GetId() error {
 	return nil
 }
 
+func (server *Server) GetBranches() error {
+
+
+	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
+	full_url := server.PrefixURL +  fmt.Sprintf("1/resources/bindings?ids=%s", server.ID)
+	logging.Info("full_url:", full_url)
+
+	// {"dat":
+	//
+	// {"list":[{"id":1773,"uuid":"host-1778","ident":"172.30.65.37","name":"gz-vm-30-65-37","labels":"","note":"[db-devops]:gz-devops-172.30.65.241:3306(s)","extend":"{\"cpu\":\"8\",\"disk\":\"614Gi\",\"mem\":\"31Gi\"}","cate":"physical","tenant":"inner","last_updated":"2021-11-19T22:33:33+08:00"}] ,
+	// "total":1},
+	// "err":""}
+
+	request, err := http.NewRequest("GET", full_url, nil)
+
+	if err != nil {
+		logging.Error("******")
+		logging.Error(err.Error())
+		return err
+	}
+
+	request.Header.Set("Content-Type", "application/json")
+	request.Header.Set("X-User-Token", server.Token)
+
+
+	client := http.Client{}
+	resp, err := client.Do(request)
+	defer resp.Body.Close()
+	if err != nil {
+		logging.Error(err.Error())
+		return err
+	}
+	//fmt.Println("Body:", resp.Body, "Status:",  resp.Status)
+	body, err := ioutil.ReadAll(resp.Body)
+	if err != nil {
+		logging.Error(err.Error())
+		return err
+	}
+	fmt.Println(string(body))
+	//json.Unmarshal(body, &result)
+	//server.ID = result["dat"]["list"][0]["id"]
+	//logging.Info("server.id:", server.ID)
+	return nil
+}
+
 
 func (server *Server)DeleteBranches() error {
 

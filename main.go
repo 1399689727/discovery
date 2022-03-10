@@ -71,4 +71,6 @@ func main() {
 	client.PostHosts()
 	// 获取id
 	client.GetId()
+	// 获取在挂的branch
+	client.GetBranches()
 }

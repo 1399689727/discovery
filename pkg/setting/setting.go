@@ -27,6 +27,7 @@ type GZ struct {
 	URL      string
 	TOKEN    string
 	BRANCHES string
+	DBID	 string
 }
 
 var GzSetting = &GZ{}
@@ -34,9 +35,10 @@ var GzSetting = &GZ{}
 
 type US struct {
 
-	URL      string
+	URL       string
 	TOKEN     string
 	BRANCHES  string
+	DBID	  string
 }
 
 var UsSetting = &US{}
