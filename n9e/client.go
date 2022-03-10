@@ -129,7 +129,7 @@ func (server *Server) GetBranches() error {
 
 
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
-	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/resources/bindings?ids=%s", server.ID)
+	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/resources/bindings?ids=%d", server.ID)
 	logging.Info("full_url:", full_url)
 
 	// {"dat":
