@@ -199,8 +199,7 @@ func (server *Server) GetBranches() error {
 
 	for _, db := range nodes_slice {
 		fmt.Println("db:", db, "db.path:", db.PATH, "db_id:" ,db.ID)
-		if db.PATH == "inner.db_other.redis" {
-
+		if strings.Split(db.PATH, ".")[1] == setting.AppSetting.PATH {
 			server.DeleteBranches = append(server.DeleteBranches,   db.ID)
 		}
 
