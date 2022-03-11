@@ -196,11 +196,12 @@ func (server *Server) GetBranches() error {
 
 func (server *Server)Delete() error {
 
-	url := server.PrefixURL +  fmt.Sprintf("api/rdb/node/%d/resources/unbind", server.ID)
+	url := server.PrefixURL +  fmt.Sprintf("api/rdb/node/%d/resources/unbind", 2041)
 
 	host := make(map[string]interface{})
 
-	host["ids"] = server.DeleteBranches
+	host["ids"] = []int{server.ID}
+		//server.DeleteBranches
 
 
 	logging.Info("Hosts:", server.Hosts)
