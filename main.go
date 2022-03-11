@@ -37,11 +37,11 @@ func main() {
 	if err != nil {
 		logging.Error(err.Error())
 	}
-	logging.Info("force:", *force)
 	// 生成自动端口监控
 	category.SetServer(*force)
 
 	if *force == 1 {
+		logging.Info("force:", *force)
 		// 获取id
 		client.GetId()
 		// 获取在挂的branch
