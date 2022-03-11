@@ -21,11 +21,16 @@ type Server struct {
 	PrefixURL         string
 	PostfixURL        string
 	UpdateBranches    []int
-	DeleteBranches    []string
+	DeleteBranches    []int
 	URLSlice          []string
 	ID                int
 }
 
+
+type Node struct {
+	ID int   		`json:id`
+	PATH string		`json:string`
+}
 
 func (server *Server)SetEnv(env string, ip string) error {
 
@@ -186,17 +191,17 @@ func (server *Server) GetBranches() error {
 	//json.Unmarshal(body, &result)
 	//server.ID = result["dat"]["list"][0]["id"]
 	//logging.Info("server.id:", server.ID)
-	var result map[string][]map[string][]map[string]interface{}
+	var result map[string][]map[string][]Node
 	// map[string]string
 	json.Unmarshal(body, &result)
 	nodes_slice := result["dat"][0]["nodes"]
 	fmt.Println("result:", result)
 
 	for _, db := range nodes_slice {
-		fmt.Println("db:", db, "db.path:", db["path"], "db_id:" ,db["id"])
+		fmt.Println("db:", db, "db.path:", db.PATH, "db_id:" ,db.ID)
 		if db["path"] == "inner.db_other.redis" {
-			interface2String(db["id"])
-			//server.DeleteBranches = append(server.DeleteBranches,   interface2String(db["id"]))
+
+			server.DeleteBranches = append(server.DeleteBranches,   db.ID)
 		}
 
 	}
