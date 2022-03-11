@@ -44,11 +44,9 @@ func main() {
 	// 获取在挂的branch
 	client.GetBranches()
 	if *force == 1 {
+
 		logging.Info("force:", *force)
 
-
-		// 获取在挂的branch
-		client.GetBranches()
 		// 删除老挂载
 		client.Clean()
 		// 获取在挂的branch
