@@ -163,10 +163,15 @@ func (server *Server) GetBranches() error {
 		logging.Error(err.Error())
 		return err
 	}
-	fmt.Println(string(body))
+	//fmt.Println(string(body))
 	//json.Unmarshal(body, &result)
 	//server.ID = result["dat"]["list"][0]["id"]
 	//logging.Info("server.id:", server.ID)
+	var result map[string]map[string][]map[string]int
+	json.Unmarshal(body, &result)
+	node_slice := result["dat"]["nodes"]
+	logging.Info("node_slice:", node_slice)
+
 	return nil
 }
 

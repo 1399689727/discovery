@@ -7,17 +7,18 @@ import (
 
 type App struct {
 
-	Netstat string
+	Netstat 		string
 	RuntimeRootPath string
-	LogSavePath string
-	LogSaveName string
-	LogFileExt  string
-	TimeFormat  string
-	IP	        string
-	ENV         string
-	JAVA	    string
-	AGENT    	string
-	FREQUENCE	int
+	LogSavePath 	string
+	LogSaveName 	string
+	LogFileExt  	string
+	TimeFormat  	string
+	IP	        	string
+	ENV         	string
+	JAVA	    	string
+	AGENT    		string
+	PATH			string
+	FREQUENCE		int
 }
 
 var AppSetting = &App{}
