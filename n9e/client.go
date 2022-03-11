@@ -82,6 +82,24 @@ func (server *Server)TransferBranchesToURL() error {
 }
 
 
+func interface2String(inter interface{}) {
+
+	switch inter.(type) {
+
+	case string:
+		fmt.Println("string", inter.(string))
+		break
+	case int:
+		fmt.Println("int", inter.(int))
+		break
+	case float64:
+		fmt.Println("float64", inter.(float64))
+		break
+	}
+
+}
+
+
 func (server *Server)GetId() error {
 
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
@@ -168,7 +186,7 @@ func (server *Server) GetBranches() error {
 	//json.Unmarshal(body, &result)
 	//server.ID = result["dat"]["list"][0]["id"]
 	//logging.Info("server.id:", server.ID)
-	var result map[string][]map[string][]map[string]string
+	var result map[string][]map[string][]map[string]interface{}
 	// map[string]string
 	json.Unmarshal(body, &result)
 	nodes_slice := result["dat"][0]["nodes"]
@@ -177,7 +195,8 @@ func (server *Server) GetBranches() error {
 	for _, db := range nodes_slice {
 		fmt.Println("db:", db, "db.path:", db["path"], "db_id:" ,db["id"])
 		if db["path"] == "inner.db_other.redis" {
-			server.DeleteBranches = append(server.DeleteBranches, db["id"])
+			interface2String(db["id"])
+			//server.DeleteBranches = append(server.DeleteBranches,   interface2String(db["id"]))
 		}
 
 	}
