@@ -172,7 +172,7 @@ func (server *Server) GetBranches() error {
 	// map[string]string
 	json.Unmarshal(body, &result)
 	nodes_slice := result["dat"][0]["nodes"]
-	fmt.Println("node_slice:", nodes_slice)
+	fmt.Println("result:", result)
 
 	for _, db := range nodes_slice {
 		fmt.Println("db:", db, "db.path:", db["path"], "db_id:" ,db["id"])
