@@ -20,7 +20,8 @@ type Server struct {
 	Hosts             map[string]interface{}
 	PrefixURL         string
 	PostfixURL        string
-	UpdateBranches       []int
+	UpdateBranches    []int
+	DeleteBranches    []string
 	URLSlice          []string
 	ID                int
 }
@@ -167,21 +168,26 @@ func (server *Server) GetBranches() error {
 	//json.Unmarshal(body, &result)
 	//server.ID = result["dat"]["list"][0]["id"]
 	//logging.Info("server.id:", server.ID)
-	var result map[string][]map[string][]interface{}
+	var result map[string][]map[string][]map[string]string
 	// map[string]string
 	json.Unmarshal(body, &result)
 	nodes_slice := result["dat"][0]["nodes"]
 	logging.Info("node_slice:", nodes_slice)
 
 	for _, db := range nodes_slice {
-		fmt.Println("db:", db)
+		fmt.Println("db:", db, "db.path:", db["path"])
+		if db["path"] == "inner.db_other.redis" {
+			server.DeleteBranches = append(server.DeleteBranches, db["id"])
+		}
+
 	}
+	fmt.Println(server.DeleteBranches)
 
 	return nil
 }
 
 
-func (server *Server)DeleteBranches() error {
+func (server *Server)Delete() error {
 
 
 
