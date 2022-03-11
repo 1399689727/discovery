@@ -39,11 +39,14 @@ func main() {
 	}
 	// 生成自动端口监控
 	category.SetServer(*force)
-
+	// 获取id
+	client.GetId()
+	// 获取在挂的branch
+	client.GetBranches()
 	if *force == 1 {
 		logging.Info("force:", *force)
-		// 获取id
-		client.GetId()
+
+
 		// 获取在挂的branch
 		client.GetBranches()
 		// 删除老挂载
