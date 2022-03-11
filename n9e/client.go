@@ -197,7 +197,7 @@ func (server *Server) GetBranches() error {
 func (server *Server)Delete() error {
 
 	// https://n9e-cn.tigerbrokers.netapi/rdb/node/2041/resources/unbind
-	url := server.PrefixURL +  fmt.Sprintf("api/rdb/node/%d/resources/unbind", 2039)
+	url := server.PrefixURL +  fmt.Sprintf("/api/rdb/node/%d/resources/unbind", 2039)
 
 	host := make(map[string]interface{})
 
