@@ -175,14 +175,14 @@ func (server *Server) GetBranches() error {
 	logging.Info("node_slice:", nodes_slice)
 
 	for _, db := range nodes_slice {
-		fmt.Println("db:", db, "db.path:", db["path"])
+		fmt.Println("db:", db, "db.path:", db["path"], "db_id:" ,db["id"])
 		if db["path"] == "inner.db_other.redis" {
 			server.DeleteBranches = append(server.DeleteBranches, db["id"])
 		}
 
 	}
 	fmt.Println(server.DeleteBranches)
-
+	fmt.Println()
 	return nil
 }
 
