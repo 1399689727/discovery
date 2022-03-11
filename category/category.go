@@ -90,7 +90,7 @@ func (category *Category)JAVA() error {
 
 func (category *Category)SetN9e() error {
 
-	// 需求2：生成需要插入的n9e branch的记录
+	// 生成需要插入的n9e branch的记录
 	var branch int
 
 	logging.Info("category.N9eMap:", category.N9eMap)

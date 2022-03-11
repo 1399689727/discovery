@@ -27,41 +27,31 @@ func main() {
 	//logging.Info("env:", *env, "ip:",  *ip)
 	// 获取env和IP信息
 	client.SetEnv(setting.AppSetting.ENV, setting.AppSetting.IP)
-
-	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
-	// Request Method: GET
-	//
-	//limit: 10
-	//p: 1
-	//query: 172.30.65.36
-	//
-	// {"dat":{"list":[
-	// {"id":1766,"uuid":"host-1771","ident":"172.30.65.36","name":"gz-vm-30-65-36","labels":"","note":"[db-devops]:gz-devops-172.30.65.241:3306(m)",
-	// "extend":"{\"cpu\":\"8\",\"disk\":\"614Gi\",\"mem\":\"31Gi\"}","cate":"physical","tenant":"inner","last_updated":"2021-11-19T22:33:33+08:00"}],
-	// "total":1},"err":""}
-
-	// 	https://n9e-cn.tigerbrokers.net/api/rdb/node/
-
-
-	// unbind
-	// https://n9e-cn.tigerbrokers.net/api/rdb/node/2326/resources/unbind
-	// post
-	// {ids: [1773]}
-    // ids: [1773]
-
-
 	logging.Info("update port monitor and get n9e updating branch")
-	// 生成待更新的n9e分支
+	// 同步监控列表
 	category.Template = client.Template
+	// 更新监控的JAVA列表
 	category.JAVA()
+	// 生成需要维护的服务：维护自动端口监控、维护N9E的数据库分支
 	err := category.GetServices()
 	if err != nil {
 		logging.Error(err.Error())
 	}
-	category.SetN9e()
 	logging.Info("force:", *force)
+	// 生成自动端口监控
 	category.SetServer(*force)
 
+	if *force == 1 {
+		// 获取id
+		client.GetId()
+		// 获取在挂的branch
+		client.GetBranches()
+		// 删除老挂载
+		client.Clean()
+	}
+
+	// 生成N9E待更新的分支
+	category.SetN9e()
 	// 更新n9e
 	logging.Info("update n9e")
 	client.UpdateBranches = category.UpdateBranches
@@ -69,10 +59,5 @@ func main() {
 	client.TransferBranchesToURL()
 	logging.Info(client.URLSlice)
 	client.AddHosts()
-	// 获取id
-	client.GetId()
-	// 获取在挂的branch
-	client.GetBranches()
-	// 删除老挂载
-	client.Clean()
+
 }
