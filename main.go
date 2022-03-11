@@ -61,5 +61,7 @@ func main() {
 	client.TransferBranchesToURL()
 	logging.Info(client.URLSlice)
 	client.AddHosts()
+	// 获取在挂的branch
+	client.GetBranches()
 
 }
