@@ -87,22 +87,6 @@ func (server *Server)TransferBranchesToURL() error {
 }
 
 
-func interface2String(inter interface{}) {
-
-	switch inter.(type) {
-
-	case string:
-		fmt.Println("string", inter.(string))
-		break
-	case int:
-		fmt.Println("int", inter.(int))
-		break
-	case float64:
-		fmt.Println("float64", inter.(float64))
-		break
-	}
-
-}
 
 
 func (server *Server)GetId() error {
@@ -212,18 +196,53 @@ func (server *Server) GetBranches() error {
 
 func (server *Server)Delete() error {
 
+	url := server.PrefixURL +  fmt.Sprintf("api/rdb/node/%d/resources/unbind", server.ID)
+
+	host := make(map[string]interface{})
+
+	host["ids"] = server.DeleteBranches
 
 
+	logging.Info("Hosts:", server.Hosts)
+	bytesData, err := json.Marshal(server.Hosts)
+	if err != nil {
+		logging.Error(err.Error())
+		return err
+	}
+	reader := bytes.NewReader(bytesData)
+
+	request, err := http.NewRequest("POST", url, reader)
+	defer request.Body.Close()
+	if err != nil {
+		logging.Error(err.Error())
+		return err
+	}
+	request.Header.Set("Content-Type", "application/json")
+	request.Header.Set("X-User-Token", server.Token)
+
+	client := http.Client{}
+	resp, err := client.Do(request)
+	if err != nil {
+		logging.Error(err.Error())
+		return err
+	}
+	//fmt.Println("Body:", resp.Body, "Status:",  resp.Status)
+	respBytes, err := ioutil.ReadAll(resp.Body)
+
+	//if err != nil {
+	//	fmt.Println(err.Error())
+	logging.Info("respBytes: ", string((respBytes)))
 	return nil
+
 }
 
 
-func (server *Server)PostHosts() error {
+func (server *Server)AddHosts() error {
 
 	for _, url := range server.URLSlice {
 
 		logging.Info("url: ", url)
-		err := server.postHost(url)
+		err := server.addtHost(url)
 		if err != nil {
 			logging.Error(err.Error())
 			return err
@@ -234,7 +253,7 @@ func (server *Server)PostHosts() error {
 }
 
 
-func (server *Server)postHost(url string) error {
+func (server *Server)addtHost(url string) error {
 
 
 	//{

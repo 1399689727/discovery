@@ -68,9 +68,11 @@ func main() {
 	logging.Info("UpdateBranches:", client.UpdateBranches)
 	client.TransferBranchesToURL()
 	logging.Info(client.URLSlice)
-	client.PostHosts()
+	client.AddHosts()
 	// 获取id
 	client.GetId()
 	// 获取在挂的branch
 	client.GetBranches()
+	// 删除老挂载
+	client.Delete()
 }
