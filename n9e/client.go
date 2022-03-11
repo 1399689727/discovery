@@ -194,10 +194,24 @@ func (server *Server) GetBranches() error {
 }
 
 
-func (server *Server)Delete() error {
+func (server *Server)Clean() error {
+
+	for _, node := range server.DeleteBranches {
+		err := server.delete(node)
+		if err != nil {
+			logging.Error(err.Error())
+			return err
+		}
+	}
+
+	return nil
+}
+
+
+func (server *Server)delete(node int) error {
 
 	// https://n9e-cn.tigerbrokers.netapi/rdb/node/2041/resources/unbind
-	url := server.PrefixURL +  fmt.Sprintf("/api/rdb/node/%d/resources/unbind", 2039)
+	url := server.PrefixURL +  fmt.Sprintf("/api/rdb/node/%d/resources/unbind", node)
 
 	host := make(map[string]interface{})
 
