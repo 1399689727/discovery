@@ -170,8 +170,8 @@ func (server *Server) GetBranches() error {
 	var result map[string][]map[string]interface{}
 	// map[string]string
 	json.Unmarshal(body, &result)
-	node_slice := result["dat"][0]
-	logging.Info("node_slice:", node_slice["nodes"])
+	nodes_slice := result["dat"][0]["nodes"]
+	logging.Info("node_slice:", nodes_slice)
 
 	return nil
 }
