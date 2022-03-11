@@ -48,8 +48,6 @@ func main() {
 		client.GetBranches()
 		// 删除老挂载
 		client.Clean()
-		// 重新获取在挂的节点
-		client.GetBranches()
 	}
 
 	// 生成N9E待更新的分支

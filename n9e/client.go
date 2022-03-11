@@ -176,7 +176,8 @@ func (server *Server) GetBranches() error {
 	// map[string]string
 	json.Unmarshal(body, &result)
 	nodes_slice := result["dat"][0]["nodes"]
-	logging.Info("result:", result)
+	// logging.Info("result:", result)
+	fmt.Println("nodes_slice:", nodes_slice)
 
 	for _, db := range nodes_slice {
 		logging.Info("db:", db, "db.path:", db.PATH, "db_id:" ,db.ID)
@@ -185,7 +186,6 @@ func (server *Server) GetBranches() error {
 		}
 
 	}
-	fmt.Println("DeleteBranches:", server.DeleteBranches)
 	logging.Info(server.DeleteBranches)
 
 	return nil
