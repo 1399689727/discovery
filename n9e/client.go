@@ -172,9 +172,6 @@ func (server *Server) GetBranches() error {
 		return err
 	}
 	//fmt.Println(string(body))
-	//json.Unmarshal(body, &result)
-	//server.ID = result["dat"]["list"][0]["id"]
-	//logging.Info("server.id:", server.ID)
 	var result map[string][]map[string][]Node
 	// map[string]string
 	json.Unmarshal(body, &result)
@@ -188,6 +185,7 @@ func (server *Server) GetBranches() error {
 		}
 
 	}
+	fmt.Println("DeleteBranches:", server.DeleteBranches)
 	logging.Info(server.DeleteBranches)
 
 	return nil
