@@ -145,7 +145,7 @@ func (server *Server)GetId() error {
 	// "total":1},
 	// "err":""}
 
-	err = result.UnmarshalJSON(body)
+	result.UnmarshalJSON(body)
 	if err != nil {
 		logging.Error("******")
 		logging.Error(err.Error())
