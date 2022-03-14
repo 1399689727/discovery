@@ -133,6 +133,7 @@ func (server *Server)GetId() error {
 	}
 	logging.Info("body:", string(body))
 	json.Unmarshal(body, &result)
+	fmt.Println("result", result.dat.total)
 	if result.dat.total == 0 {
 		server.node.ID = 0
 		logging.Info("add new node in n9e:", server.node.ID)
