@@ -28,13 +28,13 @@ type Server struct {
 }
 
 type Result struct {
-	dat  Dat
+	dat  *Dat
 	err  error
 }
 
 type Dat struct {
 
-	list []Branch
+	list []*Branch
 	total int
 }
 
@@ -149,7 +149,7 @@ func (server *Server)GetId() error {
 		logging.Error(err.Error())
 		return err
 	}
-	var result map[string][]Branch
+	var result Result
 
 	//logging.Info("body:", string(body))
 	fmt.Println("body:", string(body))
