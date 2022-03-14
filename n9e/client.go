@@ -30,13 +30,13 @@ type Server struct {
 
 type Result struct {
 
-	dat  *Dat          `json:"dat"`
+	dat  Dat          `json:"dat"`
 	err  interface{}   `json:"err"`
 }
 
 type Dat struct {
 
-	list  []*Branch `json:"list"`
+	list  []Branch `json:"list"`
 	total int      `json:"int"`
 }
 
