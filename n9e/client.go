@@ -104,7 +104,8 @@ func (server *Server)GetId() error {
 	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/node/1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
 	logging.Info("full_url:", full_url)
 
-	result := Result{}
+	//result := Result{}
+	var result map[string][]map[string][]Node
 
 	request, err := http.NewRequest("GET", full_url, nil)
 
@@ -140,14 +141,14 @@ func (server *Server)GetId() error {
 	}
 	//fmt.Println("body:", body)
 	//fmt.Println("body:", string(body))
-	fmt.Println("result:", result.dat.total)
+	fmt.Println("result:", result)
 
 	fmt.Println(result)
-	if result.dat.total == 0 {
+	if len(result["dat"]) == 0 {
 		server.node.ID = 0
 		logging.Info("add new node in n9e:", server.node.ID)
 	} else {
-		server.node.ID = result.dat.list[0].ID
+		//server.node.ID = result["dat"]["list"][0]
 		logging.Info("server.id:", server.node.ID)
 	}
 
