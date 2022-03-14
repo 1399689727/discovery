@@ -27,6 +27,17 @@ type Server struct {
 	Branches          string
 }
 
+type Result struct {
+	dat  Dat
+	err  error
+}
+
+type Dat struct {
+
+	list []Node   		`json:list`
+	total int   		`json:total`
+}
+
 
 type Node struct {
 	ID int   		`json:id`
@@ -37,11 +48,10 @@ func (server *Server)SetEnv(env string, ip string) error {
 
 	server.PostfixURL = "/resources/bind"
 	//server.PrefixURL = "https://n9e-cn.tigerbrokers.net/api/rdb/node/"
-
+	server.Template = make(map[string]int)
 
 	if env == "gz" {
 
-		server.Template = make(map[string]int)
 		server.PrefixURL = setting.GzSetting.URL
 		server.Token = setting.GzSetting.TOKEN
 		server.Branches = setting.GzSetting.BRANCHES
@@ -51,6 +61,12 @@ func (server *Server)SetEnv(env string, ip string) error {
 
 	} else if env == "us" {
 
+		server.PrefixURL = setting.UsSetting.URL
+		server.Token = setting.UsSetting.TOKEN
+		server.Branches = setting.UsSetting.BRANCHES
+		server.node.PATH = setting.UsSetting.PATH
+		db_id, _ := strconv.Atoi(setting.UsSetting.DBID)
+		server.node.ID = db_id
 	}
 
 	for _, val  := range strings.Split(server.Branches, "|") {
@@ -88,12 +104,7 @@ func (server *Server)GetId() error {
 	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/node/1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
 	logging.Info("full_url:", full_url)
 
-	var result map[string]map[string][]map[string]int
-	// {"dat":
-	//
-	// {"list":[{"id":1773,"uuid":"host-1778","ident":"172.30.65.37","name":"gz-vm-30-65-37","labels":"","note":"[db-devops]:gz-devops-172.30.65.241:3306(s)","extend":"{\"cpu\":\"8\",\"disk\":\"614Gi\",\"mem\":\"31Gi\"}","cate":"physical","tenant":"inner","last_updated":"2021-11-19T22:33:33+08:00"}] ,
-	// "total":1},
-	// "err":""}
+	result := &Result{}
 
 	request, err := http.NewRequest("GET", full_url, nil)
 
@@ -120,9 +131,16 @@ func (server *Server)GetId() error {
 		logging.Error(err.Error())
 		return err
 	}
+
 	json.Unmarshal(body, &result)
-	server.node.ID = result["dat"]["list"][0]["id"]
-	logging.Info("server.id:", server.node.ID)
+	if result.dat.total == 0 {
+		fmt.Println("add new node in n9e")
+
+	} else{
+		server.node.ID = result.dat.list[0].ID
+		logging.Info("server.id:", server.node.ID)
+	}
+
 	return nil
 }
 
