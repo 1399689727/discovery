@@ -123,8 +123,8 @@ func (server *Server)GetId() error {
 		return err
 	}
 	json.Unmarshal(body, &result)
-	server.ID = result["dat"]["list"][0]["id"]
-	logging.Info("server.id:", server.ID)
+	server.node.ID = result["dat"]["list"][0]["id"]
+	logging.Info("server.id:", server.node.ID)
 	return nil
 }
 
@@ -132,7 +132,7 @@ func (server *Server) GetBranches() error {
 
 
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
-	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/resources/bindings?ids=%d", server.ID)
+	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/resources/bindings?ids=%d", server.node.ID)
 	logging.Info("full_url:", full_url)
 
 	// {"dat":
