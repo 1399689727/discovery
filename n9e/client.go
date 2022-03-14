@@ -9,7 +9,6 @@ import (
 	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
 	"strings"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
-	"git.tigerbrokers.net/sunlong/discovery/jsondata"
 	"fmt"
 )
 
@@ -28,6 +27,25 @@ type Server struct {
 	Branches          string
 }
 
+
+type Result struct {
+
+	dat  Dat     `json:"dat"`
+	err  error   `json:"err"`
+}
+
+type Dat struct {
+
+	list  []Branch `json:"list"`
+	total int      `json:"int"`
+}
+
+type Branch struct {
+
+	ID 		int `json:"id"`
+	UUID string `json:"uuid"`
+
+}
 
 
 //"id": 119,
@@ -134,7 +152,7 @@ func (server *Server)GetId() error {
 		logging.Error(err.Error())
 		return err
 	}
-	result := jsondata.Result{}
+	result := Result{}
 
 	//logging.Info("body:", string(body))
 	fmt.Println("body:", string(body))
@@ -145,7 +163,7 @@ func (server *Server)GetId() error {
 	// "total":1},
 	// "err":""}
 
-	result.UnmarshalJSON(body)
+	err = json.Unmarshal(body, &result)
 	if err != nil {
 		logging.Error("******")
 		logging.Error(err.Error())
