@@ -150,6 +150,7 @@ func (server *Server)GetId() error {
 func (server *Server) GetBranches() error {
 
 	if server.node.ID == 0 {
+		fmt.Println("node is not mount in n9e")
 		return nil
 	}
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
