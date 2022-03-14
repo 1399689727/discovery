@@ -132,7 +132,7 @@ func (server *Server)GetId() error {
 		return err
 	}
 	//logging.Info("body:", string(body))
-	json.Unmarshal(body, result)
+	json.Unmarshal(body, &result)
 	//fmt.Println("body:", body)
 	//fmt.Println("body:", string(body))
 	fmt.Println("result:", result.dat.total)
