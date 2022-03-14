@@ -56,7 +56,7 @@ func (category *Category)SetServer(force int) error {
 	}
 	logging.Info("string(out_byte):", string(out_byte))
 
-
+	fmt.Println("**********************************************************")
 	for port, service := range category.ServerMap {
 		command_str := fmt.Sprintf("/bin/echo '%s' > %s/%d_%d", service, setting.AppSetting.AGENT, setting.AppSetting.FREQUENCE, port)
 		logging.Info("command_str: ", command_str)
