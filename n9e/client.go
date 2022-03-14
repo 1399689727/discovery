@@ -133,8 +133,8 @@ func (server *Server)GetId() error {
 	}
 	//logging.Info("body:", string(body))
 	json.Unmarshal(body, &result)
-
-	fmt.Println("result", result.dat.total)
+	fmt.Println("body:", body)
+	fmt.Println("result:", result.dat.total)
 	fmt.Println(result)
 	if result.dat.total == 0 {
 		server.node.ID = 0
