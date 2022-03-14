@@ -226,6 +226,11 @@ func (server *Server)Clean() error {
 
 func (server *Server)delete(node int) error {
 
+	if server.node.ID == 0 {
+		fmt.Println("node is not mount in n9e, do not delete")
+		return nil
+	}
+
 	// https://n9e-cn.tigerbrokers.netapi/rdb/node/2041/resources/unbind
 	url := server.PrefixURL +  fmt.Sprintf("/api/rdb/node/%d/resources/unbind", node)
 

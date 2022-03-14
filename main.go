@@ -32,6 +32,7 @@ func main() {
 	category.Template = client.Template
 	// 更新监控的JAVA列表
 	category.JAVA()
+
 	// 生成需要维护的服务：维护自动端口监控、维护N9E的数据库分支
 	err := category.GetServices()
 	if err != nil {
