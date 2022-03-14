@@ -39,7 +39,7 @@ func main() {
 	}
 	// 生成自动端口监控
 	category.SetServer(*force)
-	// 获取id
+	// 获取id，可能之前没有挂载，赋值0
 	client.GetId()
 	// 获取在挂的branch
 	client.GetBranches()

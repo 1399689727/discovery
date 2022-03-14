@@ -134,8 +134,8 @@ func (server *Server)GetId() error {
 
 	json.Unmarshal(body, &result)
 	if result.dat.total == 0 {
-		fmt.Println("add new node in n9e")
-
+		server.node.ID = 0
+		logging.Info("add new node in n9e:", server.node.ID)
 	} else{
 		server.node.ID = result.dat.list[0].ID
 		logging.Info("server.id:", server.node.ID)
@@ -149,7 +149,9 @@ func (server *Server)GetId() error {
 
 func (server *Server) GetBranches() error {
 
-
+	if server.node.ID == 0 {
+		return nil
+	}
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
 	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/resources/bindings?ids=%d", server.node.ID)
 	logging.Info("full_url:", full_url)
