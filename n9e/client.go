@@ -208,7 +208,7 @@ func (server *Server)delete(node int) error {
 
 	host := make(map[string]interface{})
 
-	host["ids"] = []int{server.ID}
+	host["ids"] = []int{server.node.ID}
 		//server.DeleteBranches
 
 	bytesData, err := json.Marshal(host)
