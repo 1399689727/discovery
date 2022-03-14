@@ -107,7 +107,7 @@ func (server *Server)GetId() error {
 	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/node/1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
 	logging.Info("full_url:", full_url)
 
-	result := Result{}
+	var result Result
 
 	request, err := http.NewRequest("GET", full_url, nil)
 
