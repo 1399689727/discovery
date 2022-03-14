@@ -30,8 +30,8 @@ type Server struct {
 
 type Result struct {
 
-	dat  *Dat     `json:"dat"`
-	//err  error   `json:"err"`
+	dat  *Dat          `json:"dat"`
+	err  interface{}   `json:"err"`
 }
 
 type Dat struct {
@@ -47,6 +47,12 @@ type Branch struct {
 
 }
 
+
+
+// {"dat":
+// {"list":[{"id":119,"uuid":"host-92","ident":"172.30.65.68","name":"GZ-VM-30-65-68","labels":"","note":"mysql-tdba-孙龙","extend":"{\"cpu\":\"2\",\"disk\":\"73Gi\",\"mem\":\"3Gi\"}","cate":"physical","tenant":"inner","last_updated":"2021-08-23T19:25:35+08:00"}],
+// "total":1},
+// "err":""}
 
 //"id": 119,
 //"uuid": "host-92",
