@@ -134,6 +134,7 @@ func (server *Server)GetId() error {
 		logging.Error(err.Error())
 		return err
 	}
+	fmt.Println("result:", result)
 	//logging.Info("body:", string(body))
 	err = json.Unmarshal(body, &result)
 	if err != nil {
