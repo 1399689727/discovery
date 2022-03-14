@@ -28,18 +28,18 @@ type Server struct {
 }
 
 type Result struct {
-	dat  Dat       `json:dat`
-	err  error     `json:err`
+	dat  Dat
+	err  error
 }
 
 type Dat struct {
 
-	list []Branch       `json:list`
-	total int   		`json:total`
+	list []Branch
+	total int
 }
 
 type Branch struct {
-	ID int  	        `json:id`
+	ID int
 }
 
 type Node struct {
@@ -134,7 +134,6 @@ func (server *Server)GetId() error {
 		logging.Error(err.Error())
 		return err
 	}
-	fmt.Println("result:", result)
 	//logging.Info("body:", string(body))
 	err = json.Unmarshal(body, &result)
 	if err != nil {
