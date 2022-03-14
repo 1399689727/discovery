@@ -169,7 +169,7 @@ func (server *Server)GetId() error {
 	//fmt.Println("body:", body)
 
 
-	fmt.Println(result)
+	fmt.Println("result:", result)
 	//if result.dat.total == 0 {
 	//	server.node.ID = 0
 	//	logging.Info("add new node in n9e:", server.node.ID)
