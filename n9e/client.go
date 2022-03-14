@@ -28,7 +28,7 @@ type Server struct {
 }
 
 type Result struct {
-	dat  *Dat
+	dat  Dat
 	err  error
 }
 
@@ -149,7 +149,7 @@ func (server *Server)GetId() error {
 		logging.Error(err.Error())
 		return err
 	}
-	var result Result
+	var result map[string]Dat
 
 	//logging.Info("body:", string(body))
 	fmt.Println("body:", string(body))
