@@ -136,6 +136,7 @@ func (server *Server)GetId() error {
 	}
 	var result map[string][]map[string][]Branch
 	//logging.Info("body:", string(body))
+	fmt.Println("body:", string(body))
 	err = json.Unmarshal(body, &result)
 	if err != nil {
 		logging.Error("******")
@@ -143,7 +144,6 @@ func (server *Server)GetId() error {
 		return err
 	}
 	//fmt.Println("body:", body)
-	fmt.Println("body:", string(body))
 	fmt.Println("result:", result["dat"])
 
 	fmt.Println(result)
