@@ -28,19 +28,21 @@ type Server struct {
 }
 
 type Result struct {
-	dat  Dat
-	err  error
+
+	dat  Dat     `json:"dat"`
+	err  error   `json:"err"`
 }
 
 type Dat struct {
 
-	list []*Branch
-	total int
+	list  []Branch `json:"list"`
+	total int      `json:"int"`
 }
 
 type Branch struct {
-	id int
-	uuid string
+
+	ID 		int `json:"id"`
+	UUID string `json:"uuid"`
 
 }
 
