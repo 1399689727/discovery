@@ -34,17 +34,17 @@ type Result struct {
 
 type Dat struct {
 
-	list []Branch   		`json:list`
+	list []Branch       `json:list`
 	total int   		`json:total`
 }
 
 type Branch struct {
-	ID int  	`json:id`
+	ID int  	        `json:id`
 }
 
 type Node struct {
-	ID int   		`json:id`
-	PATH string		`json:string`
+	ID int   		    `json:id`
+	PATH string		    `json:string`
 }
 
 func (server *Server)SetEnv(env string, ip string) error {
@@ -142,7 +142,7 @@ func (server *Server)GetId() error {
 		return err
 	}
 	//fmt.Println("body:", body)
-	//fmt.Println("body:", string(body))
+	fmt.Println("body:", string(body))
 	fmt.Println("result:", result)
 
 	fmt.Println(result)
