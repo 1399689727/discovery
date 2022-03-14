@@ -105,7 +105,7 @@ func (server *Server)GetId() error {
 	logging.Info("full_url:", full_url)
 
 	//result := Result{}
-	var result map[string][]map[string][]Node
+	var result map[string][]Node
 
 	request, err := http.NewRequest("GET", full_url, nil)
 
