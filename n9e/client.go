@@ -23,7 +23,8 @@ type Server struct {
 	UpdateBranches    []int
 	DeleteBranches    []int
 	URLSlice          []string
-	ID                int
+	node              Node
+	Branches          string
 }
 
 
@@ -37,41 +38,35 @@ func (server *Server)SetEnv(env string, ip string) error {
 	server.PostfixURL = "/resources/bind"
 	//server.PrefixURL = "https://n9e-cn.tigerbrokers.net/api/rdb/node/"
 
+
 	if env == "gz" {
 
 		server.Template = make(map[string]int)
 		server.PrefixURL = setting.GzSetting.URL
 		server.Token = setting.GzSetting.TOKEN
+		server.Branches = setting.GzSetting.BRANCHES
+		server.node.PATH = setting.GzSetting.PATH
+		db_id, _ := strconv.Atoi(setting.GzSetting.DBID)
+		server.node.ID = db_id
 
-		logging.Info("setting.GzSetting.BRANCHES:", setting.GzSetting.BRANCHES)
-
-		for _, val  := range strings.Split(setting.GzSetting.BRANCHES, "|") {
-
-			service_slice := strings.Split(val, ":")
-			port, _ := strconv.Atoi(service_slice[1])
-			server.Template[service_slice[0]] = port
-		}
-		logging.Info("server.Template:", server.Template)
-		//server.Template = map[string]int{"cdc": 2043, "dm-master": 2043, "dm-worker": 2043, "pd-server": 2043, "tidb-server": 2043, "tikv-server": 2043,
-		//	"codis-dashboard": 2040, "codis-fe": 2040, "codis-proxy": 2040, "codis-server": 2040,
-		//	"redis-server": 2039, "redis-sentinel": 2039,
-		//	"mongod": 2041,
-		//	"canal": 2223,
-		//	"zookeeper": 2322,
-		//	"mysqld": 2042,
-		//	"haproxy": 2326,
-		//}
-		logging.Info("server.PrefixURL: ", server.PrefixURL, "server.Token: ", server.Token)
-		//fmt.Println(setting.AppSetting.Netstat)
-		host := make(map[string]interface{})
-
-		host["FIELD"] = "ident"
-		host["ITEMS"] = []string{ip}
-		server.Hosts = host
-		logging.Info("hosts:", server.Hosts)
 	} else if env == "us" {
 
 	}
+
+	for _, val  := range strings.Split(server.Branches, "|") {
+		service_slice := strings.Split(val, ":")
+		port, _ := strconv.Atoi(service_slice[1])
+		server.Template[service_slice[0]] = port
+	}
+	logging.Info("server.Template:", server.Template)
+	logging.Info("server.PrefixURL: ", server.PrefixURL, "server.Token: ", server.Token)
+
+	host := make(map[string]interface{})
+	host["FIELD"] = "ident"
+	host["ITEMS"] = []string{ip}
+	server.Hosts = host
+	logging.Info("hosts:", server.Hosts)
+
 	return nil
 }
 
@@ -181,7 +176,7 @@ func (server *Server) GetBranches() error {
 
 	for _, db := range nodes_slice {
 		logging.Info("db:", db, "db.path:", db.PATH, "db_id:" ,db.ID)
-		if strings.Split(db.PATH, ".")[1] == setting.AppSetting.PATH {
+		if strings.Split(db.PATH, ".")[1] == server.node.PATH {
 			server.DeleteBranches = append(server.DeleteBranches,   db.ID)
 		}
 

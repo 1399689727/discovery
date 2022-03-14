@@ -1,33 +1,23 @@
 
 
+#### 参数：
+
+-f 是否强制，默认为0：不强制   
+1：强制重新维护，下线服务后可强制刷新，会更新N9的对应分支。
+
+```
+go run main.go -f 1  
+ ```
 
 
+#### 功能描述：  
+
+依赖n9e，支持codis、redis、mysql、mongo、haproxy、tidb组件、kafka、zookeeper等数据库及中间件。   
+
+注意：我们只自动维护db的分支，别的分支包含db的机器不维护。比如：omnibus单独维护的db机器列表。
+  
+1，自动维护数据库端口的存活，并告警。   
+2，自动维护N9E DB主分支下各个数据库类型的子分支。   
+  
 
 
-conf      force
-
-netstat
-ip
-env
-
-n9e_url
-n9e_token
-db_branch_mapping
-
-
-
-server.Template = map[string]int{
-
-"cdc": 2043, "dm-master": 2043, "dm-worker": 2043, "pd-server": 2043, 
-"tidb-server": 2043, "tikv-server": 2043,
-
-    "codis-dashboard": 2040, "codis-fe": 2040, "codis-proxy": 2040, "codis-server": 2040,
-    "redis-server": 2039, "redis-sentinel": 2039,
-    "mongod": 2041,
-    "canal": 2223,
-    "zookeeper": 2322,
-}
-
-
-cdc:::2043|||dm-master:::2043|||dm-worker:::2043|||pd-server:::2043|||tidb-server:::2043|||tikv-server:2043|||codis-dashboard:::2040|||codis-fe:::2040|||
-codis-proxy:::2040|||codis-server:::2040|||redis-server:::2039|||redis-sentinel:::2039|||mongod:::2041|||canal:::2223|||zookeeper:::2322|||

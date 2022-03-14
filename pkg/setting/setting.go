@@ -17,7 +17,6 @@ type App struct {
 	ENV         	string
 	JAVA	    	string
 	AGENT    		string
-	PATH			string
 	FREQUENCE		int
 }
 
@@ -29,6 +28,7 @@ type GZ struct {
 	TOKEN    string
 	BRANCHES string
 	DBID	 string
+	PATH	 string
 }
 
 var GzSetting = &GZ{}
@@ -40,6 +40,7 @@ type US struct {
 	TOKEN     string
 	BRANCHES  string
 	DBID	  string
+	PATH	  string
 }
 
 var UsSetting = &US{}
