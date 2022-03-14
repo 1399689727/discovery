@@ -144,7 +144,7 @@ func (server *Server)GetId() error {
 	}
 	//fmt.Println("body:", body)
 	fmt.Println("body:", string(body))
-	fmt.Println("result:", result)
+	fmt.Println("result:", result["dat"])
 
 	fmt.Println(result)
 	//if result.dat.total == 0 {
