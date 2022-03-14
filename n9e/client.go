@@ -82,8 +82,6 @@ func (server *Server)TransferBranchesToURL() error {
 }
 
 
-
-
 func (server *Server)GetId() error {
 
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
