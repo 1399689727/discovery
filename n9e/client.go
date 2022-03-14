@@ -149,7 +149,7 @@ func (server *Server)GetId() error {
 		logging.Error(err.Error())
 		return err
 	}
-	var result map[string]Dat
+	var result Result
 
 	//logging.Info("body:", string(body))
 	fmt.Println("body:", string(body))
