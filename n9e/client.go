@@ -126,6 +126,9 @@ func (server *Server)GetId() error {
 	return nil
 }
 
+
+
+
 func (server *Server) GetBranches() error {
 
 
