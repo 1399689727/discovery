@@ -20,4 +20,9 @@ go run main.go -f 1
 2，自动维护N9E DB主分支下各个数据库类型的子分支。   
   
 
+#### 编译
 
+
+export GOOS=linux
+export GOARCH=amd64
+go build main.go

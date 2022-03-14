@@ -21,6 +21,8 @@ type Category struct {
 }
 
 
+
+
 func (category *Category)SetServer(force int) error {
 
 	var cmd *exec.Cmd
