@@ -136,6 +136,7 @@ func (server *Server)GetId() error {
 	if err != nil {
 		logging.Error("******")
 		logging.Error(err.Error())
+		return err
 	}
 	//fmt.Println("body:", body)
 	//fmt.Println("body:", string(body))
