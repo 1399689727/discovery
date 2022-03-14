@@ -170,10 +170,11 @@ func (server *Server) GetBranches() error {
 	json.Unmarshal(body, &result)
 	nodes_slice := result["dat"][0]["nodes"]
 	// logging.Info("result:", result)
-	fmt.Println("nodes_slice:", nodes_slice)
+	//fmt.Println("nodes_slice:", nodes_slice)
 
 	for _, db := range nodes_slice {
 		logging.Info("db:", db, "db.path:", db.PATH, "db_id:" ,db.ID)
+		fmt.Println("db:", db, "db.path:", db.PATH, "db_id:" ,db.ID)
 		if strings.Split(db.PATH, ".")[1] == server.node.PATH {
 			server.DeleteBranches = append(server.DeleteBranches,   db.ID)
 		}
