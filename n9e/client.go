@@ -134,9 +134,17 @@ func (server *Server)GetId() error {
 		logging.Error(err.Error())
 		return err
 	}
-	var result map[string][]map[string][]Branch
+	var result map[string][]Branch
+
 	//logging.Info("body:", string(body))
 	fmt.Println("body:", string(body))
+	// body:
+
+	// {"dat":
+	// {"list":[{"id":119,"uuid":"host-92","ident":"172.30.65.68","name":"GZ-VM-30-65-68","labels":"","note":"mysql-tdba-孙龙","extend":"{\"cpu\":\"2\",\"disk\":\"73Gi\",\"mem\":\"3Gi\"}","cate":"physical","tenant":"inner","last_updated":"2021-08-23T19:25:35+08:00"}],
+	// "total":1},
+	// "err":""}
+
 	err = json.Unmarshal(body, &result)
 	if err != nil {
 		logging.Error("******")
