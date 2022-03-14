@@ -104,7 +104,7 @@ func (server *Server)GetId() error {
 	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/node/1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
 	logging.Info("full_url:", full_url)
 
-	result := &Result{}
+	result := Result{}
 
 	request, err := http.NewRequest("GET", full_url, nil)
 
@@ -132,7 +132,8 @@ func (server *Server)GetId() error {
 		return err
 	}
 	//logging.Info("body:", string(body))
-	json.Unmarshal(body, result)
+	json.Unmarshal([]byte(body), &result)
+
 	fmt.Println("result", result.dat.total)
 	fmt.Println(result)
 	if result.dat.total == 0 {
