@@ -170,7 +170,7 @@ func (server *Server) GetNodes() error {
 	fmt.Println("**********************************************************")
 	for _, db := range nodes_slice {
 		logging.Info("db:", db)
-		fmt.Println( "db.path:", db.PATH)
+		fmt.Println( "db.path:", db.PATH, "db.id:", db.ID)
 		if strings.Split(db.PATH, ".")[1] == server.node.PATH {
 			server.DeleteNodes = append(server.DeleteNodes,   db.ID)
 		}
