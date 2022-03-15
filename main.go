@@ -46,10 +46,10 @@ func main() {
 	client.GetLeafId()
 	// 获取在挂的branch
 	client.GetNodes()
+
 	if *force == 1 {
 
 		logging.Info("force:", *force)
-
 		// 删除老挂载
 		client.CleanNodes()
 		// 如果id为0，需要重新获取
