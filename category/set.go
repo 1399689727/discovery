@@ -39,7 +39,7 @@ func (category *Category)setServer(cmd_type int) error {
 	var out_byte []byte
 	var err error
 
-	fmt.Println("***************os db port monitor*********************")
+	fmt.Println("***************db port monitor*********************")
 	if cmd_type != 0 {
 
 		// delete folder
