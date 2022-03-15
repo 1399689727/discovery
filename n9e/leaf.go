@@ -81,6 +81,7 @@ func (server *Server)GetLeafId() error {
 	//fmt.Println("result:", result)
 	if result.Dat.Total == 0 {
 		server.node.ID = 0
+		fmt.Println("add new node in n9e:", server.node.ID)
 		logging.Info("add new node in n9e:", server.node.ID)
 	} else {
 		server.node.ID = result.Dat.List[0].ID

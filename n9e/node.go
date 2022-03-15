@@ -125,7 +125,7 @@ func (server *Server)TransferNodesToURL() error {
 func (server *Server) GetNodes() error {
 
 	if server.node.ID == 0 {
-		fmt.Println("node is new for n9e....")
+		logging.Info("node is new for n9e....")
 		return nil
 	}
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
