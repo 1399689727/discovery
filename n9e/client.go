@@ -65,10 +65,10 @@ type BranchResult struct {
 
 type BranchDat struct {
 
-	ID int    			`json:"id"`
-	UUID string 		`json:"uuid"`
-	IDENT interface{} 	`json:"ident"`
-	NAME interface{} 	`json:"name"`
+	ID     int    		`json:"id"`
+	UUID   string 		`json:"uuid"`
+	IDENT  interface{} 	`json:"ident"`
+	NAME   interface{} 	`json:"name"`
 	Nodes  []Branch  	`json:"nodes"`
 }
 
@@ -229,7 +229,11 @@ func (server *Server) GetBranches() error {
 	//var result map[string][]map[string][]Branch
 	var result BranchResult
 	// map[string]string
-	json.Unmarshal(body, &result)
+	err := json.Unmarshal(body, &result)
+	if err != nil {
+		logging.Error(err.Error())
+		return err
+	}
 	// nodes_slice := result["dat"][0]["nodes"]
 	nodes_slice := result.Dat.Nodes
 	// logging.Info("result:", result)
