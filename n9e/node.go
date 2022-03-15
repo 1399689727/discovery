@@ -305,6 +305,7 @@ func (n9e *N9e) addNodes() error {
 func (n9e *N9e) SetNodes(CmdType int) error {
 
 	// 获取在挂的branch，并拿到删除列表；
+	fmt.Println("old mount list:")
 	n9e.GetNodes()
 	if ( CmdType != 0 ) && n9e.HostId > 0 {
 		// 删除老挂载
@@ -314,6 +315,7 @@ func (n9e *N9e) SetNodes(CmdType int) error {
 	if CmdType != 2 {
 		n9e.addNodes()
 	}
-
+	fmt.Println("new mount list:")
+	n9e.GetNodes()
 	return nil
 }
