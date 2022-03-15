@@ -37,9 +37,5 @@ func main() {
 
 	
 	n9e.SetNodes(*force)
-	// 如果id为0，需要重新获取
-	n9e.GetHostId()
-	// 获取在挂的branch
-	n9e.GetNodes()
 
 }
