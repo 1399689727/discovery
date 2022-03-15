@@ -14,6 +14,7 @@ go run main.go -c 0
 
  ```
 
+注意：为避免配置文件相对路径，配置文件放到/etc/discovery.ini
 
 #### 功能描述：  
 
@@ -24,22 +25,7 @@ go run main.go -c 0
 1，自动维护数据库端口的存活，并告警。   
 2，自动维护N9E DB主分支下各个数据库类型的子分支。   
  
-#### 逻辑
-
-生成需要监控的服务
-
-1，更新server存活监控；
-
-生成UpdatesServers，同步到n9e那边 
-
-生成server存活监控
-                                     
-        
-
-2，更新n9e性能监控；
  
-n9e获取id，根据UpdatesServers
-  
 
 #### 编译
 

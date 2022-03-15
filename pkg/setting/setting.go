@@ -3,8 +3,6 @@ package setting
 import (
 	"log"
 	"github.com/go-ini/ini"
-	"fmt"
-	"git.tigerbrokers.net/sunlong/discovery/pkg/util"
 )
 
 type App struct {
@@ -65,7 +63,6 @@ func mapTo(section string, v interface{}) {
 func Setup() {
 
 	var err error
-	fmt.Println(util.GetPath())
 	cfg, err = ini.Load("/etc/discovery.ini")
 	if err != nil {
 		log.Fatalf("setting.Setup, fail to parse 'conf/app.ini': %v", err)
