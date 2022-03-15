@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
+	"git.tigerbrokers.net/sunlong/discovery/n9e"
 	"fmt"
 )
 
@@ -39,9 +40,7 @@ func (category *Category)JAVA() error {
 }
 
 
-
-
-func  (category *Category)GetServices() error {
+func  (category *Category)getServices() error {
 
 
 	var out_byte, out_byte_proc []byte
@@ -95,6 +94,29 @@ func  (category *Category)GetServices() error {
 	category.N9eMap = n9e_map
 	category.ServerMap = server_map
 	logging.Info("category.N9eMap: ", category.N9eMap, " category.ServerMap: ", category.ServerMap)
+	return nil
+
+}
+
+
+func (category Category) GetService(n9e *n9e.N9e, force int) error {
+
+
+	// 同步监控列表
+	category.Template = n9e.Template
+	// 更新监控的JAVA列表
+	category.JAVA()
+	// 生成需要维护的服务：维护自动端口监控、维护N9E的数据库分支
+	err := category.getServices()
+	if err != nil {
+		logging.Error(err.Error())
+	}
+
+	// 生成自动端口监控
+	category.SetServer(force)
+	// 生成N9E待更新的分支
+	category.SetN9e(n9e)
+
 	return nil
 
 }

@@ -306,10 +306,11 @@ func (n9e *N9e) SetNodes(force int) error {
 
 	// 获取在挂的branch，并拿到删除列表；
 	n9e.GetNodes()
-	if force == 1 {
+	if force == 1 && n9e.HostId > 0 {
 		// 删除老挂载
 		n9e.deleteNodes()
 	}
+
 	n9e.addNodes()
 
 	return nil

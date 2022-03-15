@@ -20,7 +20,7 @@ func main() {
 	force := kingpin.Flag("force", "force").Short('f').Default("0").Int()
 	kingpin.Parse()
 
-	n9e := &n9e.Server{}
+	n9e := &n9e.N9e{}
 	category := &category.Category{}
 
 	// go run main.go -f 1
@@ -29,21 +29,11 @@ func main() {
 	fmt.Println("**********************************************************")
 	fmt.Println(fmt.Sprintf("env: %s \nip: %s", setting.AppSetting.ENV, setting.AppSetting.IP))
 	n9e.SetEnv(setting.AppSetting.ENV, setting.AppSetting.IP)
-	logging.Info("update port monitor and get n9e updating branch")
-
-	// 同步监控列表
-	category.Template = n9e.Template
-	// 更新监控的JAVA列表
-	category.JAVA()
 	// 生成需要维护的服务：维护自动端口监控、维护N9E的数据库分支
-	err := category.GetServices()
+	err := category.GetService(n9e, *force)
 	if err != nil {
 		logging.Error(err.Error())
 	}
-	// 生成自动端口监控
-	category.SetServer(*force)
-	// 生成N9E待更新的分支
-	category.SetN9e(n9e)
 
 	
 	n9e.SetNodes(*force)
