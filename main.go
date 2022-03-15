@@ -7,6 +7,7 @@ import (
 	"git.tigerbrokers.net/sunlong/discovery/category"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
 	"github.com/alecthomas/kingpin"
+	"fmt"
 )
 
 
@@ -24,8 +25,8 @@ func main() {
 
 	// go run main.go -f 1
 
-	//logging.Info("env:", *env, "ip:",  *ip)
 	// 获取env和IP信息
+	fmt.Printf("env:", setting.AppSetting.ENV, "ip:", setting.AppSetting.IP)
 	client.SetEnv(setting.AppSetting.ENV, setting.AppSetting.IP)
 	logging.Info("update port monitor and get n9e updating branch")
 	// 同步监控列表
