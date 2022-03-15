@@ -3,6 +3,10 @@ package setting
 import (
 	"log"
 	"github.com/go-ini/ini"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"fmt"
 )
 
 type App struct {
@@ -48,6 +52,7 @@ var UsSetting = &US{}
 
 var cfg *ini.File
 
+
 // mapTo map section
 func mapTo(section string, v interface{}) {
 	err := cfg.Section(section).MapTo(v)
@@ -57,9 +62,17 @@ func mapTo(section string, v interface{}) {
 }
 
 
+
+
 func Setup() {
 
 	var err error
+
+	file, _ := exec.LookPath(os.Args[0])
+	path, _ := filepath.Abs(file)
+	index := strings.LastIndex(path, string(os.PathSeparator))
+	path = path[:index]
+	fmt.Println("path:", path)
 	cfg, err = ini.Load("conf/app.ini")
 	if err != nil {
 		log.Fatalf("setting.Setup, fail to parse 'conf/app.ini': %v", err)
