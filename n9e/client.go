@@ -72,10 +72,37 @@ type BranchDat struct {
 	Nodes  []Branch  	`json:"nodes"`
 }
 
+"id": 514,
+"pid": 35,
+"ident": "db_mysql",
+"name": "db_mysql",
+"note": "",
+"path": "inner.test.db_mysql",
+"leaf": 1,
+"cate": "cluster",
+"icon_color": "#0d59f2",
+"icon_char": "C",
+"proxy": 0,
+"creator": "xiongxing",
+"last_updated": "2021-09-30T10:53:59+08:00",
+"admins": null
+
 type Branch struct {
 
 	ID int   		    `json:id`
-	PATH string		    `json:path`
+	PID int   		    `json:pid`
+	IDENT  interface{} 	`json:"ident"`
+	NAME   interface{} 	`json:"name"`
+	NOTE  interface{} 	`json:"note"`
+	PATH string		    `json:"path""`
+	Leaf int            `json:"leaf"`
+	Cate string         `json:"cate"`
+	IconColor string    `json:"icon_color"`
+	IconChar string     `json:"icon_char"`
+	Proxy string        `json:"proxy"`
+	Creator string      `json:"creator"`
+	LastUpdates string  `json:"last_updated"`
+	Admins string       `json:"admins"`
 }
 
 func (server *Server)SetEnv(env string, ip string) error {
