@@ -66,7 +66,7 @@ func main() {
 	logging.Info("UpdateNodees:", client.UpdateNodes)
 	client.TransferNodesToURL()
 	logging.Info(client.URLSlice)
-	client.AddNodees()
+	client.AddNodes()
 	// 如果id为0，需要重新获取
 	client.GetHostId()
 	// 获取在挂的branch

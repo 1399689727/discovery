@@ -245,7 +245,7 @@ func (server *Server)deleteNode(node int) error {
 }
 
 
-func (server *Server)AddNodees() error {
+func (server *Server)AddNodes() error {
 
 	for _, url := range server.URLSlice {
 
@@ -265,6 +265,7 @@ func (server *Server)addNode(url string) error {
 
 
 	logging.Info("Hosts:", server.Hosts)
+	fmt.Println("add url:", url)
 	bytesData, err := json.Marshal(server.Hosts)
 	if err != nil {
 		logging.Error(err.Error())
