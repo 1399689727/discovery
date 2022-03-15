@@ -248,8 +248,8 @@ func (server *Server) GetBranches() error {
 	//fmt.Println("nodes_slice:", nodes_slice)
 	fmt.Println("**********************************************************")
 	for _, db := range nodes_slice {
-		logging.Info("db:", db, "db.path:", db.PATH, "db_id:" ,db.ID)
-		fmt.Println("db:", db, "db.path:", db.PATH, "db_id:" ,db.ID)
+		logging.Info("db:", db)
+		fmt.Println( "db.path:", db.PATH)
 		if strings.Split(db.PATH, ".")[1] == server.node.PATH {
 			server.DeleteBranches = append(server.DeleteBranches,   db.ID)
 		}

@@ -54,12 +54,11 @@
       <file leaf-file-name="client.go" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/n9e/client.go">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="472">
-              <caret line="85" column="27" lean-forward="false" selection-start-line="85" selection-start-column="27" selection-end-line="85" selection-end-column="27" />
+            <state relative-caret-position="479">
+              <caret line="247" column="4" lean-forward="false" selection-start-line="247" selection-start-column="6" selection-end-line="247" selection-end-column="46" />
               <folding>
                 <element signature="e#13#211#0" expanded="true" />
                 <element signature="n#!!block;n#TransferBranchesToURL#0" expanded="false" />
-                <element signature="n#!!block;n#GetLeafId#0" expanded="false" />
               </folding>
             </state>
           </provider>
@@ -91,7 +90,6 @@
       <find>DeleteBranches</find>
       <find>db[&quot;path&quot;]</find>
       <find>force</find>
-      <find>fmt.</find>
       <find>fmt</find>
       <find>GetBranches</find>
       <find>PATH</find>
@@ -106,6 +104,7 @@
       <find>UpdateLeafes</find>
       <find>Branch</find>
       <find>BranchResult</find>
+      <find>fmt.</find>
     </findStrings>
     <replaceStrings>
       <replace>row_slice</replace>
@@ -351,12 +350,12 @@
       <workItem from="1647268680099" duration="538000" />
       <workItem from="1647269341229" duration="1794000" />
       <workItem from="1647302320031" duration="854000" />
-      <workItem from="1647303431887" duration="2616000" />
+      <workItem from="1647303431887" duration="2728000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="62831000" />
+    <option name="totallyTimeSpent" value="62943000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="0" y="0" width="1792" height="1120" extended-state="0" />
@@ -403,7 +402,7 @@
       <breakpoints>
         <line-breakpoint enabled="true" type="DlvLineBreakpoint">
           <url>file://$PROJECT_DIR$/n9e/client.go</url>
-          <line>95</line>
+          <line>93</line>
           <properties />
           <option name="timeStamp" value="1" />
         </line-breakpoint>
@@ -451,7 +450,6 @@
           <folding>
             <element signature="e#13#211#0" expanded="true" />
             <element signature="n#!!block;n#TransferBranchesToURL#0" expanded="false" />
-            <element signature="n#!!block;n#GetLeafId#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -505,7 +503,6 @@
           <folding>
             <element signature="e#13#211#0" expanded="true" />
             <element signature="n#!!block;n#TransferBranchesToURL#0" expanded="false" />
-            <element signature="n#!!block;n#GetLeafId#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -535,7 +532,6 @@
           <folding>
             <element signature="e#13#211#0" expanded="true" />
             <element signature="n#!!block;n#TransferBranchesToURL#0" expanded="false" />
-            <element signature="n#!!block;n#GetLeafId#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -558,7 +554,6 @@
           <folding>
             <element signature="e#13#211#0" expanded="true" />
             <element signature="n#!!block;n#TransferBranchesToURL#0" expanded="false" />
-            <element signature="n#!!block;n#GetLeafId#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -587,7 +582,6 @@
           <folding>
             <element signature="e#13#211#0" expanded="true" />
             <element signature="n#!!block;n#TransferBranchesToURL#0" expanded="false" />
-            <element signature="n#!!block;n#GetLeafId#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -653,7 +647,6 @@
           <folding>
             <element signature="e#13#211#0" expanded="true" />
             <element signature="n#!!block;n#TransferBranchesToURL#0" expanded="false" />
-            <element signature="n#!!block;n#GetLeafId#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -842,12 +835,11 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/n9e/client.go">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="472">
-          <caret line="85" column="27" lean-forward="false" selection-start-line="85" selection-start-column="27" selection-end-line="85" selection-end-column="27" />
+        <state relative-caret-position="479">
+          <caret line="247" column="4" lean-forward="false" selection-start-line="247" selection-start-column="6" selection-end-line="247" selection-end-column="46" />
           <folding>
             <element signature="e#13#211#0" expanded="true" />
             <element signature="n#!!block;n#TransferBranchesToURL#0" expanded="false" />
-            <element signature="n#!!block;n#GetLeafId#0" expanded="false" />
           </folding>
         </state>
       </provider>
