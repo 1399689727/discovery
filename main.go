@@ -24,6 +24,7 @@ func main() {
 	CmdType := kingpin.Flag("cmd", "cmd 0 select(default); 1 update; 2 force; 3 clean;").Short('c').Default("0").Int()
 	kingpin.Parse()
 
+
 	n9e := &n9e.N9e{}
 	category := &category.Category{}
 

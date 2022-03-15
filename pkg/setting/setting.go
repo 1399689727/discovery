@@ -3,10 +3,8 @@ package setting
 import (
 	"log"
 	"github.com/go-ini/ini"
-	"os/exec"
-	"path/filepath"
-	"strings"
 	"fmt"
+	"git.tigerbrokers.net/sunlong/discovery/pkg/util"
 )
 
 type App struct {
@@ -68,12 +66,7 @@ func Setup() {
 
 	var err error
 
-	file, _ := exec.LookPath(os.Args[0])
-	path, _ := filepath.Abs(file)
-	index := strings.LastIndex(path, string(os.PathSeparator))
-	path = path[:index]
-	fmt.Println("path:", path)
-	cfg, err = ini.Load("conf/app.ini")
+	cfg, err = ini.Load(fmt.Sprintf("%s/conf/app.ini", util.GetCurrentAbPath()))
 	if err != nil {
 		log.Fatalf("setting.Setup, fail to parse 'conf/app.ini': %v", err)
 	}
