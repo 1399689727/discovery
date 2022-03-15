@@ -77,12 +77,12 @@ func  (category *Category)getServices() error {
 				logging.Error(err)
 				return err
 			}
-			service := string(out_byte_proc)
-			logging.Info("service: ", service)
+			service := strings.TrimSpace(string(out_byte_proc))
+
+			fmt.Println("port:", port, "service:", category.JAVATemplate[port])
 			if service == "java" {
 				service = category.JAVATemplate[port]
 			}
-			service = strings.TrimSpace(service)
 			
 			logging.Info("port:", port, "service:", service, "pid:", pid)
 

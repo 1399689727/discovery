@@ -285,7 +285,7 @@ func (n9e *N9e)addNode(url string) error {
 func (n9e *N9e) addNodes() error {
 
 	n9e.TransferNodesToURL()
-	logging.Info(n9e.URLSlice)
+	logging.Info("n9e.URLSlice:", n9e.URLSlice)
 
 	for _, url := range n9e.URLSlice {
 
