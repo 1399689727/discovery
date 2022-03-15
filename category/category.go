@@ -59,8 +59,8 @@ func (category *Category)SetServer(force int) error {
 	fmt.Println("**********************************************************")
 	for port, service := range category.ServerMap {
 		command_str := fmt.Sprintf("/bin/echo '%s' > %s/%d_%d", service, setting.AppSetting.AGENT, setting.AppSetting.FREQUENCE, port)
-		logging.Info("command_str: ", command_str)
-		fmt.Println("command_str: ", command_str)
+		logging.Info(command_str)
+		fmt.Println(command_str)
 		cmd = exec.Command("/bin/sh", "-c", command_str)
 		//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
 		if out_byte, err = cmd.Output(); err != nil {
