@@ -52,8 +52,8 @@
       <file leaf-file-name="client.go" pinned="false" current-in-tab="true">
         <entry file="file://$PROJECT_DIR$/n9e/client.go">
           <provider selected="true" editor-type-id="text-editor">
-            <state relative-caret-position="352">
-              <caret line="45" column="0" lean-forward="false" selection-start-line="45" selection-start-column="0" selection-end-line="54" selection-end-column="0" />
+            <state relative-caret-position="172">
+              <caret line="33" column="14" lean-forward="false" selection-start-line="33" selection-start-column="14" selection-end-line="33" selection-end-column="14" />
               <folding>
                 <element signature="e#13#211#0" expanded="true" />
               </folding>
@@ -346,12 +346,12 @@
       <workItem from="1647264759114" duration="3338000" />
       <workItem from="1647268680099" duration="538000" />
       <workItem from="1647269341229" duration="1794000" />
-      <workItem from="1647302320031" duration="328000" />
+      <workItem from="1647302320031" duration="402000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="59689000" />
+    <option name="totallyTimeSpent" value="59763000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="0" y="0" width="1792" height="1120" extended-state="0" />
@@ -805,8 +805,8 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/n9e/client.go">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="352">
-          <caret line="45" column="0" lean-forward="false" selection-start-line="45" selection-start-column="0" selection-end-line="54" selection-end-column="0" />
+        <state relative-caret-position="172">
+          <caret line="33" column="14" lean-forward="false" selection-start-line="33" selection-start-column="14" selection-end-line="33" selection-end-column="14" />
           <folding>
             <element signature="e#13#211#0" expanded="true" />
           </folding>
