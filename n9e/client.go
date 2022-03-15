@@ -20,27 +20,27 @@ type Server struct {
 	Hosts             map[string]interface{}
 	PrefixURL         string
 	PostfixURL        string
-	UpdateBranches    []int
-	DeleteBranches    []int
+	UpdateLeafes    []int
+	DeleteLeafes    []int
 	URLSlice          []string
-	node              Node
-	Branches          string
+	node              Branch
+	Leafes          string
 }
 
 
 type Result struct {
 
-	Dat  DatStruct   `json:"dat"`
+	Dat  interface{}   `json:"dat"`
 	Err  interface{}   `json:"err"`
 }
 
 type DatStruct struct {
 
-	List  []Branch  `json:"list"`
+	List  []Leaf  `json:"list"`
 	Total int    `json:"total"`
 }
 
-type Branch struct {
+type Leaf struct {
 
 	ID 		int `json:"id"`
 	UUID string `json:"uuid"`
@@ -56,25 +56,7 @@ type Branch struct {
 }
 
 
-
-// {"dat":
-// {"list":[{"id":119,"uuid":"host-92","ident":"172.30.65.68","name":"GZ-VM-30-65-68","labels":"","note":"mysql-tdba-孙龙","extend":"{\"cpu\":\"2\",\"disk\":\"73Gi\",\"mem\":\"3Gi\"}","cate":"physical","tenant":"inner","last_updated":"2021-08-23T19:25:35+08:00"}],
-// "total":1},
-// "err":""}
-
-//"id": 119,
-//"uuid": "host-92",
-//"ident": "172.30.65.68",
-//"name": "GZ-VM-30-65-68",
-//"labels": "",
-//"note": "mysql-tdba-孙龙",
-//"extend": "{\"cpu\":\"2\",\"disk\":\"73Gi\",\"mem\":\"3Gi\"}",
-//"cate": "physical",
-//"tenant": "inner",
-//"last_updated": "2021-08-23T19:25:35+08:00"
-
-
-type Node struct {
+type Branch struct {
 	ID int   		    `json:id`
 	PATH string		    `json:string`
 }
@@ -89,7 +71,7 @@ func (server *Server)SetEnv(env string, ip string) error {
 
 		server.PrefixURL = setting.GzSetting.URL
 		server.Token = setting.GzSetting.TOKEN
-		server.Branches = setting.GzSetting.BRANCHES
+		server.Leafes = setting.GzSetting.BRANCHES
 		server.node.PATH = setting.GzSetting.PATH
 		db_id, _ := strconv.Atoi(setting.GzSetting.DBID)
 		server.node.ID = db_id
@@ -98,13 +80,13 @@ func (server *Server)SetEnv(env string, ip string) error {
 
 		server.PrefixURL = setting.UsSetting.URL
 		server.Token = setting.UsSetting.TOKEN
-		server.Branches = setting.UsSetting.BRANCHES
+		server.Leafes = setting.UsSetting.BRANCHES
 		server.node.PATH = setting.UsSetting.PATH
 		db_id, _ := strconv.Atoi(setting.UsSetting.DBID)
 		server.node.ID = db_id
 	}
 
-	for _, val  := range strings.Split(server.Branches, "|") {
+	for _, val  := range strings.Split(server.Leafes, "|") {
 		service_slice := strings.Split(val, ":")
 		port, _ := strconv.Atoi(service_slice[1])
 		server.Template[service_slice[0]] = port
@@ -122,10 +104,10 @@ func (server *Server)SetEnv(env string, ip string) error {
 }
 
 
-func (server *Server)TransferBranchesToURL() error {
+func (server *Server)TransferLeafesToURL() error {
 
 	var full_url string
-	for _, db := range server.UpdateBranches {
+	for _, db := range server.UpdateLeafes {
 		full_url = server.PrefixURL + "/api/rdb/node/" + strconv.Itoa(db) + server.PostfixURL
 		server.URLSlice = append(server.URLSlice, full_url)
 	}
@@ -168,19 +150,12 @@ func (server *Server)GetId() error {
 	}
 	result := Result{}
 
-	//logging.Info("body:", string(body))
-	//fmt.Println("body:", string(body))
-	// body:
-
-
 	err = json.Unmarshal(body, &result)
 	if err != nil {
 		logging.Error("******")
 		logging.Error(err.Error())
 		return err
 	}
-	//fmt.Println("body:", body)
-
 
 	fmt.Println("result:", result.Dat.Total)
 	if result.Dat.Total == 0 {
@@ -197,7 +172,7 @@ func (server *Server)GetId() error {
 
 
 
-func (server *Server) GetBranches() error {
+func (server *Server) GetLeafes() error {
 
 	if server.node.ID == 0 {
 		fmt.Println("node is not mount in n9e")
@@ -239,7 +214,7 @@ func (server *Server) GetBranches() error {
 		return err
 	}
 	//fmt.Println(string(body))
-	var result map[string][]map[string][]Node
+	var result map[string][]map[string][]Branch
 	// map[string]string
 	json.Unmarshal(body, &result)
 	nodes_slice := result["dat"][0]["nodes"]
@@ -250,11 +225,11 @@ func (server *Server) GetBranches() error {
 		logging.Info("db:", db, "db.path:", db.PATH, "db_id:" ,db.ID)
 		fmt.Println("db:", db, "db.path:", db.PATH, "db_id:" ,db.ID)
 		if strings.Split(db.PATH, ".")[1] == server.node.PATH {
-			server.DeleteBranches = append(server.DeleteBranches,   db.ID)
+			server.DeleteLeafes = append(server.DeleteLeafes,   db.ID)
 		}
 
 	}
-	logging.Info(server.DeleteBranches)
+	logging.Info(server.DeleteLeafes)
 
 	return nil
 }
@@ -262,7 +237,7 @@ func (server *Server) GetBranches() error {
 
 func (server *Server)Clean() error {
 
-	for _, node := range server.DeleteBranches {
+	for _, node := range server.DeleteLeafes {
 		err := server.delete(node)
 		if err != nil {
 			logging.Error(err.Error())
@@ -287,7 +262,7 @@ func (server *Server)delete(node int) error {
 	host := make(map[string]interface{})
 
 	host["ids"] = []int{server.node.ID}
-		//server.DeleteBranches
+		//server.DeleteLeafes
 
 	bytesData, err := json.Marshal(host)
 	if err != nil {
