@@ -57,7 +57,7 @@ type Leaf struct {
 
 type BranchResult struct {
 
-	Dat BranchDat 		`json:"dat"`
+	Dat []BranchDat 	`json:"dat"`
 	Err  interface{}    `json:"err"`
 }
 
@@ -250,7 +250,7 @@ func (server *Server) GetBranches() error {
 	// nodes_slice := result["dat"][0]["nodes"]
 
 	fmt.Println("result:", result)
-	nodes_slice := result.Dat.Nodes
+	nodes_slice := result.Dat[0].Nodes
 	// logging.Info("result:", result)
 	fmt.Println("nodes_slice:", nodes_slice)
 	fmt.Println("**********************************************************")
