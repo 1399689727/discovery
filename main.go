@@ -45,31 +45,31 @@ func main() {
 	// 获取id，可能之前没有挂载，赋值0
 	client.GetLeafId()
 	// 获取在挂的branch
-	client.GetBranches()
+	client.GetNodes()
 	if *force == 1 {
 
 		logging.Info("force:", *force)
 
 		// 删除老挂载
-		client.CleanBranches()
+		client.CleanNodes()
 		// 如果id为0，需要重新获取
 		client.GetLeafId()
 		// 获取在挂的branch
-		client.GetBranches()
+		client.GetNodes()
 	}
 
 	// 生成N9E待更新的分支
 	category.SetN9e()
 	// 更新n9e
 	logging.Info("update n9e")
-	client.UpdateBranches = category.UpdateBranches
-	logging.Info("UpdateBranches:", client.UpdateBranches)
-	client.TransferBranchesToURL()
+	client.UpdateNodes = category.UpdateNodes
+	logging.Info("UpdateNodees:", client.UpdateNodes)
+	client.TransferNodesToURL()
 	logging.Info(client.URLSlice)
-	client.AddBranches()
+	client.AddNodees()
 	// 如果id为0，需要重新获取
 	client.GetLeafId()
 	// 获取在挂的branch
-	client.GetBranches()
+	client.GetNodes()
 
 }
