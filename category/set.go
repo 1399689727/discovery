@@ -39,7 +39,7 @@ func (category *Category)setServer(cmd_type int) error {
 	var out_byte []byte
 	var err error
 
-
+	fmt.Println("***************os db port monitor*********************")
 	if cmd_type != 0 {
 
 		// delete folder
@@ -69,7 +69,6 @@ func (category *Category)setServer(cmd_type int) error {
 		}
 		logging.Info("string(out_byte):", string(out_byte))
 
-		fmt.Println("**********************************************************")
 		for port, service := range category.ServerMap {
 			command_str := fmt.Sprintf("/bin/echo '%s' > %s/%d_%d", service, setting.AppSetting.AGENT, setting.AppSetting.FREQUENCE, port)
 			logging.Info(command_str)

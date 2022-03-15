@@ -29,7 +29,7 @@ func main() {
 	// go run main.go -f 1
 
 	// 获取env和IP信息
-	fmt.Println("**********************************************************")
+	fmt.Println("***************env and ip*********************")
 	fmt.Println(fmt.Sprintf("env: %s \nip: %s", setting.AppSetting.ENV, setting.AppSetting.IP))
 	n9e.SetEnv(setting.AppSetting.ENV, setting.AppSetting.IP)
 	// 生成需要维护的服务：维护自动端口监控、维护N9E的数据库分支
