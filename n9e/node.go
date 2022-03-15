@@ -306,12 +306,12 @@ func (n9e *N9e) SetNodes(CmdType int) error {
 
 	// 获取在挂的branch，并拿到删除列表；
 	n9e.GetNodes()
-	if ( CmdType == 1 || CmdType == 2 ) && n9e.HostId > 0 {
+	if ( CmdType != 0 ) && n9e.HostId > 0 {
 		// 删除老挂载
 		n9e.deleteNodes()
 	}
 
-	if CmdType != 1 {
+	if CmdType != 2 {
 		n9e.addNodes()
 	}
 

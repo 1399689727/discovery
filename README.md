@@ -2,11 +2,16 @@
 
 #### 参数：
 
--f 是否强制，默认为0：不强制   
-1：强制重新维护，下线服务后可强制刷新，会更新N9的对应分支。
+-c 是否强制，
+默认为0
+0，不强制   
+1，删除后，重新生成
+2，只删除
 
 ```
-go run main.go -f 1  
+go run main.go -c 0
+go run main.go -c 1
+go run main.go -c 2
  ```
 
 
@@ -46,25 +51,3 @@ go build main.go
 
 #### bug fix
 
-
-[root@GZ-VM-30-65-68 ~]# cd /data0/scripts/install//discovery/; /data0/scripts/install//discovery/discovery -f 1
-command_str:  /bin/rm -f /usr/local/n9e-agent/etc/port/*
-**********************************************************
-command_str:  /bin/echo 'mysqld' > /usr/local/n9e-agent/etc/port/30_3306
-panic: runtime error: index out of range [0] with length 0
-
-goroutine 1 [running]:
-git.tigerbrokers.net/sunlong/discovery/n9e.(*Server).GetId(0xc00010fec8, 0x0, 0x0)
-	/root/discovery/n9e/client.go:124 +0xa3a
-main.main()
-	/root/discovery/main.go:43 +0x32e
-[root@GZ-VM-30-65-68 discovery]# cd /usr/local/n9e-agent/etc/port/
-[root@GZ-VM-30-65-68 port]# ;s
--bash: syntax error near unexpected token `;'
-[root@GZ-VM-30-65-68 port]# ls
-30_3306
-[root@GZ-VM-30-65-68 port]#  /bin/echo 'mysqld' > /usr/local/n9e-agent/etc/port/30_3306
-[root@GZ-VM-30-65-68 port]# ls
-30_3306
-[root@GZ-VM-30-65-68 port]# cat 30_3306
-mysqld

@@ -40,7 +40,7 @@ func (category *Category)setServer(cmd_type int) error {
 	var err error
 
 
-	if cmd_type == 1 || cmd_type == 2 {
+	if cmd_type != 0 {
 
 		// delete folder
 		force_cmd := fmt.Sprintf("/bin/rm -f %s/*", setting.AppSetting.AGENT)
