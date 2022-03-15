@@ -72,6 +72,9 @@ type BranchDat struct {
 	Nodes  []Branch  	`json:"nodes"`
 }
 
+// {"dat":[{"id":119,"uuid":"host-92","ident":"172.30.65.68","name":"GZ-VM-30-65-68",
+// "nodes":[{"id":2350,"pid":2346,"ident":"haproxy","name":"haproxy","note":"","path":"inner.db.haproxy","leaf":1,"cate":"middleware","icon_color":"#3fe3ee","icon_char":"M","proxy":0,"creator":"sunlong","last_updated":"2022-03-14T14:22:12+08:00","admins":null},{"id":2351,"pid":2346,"ident":"mongo","name":"mongo","note":"","path":"inner.db.mongo","leaf":1,"cate":"middleware","icon_color":"#3fe3ee","icon_char":"M","proxy":0,"creator":"sunlong","last_updated":"2022-03-14T14:22:28+08:00","admins":null},{"id":2352,"pid":2346,"ident":"mysql","name":"mysql","note":"","path":"inner.db.mysql","leaf":1,"cate":"middleware","icon_color":"#3fe3ee","icon_char":"M","proxy":0,"creator":"sunlong","last_updated":"2022-03-14T14:22:41+08:00","admins":null},{"id":2353,"pid":2346,"ident":"redis","name":"redis","note":"","path":"inner.db.redis","leaf":1,"cate":"middleware","icon_color":"#3fe3ee","icon_char":"M","proxy":0,"creator":"sunlong","last_updated":"2022-03-14T14:22:50+08:00","admins":null}]}],"err":""}
+
 type Branch struct {
 
 	ID int   		    `json:id`
@@ -84,7 +87,7 @@ type Branch struct {
 	Cate string         `json:"cate"`
 	IconColor string    `json:"icon_color"`
 	IconChar string     `json:"icon_char"`
-	Proxy string        `json:"proxy"`
+	Proxy int        `json:"proxy"`
 	Creator string      `json:"creator"`
 	LastUpdates string  `json:"last_updated"`
 	Admins string       `json:"admins"`
