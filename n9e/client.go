@@ -247,6 +247,7 @@ func (server *Server) GetBranches() error {
 		return err
 	}
 	// nodes_slice := result["dat"][0]["nodes"]
+	fmt.Println("result:", result)
 	nodes_slice := result.Dat.Nodes
 	// logging.Info("result:", result)
 	fmt.Println("nodes_slice:", nodes_slice)
