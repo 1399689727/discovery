@@ -229,7 +229,7 @@ func (server *Server) GetBranches() error {
 	//var result map[string][]map[string][]Branch
 	var result BranchResult
 	// map[string]string
-	err := json.Unmarshal(body, &result)
+	err = json.Unmarshal(body, &result)
 	if err != nil {
 		logging.Error(err.Error())
 		return err
