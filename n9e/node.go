@@ -21,7 +21,7 @@ type Server struct {
 	Hosts             map[string]interface{}
 	PrefixURL         string
 	PostfixURL        string
-	UpdateNodes    	  []int
+	UpdateNodes       map[int]int
 	DeleteNodes       []int
 	URLSlice          []string
 	Root              Node
@@ -114,7 +114,7 @@ func (server *Server)SetEnv(env string, ip string) error {
 func (server *Server)TransferNodesToURL() error {
 
 	var full_url string
-	for _, db := range server.UpdateNodes {
+	for db, _ := range server.UpdateNodes {
 		full_url = server.PrefixURL + "/api/rdb/node/" + strconv.Itoa(db) + server.PostfixURL
 		server.URLSlice = append(server.URLSlice, full_url)
 	}

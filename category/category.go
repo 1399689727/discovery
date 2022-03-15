@@ -16,7 +16,7 @@ type Category struct {
 	JAVATemplate            map[int]string       //  2181:zookeeper|9092:kafka|11111:canal
 	N9eMap  			    map[string]int
 	ServerMap     		    map[int]string	 // port    service
-	UpdateNodes 		    []int
+	UpdateNodes 		    map[int]int
 
 }
 
@@ -100,12 +100,14 @@ func (category *Category)SetN9e() error {
 
 	logging.Info("category.N9eMap:", category.N9eMap)
 	// 生成待更新的分支
+
+	updateNodes := make(map[int]int)
 	for service, _ := range category.N9eMap {
 
 		branch = category.Template[service]
 		if branch > 0 {
 			logging.Info("branch:", branch)
-			category.UpdateNodes = append(category.UpdateNodes, branch)
+			updateNodes[branch] = 0
 		}
 	}
 	logging.Info("UpdateBranches:", category.UpdateNodes)
