@@ -61,16 +61,21 @@ type BranchResult struct {
 	Err  interface{}    `json:"err"`
 }
 
+
+
 type BranchDat struct {
 
+	ID int    			`json:"id"`
+	UUID string 		`json:"uuid"`
+	IDENT interface{} 	`json:"ident"`
+	NAME interface{} 	`json:"name"`
 	Nodes  []Branch  	`json:"nodes"`
-	Id int    			`json:"int"`
 }
 
 type Branch struct {
 
 	ID int   		    `json:id`
-	PATH string		    `json:string`
+	PATH string		    `json:path`
 }
 
 func (server *Server)SetEnv(env string, ip string) error {
