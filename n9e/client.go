@@ -37,7 +37,7 @@ type Result struct {
 type DatStruct struct {
 
 	List  []Branch  `json:"list"`
-	Total string    `json:"total"`
+	Total int    `json:"total"`
 }
 
 type Branch struct {
