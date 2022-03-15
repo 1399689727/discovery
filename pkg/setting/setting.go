@@ -26,7 +26,7 @@ var AppSetting = &App{}
 type GZ struct {
 	URL      string
 	TOKEN    string
-	BRANCHES string
+	Nodes    string
 	DBID	 string
 	PATH	 string
 }
@@ -38,7 +38,7 @@ type US struct {
 
 	URL       string
 	TOKEN     string
-	BRANCHES  string
+	Nodes     string
 	DBID	  string
 	PATH	  string
 }

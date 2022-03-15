@@ -39,7 +39,7 @@ type Leaf struct {
 }
 
 
-func (server *Server)GetLeafId() error {
+func (server *Server)GetHostId() error {
 
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
 	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/node/1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
@@ -78,14 +78,14 @@ func (server *Server)GetLeafId() error {
 		logging.Error(err.Error())
 		return err
 	}
-	//fmt.Println("result:", result)
+	// fmt.Println("result:", result)
 	if result.Dat.Total == 0 {
-		server.node.ID = 0
+		server.HostId = 0
 		fmt.Println("add new node in n9e")
 		logging.Info("add new node in n9e")
 	} else {
-		server.node.ID = result.Dat.List[0].ID
-		logging.Info("server.id:", server.node.ID)
+		server.HostId = result.Dat.List[0].ID
+		logging.Info("server.HostId:", server.HostId)
 	}
 
 	return nil
