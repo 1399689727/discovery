@@ -16,10 +16,8 @@ type Category struct {
 	JAVATemplate            map[int]string       //  2181:zookeeper|9092:kafka|11111:canal
 	N9eMap  			    map[string]int
 	ServerMap     		    map[int]string	 // port    service
-	UpdateNodes 		    map[int]int
 
 }
-
 
 
 func (category *Category)JAVA() error {
@@ -40,80 +38,6 @@ func (category *Category)JAVA() error {
 	return nil
 }
 
-
-
-func (category *Category)SetServer(force int) error {
-
-	var cmd *exec.Cmd
-	var out_byte []byte
-	var err error
-
-	if force == 1 {
-
-		// delete folder
-		force_cmd := fmt.Sprintf("/bin/rm -f %s/*", setting.AppSetting.AGENT)
-		logging.Info(force_cmd)
-		fmt.Println(force_cmd)
-		cmd = exec.Command("/bin/sh", "-c", force_cmd)
-		//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
-		if out_byte, err = cmd.Output(); err != nil {
-			logging.Error(err)
-			return err
-		}
-		logging.Info("string(out_byte):", string(out_byte))
-
-	}
-
-	// add folder
-	add_cmd := fmt.Sprintf("/bin/mkdir -p %s", setting.AppSetting.AGENT)
-	logging.Info("command_str: ", add_cmd)
-	cmd = exec.Command("/bin/sh", "-c", add_cmd)
-	//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
-	if out_byte, err = cmd.Output(); err != nil {
-		logging.Error(err)
-		return err
-	}
-	logging.Info("string(out_byte):", string(out_byte))
-
-	fmt.Println("**********************************************************")
-	for port, service := range category.ServerMap {
-		command_str := fmt.Sprintf("/bin/echo '%s' > %s/%d_%d", service, setting.AppSetting.AGENT, setting.AppSetting.FREQUENCE, port)
-		logging.Info(command_str)
-		fmt.Println(command_str)
-		cmd = exec.Command("/bin/sh", "-c", command_str)
-		//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
-		if out_byte, err = cmd.Output(); err != nil {
-			logging.Error(err)
-			return err
-		}
-		logging.Info("string(out_byte):", string(out_byte))
-	}
-
-
-	return nil
-}
-
-func (category *Category)SetN9e() error {
-
-	// 生成需要插入的n9e branch的记录
-	var branch int
-
-	logging.Info("category.N9eMap:", category.N9eMap)
-	// 生成待更新的分支
-
-	updateNodes := make(map[int]int)
-	for service, _ := range category.N9eMap {
-
-		branch = category.Template[service]
-		if branch > 0 {
-			logging.Info("branch:", branch)
-			updateNodes[branch] = 0
-		}
-	}
-	logging.Info("UpdateBranches:", category.UpdateNodes)
-	return nil
-
-}
 
 
 

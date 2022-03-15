@@ -39,10 +39,10 @@ type Leaf struct {
 }
 
 
-func (server *Server)GetHostId() error {
+func (n9e *N9e)getHostId() error {
 
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
-	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/node/1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
+	full_url := n9e.PrefixURL +  fmt.Sprintf("/api/rdb/node/1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
 	logging.Info("full_url:", full_url)
 
 	//var result Result
@@ -55,7 +55,7 @@ func (server *Server)GetHostId() error {
 	}
 
 	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("X-User-Token", server.Token)
+	request.Header.Set("X-User-Token", n9e.Token)
 
 
 	client := http.Client{}
@@ -80,12 +80,12 @@ func (server *Server)GetHostId() error {
 	}
 	// fmt.Println("result:", result)
 	if result.Dat.Total == 0 {
-		server.HostId = 0
+		n9e.HostId = 0
 		fmt.Println("add new node in n9e")
 		logging.Info("add new node in n9e")
 	} else {
-		server.HostId = result.Dat.List[0].ID
-		logging.Info("server.HostId:", server.HostId)
+		n9e.HostId = result.Dat.List[0].ID
+		logging.Info("n9e.HostId:", n9e.HostId)
 	}
 
 	return nil

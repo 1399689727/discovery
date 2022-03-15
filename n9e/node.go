@@ -13,9 +13,7 @@ import (
 )
 
 
-
-type Server struct {
-	TmpTemplate       string
+type N9e struct {
 	Template          map[string]int
 	Token			  string
 	Hosts             map[string]interface{}
@@ -68,69 +66,72 @@ type Node struct {
 }
 
 
-func (server *Server)SetEnv(env string, ip string) error {
+func (n9e *N9e)SetEnv(env string, ip string) error {
 
-	server.PostfixURL = "/resources/bind"
-	//server.PrefixURL = "https://n9e-cn.tigerbrokers.net/api/rdb/node/"
-	server.Template = make(map[string]int)
+	n9e.PostfixURL = "/resources/bind"
+	//n9e.PrefixURL = "https://n9e-cn.tigerbrokers.net/api/rdb/node/"
+	n9e.Template = make(map[string]int)
+	var tmpTemplate string
 
 	if env == "gz" {
 
-		server.PrefixURL = setting.GzSetting.URL
-		server.Token = setting.GzSetting.TOKEN
-		server.TmpTemplate = setting.GzSetting.Nodes
-		server.Root.PATH = setting.GzSetting.PATH
+		n9e.PrefixURL = setting.GzSetting.URL
+		n9e.Token = setting.GzSetting.TOKEN
+		tmpTemplate = setting.GzSetting.Nodes
+		n9e.Root.PATH = setting.GzSetting.PATH
 		db_id, _ := strconv.Atoi(setting.GzSetting.DBID)
-		server.Root.ID = db_id
+		n9e.Root.ID = db_id
 
 	} else if env == "us" {
 
-		server.PrefixURL = setting.UsSetting.URL
-		server.Token = setting.UsSetting.TOKEN
-		server.TmpTemplate = setting.UsSetting.Nodes
-		server.Root.PATH = setting.UsSetting.PATH
+		n9e.PrefixURL = setting.UsSetting.URL
+		n9e.Token = setting.UsSetting.TOKEN
+		tmpTemplate = setting.UsSetting.Nodes
+		n9e.Root.PATH = setting.UsSetting.PATH
 		db_id, _ := strconv.Atoi(setting.UsSetting.DBID)
-		server.Root.ID = db_id
+		n9e.Root.ID = db_id
 	}
 
-	for _, val  := range strings.Split(server.TmpTemplate, "|") {
+	for _, val  := range strings.Split(tmpTemplate, "|") {
 		service_slice := strings.Split(val, ":")
 		port, _ := strconv.Atoi(service_slice[1])
-		server.Template[service_slice[0]] = port
+		n9e.Template[service_slice[0]] = port
 	}
-	logging.Info("server.Template:", server.Template)
-	logging.Info("server.PrefixURL: ", server.PrefixURL, "server.Token: ", server.Token)
+	logging.Info("n9e.Template:", n9e.Template)
+	logging.Info("n9e.PrefixURL: ", n9e.PrefixURL, "n9e.Token: ", n9e.Token)
 
 	host := make(map[string]interface{})
 	host["FIELD"] = "ident"
 	host["ITEMS"] = []string{ip}
-	server.Hosts = host
-	logging.Info("hosts:", server.Hosts)
+	n9e.Hosts = host
+	logging.Info("hosts:", n9e.Hosts)
 
 	return nil
 }
 
 
-func (server *Server)TransferNodesToURL() error {
+func (n9e *N9e)TransferNodesToURL() error {
 
 	var full_url string
-	for db, _ := range server.UpdateNodes {
-		full_url = server.PrefixURL + "/api/rdb/node/" + strconv.Itoa(db) + server.PostfixURL
-		server.URLSlice = append(server.URLSlice, full_url)
+	for db, _ := range n9e.UpdateNodes {
+		full_url = n9e.PrefixURL + "/api/rdb/node/" + strconv.Itoa(db) + n9e.PostfixURL
+		n9e.URLSlice = append(n9e.URLSlice, full_url)
 	}
 	return nil
 }
 
 
 
-func (server *Server) GetNodes() error {
+func (n9e *N9e) GetNodes() error {
 
-	if server.HostId == 0 {
+	n9e.getHostId()
+
+	if n9e.HostId == 0 {
 		logging.Info("node is new for n9e....")
 		return nil
 	}
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
-	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/resources/bindings?ids=%d", server.HostId)
+	full_url := n9e.PrefixURL +  fmt.Sprintf("/api/rdb/resources/bindings?ids=%d", n9e.HostId)
 	logging.Info("full_url:", full_url)
 
 
@@ -143,7 +144,7 @@ func (server *Server) GetNodes() error {
 	}
 
 	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("X-User-Token", server.Token)
+	request.Header.Set("X-User-Token", n9e.Token)
 
 
 	client := http.Client{}
@@ -172,45 +173,31 @@ func (server *Server) GetNodes() error {
 	for _, db := range nodes_slice {
 		logging.Info("db:", db)
 		fmt.Println( "db.path:", db.PATH, "db.id:", db.ID)
-		if strings.Split(db.PATH, ".")[1] == server.Root.PATH {
-			server.DeleteNodes = append(server.DeleteNodes, db.ID)
+		if strings.Split(db.PATH, ".")[1] == n9e.Root.PATH {
+			n9e.DeleteNodes = append(n9e.DeleteNodes, db.ID)
 		}
 
 	}
-	logging.Info(server.DeleteNodes)
+	logging.Info(n9e.DeleteNodes)
 
 	return nil
 }
 
 
-func (server *Server)CleanNodes() error {
+func (n9e *N9e) deleteNode(node int) error {
 
-	for _, node := range server.DeleteNodes {
-		err := server.deleteNode(node)
-		if err != nil {
-			logging.Error(err.Error())
-			return err
-		}
-	}
-
-	return nil
-}
-
-
-func (server *Server)deleteNode(node int) error {
-
-	if server.HostId == 0 {
+	if n9e.HostId == 0 {
 		fmt.Println("node is not mount in n9e, do not delete")
 		return nil
 	}
 	fmt.Println(fmt.Sprintf("delete node_id %d", node))
 	// https://n9e-cn.tigerbrokers.netapi/rdb/node/2041/resources/unbind
-	url := server.PrefixURL +  fmt.Sprintf("/api/rdb/node/%d/resources/unbind", node)
+	url := n9e.PrefixURL +  fmt.Sprintf("/api/rdb/node/%d/resources/unbind", node)
 
 	host := make(map[string]interface{})
 
-	host["ids"] = []int{server.HostId}
-		//server.DeleteNodees
+	host["ids"] = []int{n9e.HostId}
+		//n9e.DeleteNodees
 
 	bytesData, err := json.Marshal(host)
 	if err != nil {
@@ -226,7 +213,7 @@ func (server *Server)deleteNode(node int) error {
 		return err
 	}
 	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("X-User-Token", server.Token)
+	request.Header.Set("X-User-Token", n9e.Token)
 
 	client := http.Client{}
 	resp, err := client.Do(request)
@@ -245,28 +232,26 @@ func (server *Server)deleteNode(node int) error {
 }
 
 
-func (server *Server)AddNodes() error {
+func (n9e *N9e) deleteNodes() error {
 
-	for _, url := range server.URLSlice {
-
-		logging.Info("url: ", url)
-		err := server.addNode(url)
+	for _, node := range n9e.DeleteNodes {
+		err := n9e.deleteNode(node)
 		if err != nil {
 			logging.Error(err.Error())
 			return err
 		}
-
 	}
+
 	return nil
 }
 
 
-func (server *Server)addNode(url string) error {
+func (n9e *N9e)addNode(url string) error {
 
 
-	logging.Info("Hosts:", server.Hosts)
+	logging.Info("Hosts:", n9e.Hosts)
 	fmt.Println("add url:", url)
-	bytesData, err := json.Marshal(server.Hosts)
+	bytesData, err := json.Marshal(n9e.Hosts)
 	if err != nil {
 		logging.Error(err.Error())
 		return err
@@ -280,7 +265,7 @@ func (server *Server)addNode(url string) error {
 		return err
 	}
 	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("X-User-Token", server.Token)
+	request.Header.Set("X-User-Token", n9e.Token)
 
 	client := http.Client{}
 	resp, err := client.Do(request)
@@ -291,8 +276,41 @@ func (server *Server)addNode(url string) error {
 	//fmt.Println("Body:", resp.Body, "Status:",  resp.Status)
 	respBytes, err := ioutil.ReadAll(resp.Body)
 
-	//if err != nil {
+	//if err != nil 
 	//	fmt.Println(err.Error())
 	logging.Info("respBytes: ", string((respBytes)))
+	return nil
+}
+
+
+func (n9e *N9e) addNodes() error {
+
+	n9e.TransferNodesToURL()
+	logging.Info(n9e.URLSlice)
+
+	for _, url := range n9e.URLSlice {
+
+		logging.Info("url: ", url)
+		err := n9e.addNode(url)
+		if err != nil {
+			logging.Error(err.Error())
+			return err
+		}
+
+	}
+	return nil
+}
+
+
+func (n9e *N9e) SetNodes(force int) error {
+
+	// 获取在挂的branch，并拿到删除列表；
+	n9e.GetNodes()
+	if force == 1 {
+		// 删除老挂载
+		n9e.deleteNodes()
+	}
+	n9e.addNodes()
+
 	return nil
 }

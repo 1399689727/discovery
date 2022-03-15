@@ -20,7 +20,7 @@ func main() {
 	force := kingpin.Flag("force", "force").Short('f').Default("0").Int()
 	kingpin.Parse()
 
-	client := &n9e.Server{}
+	n9e := &n9e.Server{}
 	category := &category.Category{}
 
 	// go run main.go -f 1
@@ -28,13 +28,13 @@ func main() {
 	// 获取env和IP信息
 	fmt.Println("**********************************************************")
 	fmt.Println(fmt.Sprintf("env: %s \nip: %s", setting.AppSetting.ENV, setting.AppSetting.IP))
-	client.SetEnv(setting.AppSetting.ENV, setting.AppSetting.IP)
+	n9e.SetEnv(setting.AppSetting.ENV, setting.AppSetting.IP)
 	logging.Info("update port monitor and get n9e updating branch")
+
 	// 同步监控列表
-	category.Template = client.Template
+	category.Template = n9e.Template
 	// 更新监控的JAVA列表
 	category.JAVA()
-
 	// 生成需要维护的服务：维护自动端口监控、维护N9E的数据库分支
 	err := category.GetServices()
 	if err != nil {
@@ -42,34 +42,14 @@ func main() {
 	}
 	// 生成自动端口监控
 	category.SetServer(*force)
-	// 获取id，可能之前没有挂载，赋值0
-	client.GetHostId()
-	// 获取在挂的branch
-	client.GetNodes()
-
-	if *force == 1 {
-
-		logging.Info("force:", *force)
-		// 删除老挂载
-		client.CleanNodes()
-		// 如果id为0，需要重新获取
-		client.GetHostId()
-		// 获取在挂的branch
-		client.GetNodes()
-	}
-
 	// 生成N9E待更新的分支
-	category.SetN9e()
-	// 更新n9e
-	logging.Info("update n9e")
-	client.UpdateNodes = category.UpdateNodes
-	logging.Info("UpdateNodees:", client.UpdateNodes)
-	client.TransferNodesToURL()
-	logging.Info(client.URLSlice)
-	client.AddNodes()
+	category.SetN9e(n9e)
+
+	
+	n9e.SetNodes(*force)
 	// 如果id为0，需要重新获取
-	client.GetHostId()
+	n9e.GetHostId()
 	// 获取在挂的branch
-	client.GetNodes()
+	n9e.GetNodes()
 
 }
