@@ -241,13 +241,14 @@ func (server *Server) GetBranches() error {
 	//var result map[string][]map[string][]Branch
 	var result BranchResult
 	// map[string]string
+	fmt.Println("body:",string(body))
 	err = json.Unmarshal(body, &result)
 	if err != nil {
 		logging.Error(err.Error())
 		return err
 	}
 	// nodes_slice := result["dat"][0]["nodes"]
-	fmt.Println("body:",string(body))
+
 	fmt.Println("result:", result)
 	nodes_slice := result.Dat.Nodes
 	// logging.Info("result:", result)
