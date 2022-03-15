@@ -65,8 +65,8 @@ func mapTo(section string, v interface{}) {
 func Setup() {
 
 	var err error
-	fmt.Println(util.GetCurrentAbPath())
-	cfg, err = ini.Load(fmt.Sprintf("%s/conf/app.ini", util.GetCurrentAbPath()))
+	fmt.Println(util.GetPath())
+	cfg, err = ini.Load("/etc/discovery.ini")
 	if err != nil {
 		log.Fatalf("setting.Setup, fail to parse 'conf/app.ini': %v", err)
 	}
