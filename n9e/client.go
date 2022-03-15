@@ -43,16 +43,6 @@ type DatStruct struct {
 type Branch struct {
 
 	ID 		int `json:"id"`
-	UUID string `json:"uuid"`
-	IDENT interface{} `json:"ident"`
-	NAME interface{} `json:"name"`
-	LABELS interface{} `json:"labels"`
-	NOTE string `json:"note"`
-	EXTEND string `json:"extend"`
-	CATE string `json:"cate"`
-	TENANT string `json:"tenant"`
-	LAST_UPDATED string `json:"last_updated"`
-
 }
 
 
