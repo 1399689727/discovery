@@ -72,8 +72,6 @@ type BranchDat struct {
 	Nodes  []Branch  	`json:"nodes"`
 }
 
-// {"dat":[{"id":119,"uuid":"host-92","ident":"172.30.65.68","name":"GZ-VM-30-65-68",
-// "nodes":[{"id":2350,"pid":2346,"ident":"haproxy","name":"haproxy","note":"","path":"inner.db.haproxy","leaf":1,"cate":"middleware","icon_color":"#3fe3ee","icon_char":"M","proxy":0,"creator":"sunlong","last_updated":"2022-03-14T14:22:12+08:00","admins":null},{"id":2351,"pid":2346,"ident":"mongo","name":"mongo","note":"","path":"inner.db.mongo","leaf":1,"cate":"middleware","icon_color":"#3fe3ee","icon_char":"M","proxy":0,"creator":"sunlong","last_updated":"2022-03-14T14:22:28+08:00","admins":null},{"id":2352,"pid":2346,"ident":"mysql","name":"mysql","note":"","path":"inner.db.mysql","leaf":1,"cate":"middleware","icon_color":"#3fe3ee","icon_char":"M","proxy":0,"creator":"sunlong","last_updated":"2022-03-14T14:22:41+08:00","admins":null},{"id":2353,"pid":2346,"ident":"redis","name":"redis","note":"","path":"inner.db.redis","leaf":1,"cate":"middleware","icon_color":"#3fe3ee","icon_char":"M","proxy":0,"creator":"sunlong","last_updated":"2022-03-14T14:22:50+08:00","admins":null}]}],"err":""}
 
 type Branch struct {
 
@@ -186,7 +184,7 @@ func (server *Server)GetLeafId() error {
 		logging.Error(err.Error())
 		return err
 	}
-	fmt.Println("result:", result)
+	//fmt.Println("result:", result)
 	if result.Dat.Total == 0 {
 		server.node.ID = 0
 		logging.Info("add new node in n9e:", server.node.ID)
@@ -209,11 +207,6 @@ func (server *Server) GetBranches() error {
 	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/resources/bindings?ids=%d", server.node.ID)
 	logging.Info("full_url:", full_url)
 
-	// {"dat":
-	//
-	// {"list":[{"id":1773,"uuid":"host-1778","ident":"172.30.65.37","name":"gz-vm-30-65-37","labels":"","note":"[db-devops]:gz-devops-172.30.65.241:3306(s)","extend":"{\"cpu\":\"8\",\"disk\":\"614Gi\",\"mem\":\"31Gi\"}","cate":"physical","tenant":"inner","last_updated":"2021-11-19T22:33:33+08:00"}] ,
-	// "total":1},
-	// "err":""}
 
 	request, err := http.NewRequest("GET", full_url, nil)
 
@@ -240,11 +233,8 @@ func (server *Server) GetBranches() error {
 		logging.Error(err.Error())
 		return err
 	}
-	//fmt.Println(string(body))
-	//var result map[string][]map[string][]Branch
 	var result BranchResult
-	// map[string]string
-	fmt.Println("body:",string(body))
+	//fmt.Println("body:",string(body))
 	err = json.Unmarshal(body, &result)
 	if err != nil {
 		logging.Error(err.Error())
@@ -252,10 +242,10 @@ func (server *Server) GetBranches() error {
 	}
 	// nodes_slice := result["dat"][0]["nodes"]
 
-	fmt.Println("result:", result)
+	//fmt.Println("result:", result)
 	nodes_slice := result.Dat[0].Nodes
 	// logging.Info("result:", result)
-	fmt.Println("nodes_slice:", nodes_slice)
+	//fmt.Println("nodes_slice:", nodes_slice)
 	fmt.Println("**********************************************************")
 	for _, db := range nodes_slice {
 		logging.Info("db:", db, "db.path:", db.PATH, "db_id:" ,db.ID)
@@ -351,11 +341,6 @@ func (server *Server)AddBranches() error {
 
 func (server *Server)addBranch(url string) error {
 
-
-	//{
-	//	"field": "ident",
-	//	"items": ["172.30.65.67", "172.30.65.68", "172.30.65.69"]
-	//}
 
 	logging.Info("Hosts:", server.Hosts)
 	bytesData, err := json.Marshal(server.Hosts)
