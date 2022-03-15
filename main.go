@@ -27,7 +27,7 @@ func main() {
 
 	// 获取env和IP信息
 	fmt.Println("**********************************************************")
-	fmt.Println(fmt.Sprintf("env: %s \n ip: %s", setting.AppSetting.ENV, setting.AppSetting.IP))
+	fmt.Println(fmt.Sprintf("env: %s \nip: %s", setting.AppSetting.ENV, setting.AppSetting.IP))
 	client.SetEnv(setting.AppSetting.ENV, setting.AppSetting.IP)
 	logging.Info("update port monitor and get n9e updating branch")
 	// 同步监控列表
