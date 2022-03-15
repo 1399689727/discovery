@@ -169,13 +169,9 @@ func (server *Server)GetId() error {
 	result := Result{}
 
 	//logging.Info("body:", string(body))
-	fmt.Println("body:", string(body))
+	//fmt.Println("body:", string(body))
 	// body:
 
-	// {"dat":
-	// {"list":[{"id":119,"uuid":"host-92","ident":"172.30.65.68","name":"GZ-VM-30-65-68","labels":"","note":"mysql-tdba-孙龙","extend":"{\"cpu\":\"2\",\"disk\":\"73Gi\",\"mem\":\"3Gi\"}","cate":"physical","tenant":"inner","last_updated":"2021-08-23T19:25:35+08:00"}],
-	// "total":1},
-	// "err":""}
 
 	err = json.Unmarshal(body, &result)
 	if err != nil {
@@ -186,14 +182,14 @@ func (server *Server)GetId() error {
 	//fmt.Println("body:", body)
 
 
-	fmt.Println("result:", result)
-	//if result.dat.total == 0 {
-	//	server.node.ID = 0
-	//	logging.Info("add new node in n9e:", server.node.ID)
-	//} else {
-	//	server.node.ID = result.dat.list[0].ID
-	//	logging.Info("server.id:", server.node.ID)
-	//}
+	fmt.Println("result:", result.Dat.Total)
+	if result.Dat.Total == 0 {
+		server.node.ID = 0
+		logging.Info("add new node in n9e:", server.node.ID)
+	} else {
+		server.node.ID = result.Dat.List[0].ID
+		logging.Info("server.id:", server.node.ID)
+	}
 
 	return nil
 }
