@@ -169,7 +169,6 @@ func (n9e *N9e) GetNodes() error {
 	}
 
 	nodes_slice := result.Dat[0].Nodes
-	fmt.Println("**********************************************************")
 	for _, db := range nodes_slice {
 		logging.Info("db:", db)
 		fmt.Println( "db.path:", db.PATH, "db.id:", db.ID)
@@ -305,7 +304,7 @@ func (n9e *N9e) addNodes() error {
 func (n9e *N9e) SetNodes(CmdType int) error {
 
 	// 获取在挂的branch，并拿到删除列表；
-	fmt.Println("old mount list:")
+	fmt.Println("***************old mount list*********************")
 	n9e.GetNodes()
 	if ( CmdType != 0 ) && n9e.HostId > 0 {
 		// 删除老挂载
@@ -315,7 +314,7 @@ func (n9e *N9e) SetNodes(CmdType int) error {
 	if CmdType != 2 {
 		n9e.addNodes()
 	}
-	fmt.Println("new mount list:")
+	fmt.Println("***************new mount list*********************")
 	n9e.GetNodes()
 	return nil
 }
