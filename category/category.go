@@ -33,8 +33,8 @@ func (category *Category)SetServer(force int) error {
 
 		// delete folder
 		force_cmd := fmt.Sprintf("/bin/rm -f %s/*", setting.AppSetting.AGENT)
-		logging.Info("command_str: ", force_cmd)
-		fmt.Println("command_str: ", force_cmd)
+		logging.Info(force_cmd)
+		fmt.Println(force_cmd)
 		cmd = exec.Command("/bin/sh", "-c", force_cmd)
 		//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
 		if out_byte, err = cmd.Output(); err != nil {
