@@ -16,9 +16,10 @@ func main() {
 	// go run main.go  -i 172.30.65.37 -e gz
 	setting.Setup()
 	logging.Setup()
-	// 0
-	// 1 force
-	// 2 clean
+	// 0 select
+	// 1 update
+	// 2 force
+	// 3 clean
 
 	CmdType := kingpin.Flag("cmd", "cmd").Short('c').Default("0").Int()
 	kingpin.Parse()

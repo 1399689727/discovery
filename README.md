@@ -4,14 +4,14 @@
 
 -c 是否强制，
 默认为0
-0，不强制   
-1，删除后，重新生成
-2，只删除
+// 0 select
+// 1 update
+// 2 force
+// 3 clean
 
 ```
 go run main.go -c 0
-go run main.go -c 1
-go run main.go -c 2
+
  ```
 
 
