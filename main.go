@@ -41,7 +41,7 @@ func main() {
 	// 生成自动端口监控
 	category.SetServer(*force)
 	// 获取id，可能之前没有挂载，赋值0
-	client.GetId()
+	client.GetLeafId()
 	// 获取在挂的branch
 	client.GetBranches()
 	if *force == 1 {
@@ -49,7 +49,9 @@ func main() {
 		logging.Info("force:", *force)
 
 		// 删除老挂载
-		client.Clean()
+		client.CleanBranches()
+		// 如果id为0，需要重新获取
+		client.GetLeafId()
 		// 获取在挂的branch
 		client.GetBranches()
 	}
@@ -62,9 +64,9 @@ func main() {
 	logging.Info("UpdateBranches:", client.UpdateBranches)
 	client.TransferBranchesToURL()
 	logging.Info(client.URLSlice)
-	client.AddHosts()
+	client.AddBranches()
 	// 如果id为0，需要重新获取
-	client.GetId()
+	client.GetLeafId()
 	// 获取在挂的branch
 	client.GetBranches()
 

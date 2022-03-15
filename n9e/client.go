@@ -20,21 +20,21 @@ type Server struct {
 	Hosts             map[string]interface{}
 	PrefixURL         string
 	PostfixURL        string
-	UpdateLeafes    []int
-	DeleteLeafes    []int
+	UpdateBranches    []int
+	DeleteBranches    []int
 	URLSlice          []string
 	node              Branch
 	Leafes          string
 }
 
 
-type Result struct {
+type LeafResult struct {
 
-	Dat  interface{}   `json:"dat"`
+	Dat  LeafDat   `json:"dat"`
 	Err  interface{}   `json:"err"`
 }
 
-type DatStruct struct {
+type LeafDat struct {
 
 	List  []Leaf  `json:"list"`
 	Total int    `json:"total"`
@@ -42,21 +42,33 @@ type DatStruct struct {
 
 type Leaf struct {
 
-	ID 		int `json:"id"`
-	UUID string `json:"uuid"`
-	IDENT interface{} `json:"ident"`
-	NAME interface{} `json:"name"`
-	LABELS interface{} `json:"labels"`
-	NOTE string `json:"note"`
-	EXTEND string `json:"extend"`
-	CATE string `json:"cate"`
-	TENANT string `json:"tenant"`
+	ID 		int 		`json:"id"`
+	UUID string 		`json:"uuid"`
+	IDENT interface{} 	`json:"ident"`
+	NAME interface{} 	`json:"name"`
+	LABELS interface{} 	`json:"labels"`
+	NOTE string 		`json:"note"`
+	EXTEND string 		`json:"extend"`
+	CATE string 		`json:"cate"`
+	TENANT string 		`json:"tenant"`
 	LAST_UPDATED string `json:"last_updated"`
 
 }
 
+type BranchResult struct {
+
+	Dat BranchDat 		`json:"dat"`
+	Err  interface{}    `json:"err"`
+}
+
+type BranchDat struct {
+
+	Nodes  []Branch  	`json:"nodes"`
+	Id int    			`json:"int"`
+}
 
 type Branch struct {
+
 	ID int   		    `json:id`
 	PATH string		    `json:string`
 }
@@ -104,10 +116,10 @@ func (server *Server)SetEnv(env string, ip string) error {
 }
 
 
-func (server *Server)TransferLeafesToURL() error {
+func (server *Server)TransferBranchesToURL() error {
 
 	var full_url string
-	for _, db := range server.UpdateLeafes {
+	for _, db := range server.UpdateBranches {
 		full_url = server.PrefixURL + "/api/rdb/node/" + strconv.Itoa(db) + server.PostfixURL
 		server.URLSlice = append(server.URLSlice, full_url)
 	}
@@ -115,7 +127,7 @@ func (server *Server)TransferLeafesToURL() error {
 }
 
 
-func (server *Server)GetId() error {
+func (server *Server)GetLeafId() error {
 
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
 	full_url := server.PrefixURL +  fmt.Sprintf("/api/rdb/node/1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
@@ -126,7 +138,6 @@ func (server *Server)GetId() error {
 	request, err := http.NewRequest("GET", full_url, nil)
 
 	if err != nil {
-		logging.Error("******")
 		logging.Error(err.Error())
 		return err
 	}
@@ -148,16 +159,14 @@ func (server *Server)GetId() error {
 		logging.Error(err.Error())
 		return err
 	}
-	result := Result{}
-
+	
+	result := LeafResult{}
 	err = json.Unmarshal(body, &result)
 	if err != nil {
-		logging.Error("******")
 		logging.Error(err.Error())
 		return err
 	}
-
-	fmt.Println("result:", result.Dat.Total)
+	fmt.Println("result:", result)
 	if result.Dat.Total == 0 {
 		server.node.ID = 0
 		logging.Info("add new node in n9e:", server.node.ID)
@@ -170,9 +179,7 @@ func (server *Server)GetId() error {
 }
 
 
-
-
-func (server *Server) GetLeafes() error {
+func (server *Server) GetBranches() error {
 
 	if server.node.ID == 0 {
 		fmt.Println("node is not mount in n9e")
@@ -214,10 +221,12 @@ func (server *Server) GetLeafes() error {
 		return err
 	}
 	//fmt.Println(string(body))
-	var result map[string][]map[string][]Branch
+	//var result map[string][]map[string][]Branch
+	var result BranchResult
 	// map[string]string
 	json.Unmarshal(body, &result)
-	nodes_slice := result["dat"][0]["nodes"]
+	// nodes_slice := result["dat"][0]["nodes"]
+	nodes_slice := result.Dat.Nodes
 	// logging.Info("result:", result)
 	//fmt.Println("nodes_slice:", nodes_slice)
 	fmt.Println("**********************************************************")
@@ -225,20 +234,20 @@ func (server *Server) GetLeafes() error {
 		logging.Info("db:", db, "db.path:", db.PATH, "db_id:" ,db.ID)
 		fmt.Println("db:", db, "db.path:", db.PATH, "db_id:" ,db.ID)
 		if strings.Split(db.PATH, ".")[1] == server.node.PATH {
-			server.DeleteLeafes = append(server.DeleteLeafes,   db.ID)
+			server.DeleteBranches = append(server.DeleteBranches,   db.ID)
 		}
 
 	}
-	logging.Info(server.DeleteLeafes)
+	logging.Info(server.DeleteBranches)
 
 	return nil
 }
 
 
-func (server *Server)Clean() error {
+func (server *Server)CleanBranches() error {
 
-	for _, node := range server.DeleteLeafes {
-		err := server.delete(node)
+	for _, node := range server.DeleteBranches {
+		err := server.deleteBranch(node)
 		if err != nil {
 			logging.Error(err.Error())
 			return err
@@ -249,7 +258,7 @@ func (server *Server)Clean() error {
 }
 
 
-func (server *Server)delete(node int) error {
+func (server *Server)deleteBranch(node int) error {
 
 	if server.node.ID == 0 {
 		fmt.Println("node is not mount in n9e, do not delete")
@@ -262,7 +271,7 @@ func (server *Server)delete(node int) error {
 	host := make(map[string]interface{})
 
 	host["ids"] = []int{server.node.ID}
-		//server.DeleteLeafes
+		//server.DeleteBranches
 
 	bytesData, err := json.Marshal(host)
 	if err != nil {
@@ -297,12 +306,12 @@ func (server *Server)delete(node int) error {
 }
 
 
-func (server *Server)AddHosts() error {
+func (server *Server)AddBranches() error {
 
 	for _, url := range server.URLSlice {
 
 		logging.Info("url: ", url)
-		err := server.addtHost(url)
+		err := server.addBranch(url)
 		if err != nil {
 			logging.Error(err.Error())
 			return err
@@ -313,7 +322,7 @@ func (server *Server)AddHosts() error {
 }
 
 
-func (server *Server)addtHost(url string) error {
+func (server *Server)addBranch(url string) error {
 
 
 	//{
