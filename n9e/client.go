@@ -30,8 +30,8 @@ type Server struct {
 
 type Result struct {
 
-	dat  Dat           `json:"dat"`
-	err  interface{}   `json:"err"`
+	Dat  interface{}   `json:"dat"`
+	Err  interface{}   `json:"err"`
 }
 
 type Dat struct {
