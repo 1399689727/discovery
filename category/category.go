@@ -99,7 +99,7 @@ func  (category *Category)getServices() error {
 }
 
 
-func (category Category) GetService(n9e *n9e.N9e, force int) error {
+func (category Category) SetServer(n9e *n9e.N9e, CmdType int) error {
 
 
 	// 同步监控列表
@@ -113,9 +113,9 @@ func (category Category) GetService(n9e *n9e.N9e, force int) error {
 	}
 
 	// 生成自动端口监控
-	category.SetServer(force)
+	category.setServer(CmdType)
 	// 生成N9E待更新的分支
-	category.SetN9e(n9e)
+	category.setN9e(n9e)
 
 	return nil
 

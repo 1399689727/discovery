@@ -9,7 +9,7 @@ import (
 )
 
 
-func (category *Category)SetN9e(n9e *n9e.N9e) error {
+func (category *Category)setN9e(n9e *n9e.N9e) error {
 
 	// 生成需要插入的n9e branch的记录
 	var branch int
@@ -33,13 +33,14 @@ func (category *Category)SetN9e(n9e *n9e.N9e) error {
 }
 
 
-func (category *Category)SetServer(force int) error {
+func (category *Category)setServer(cmd_type int) error {
 
 	var cmd *exec.Cmd
 	var out_byte []byte
 	var err error
 
-	if force == 1 {
+
+	if cmd_type == 1 || cmd_type == 2 {
 
 		// delete folder
 		force_cmd := fmt.Sprintf("/bin/rm -f %s/*", setting.AppSetting.AGENT)
@@ -55,30 +56,34 @@ func (category *Category)SetServer(force int) error {
 
 	}
 
-	// add folder
-	add_cmd := fmt.Sprintf("/bin/mkdir -p %s", setting.AppSetting.AGENT)
-	logging.Info("command_str: ", add_cmd)
-	cmd = exec.Command("/bin/sh", "-c", add_cmd)
-	//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
-	if out_byte, err = cmd.Output(); err != nil {
-		logging.Error(err)
-		return err
-	}
-	logging.Info("string(out_byte):", string(out_byte))
+	if cmd_type != 2 {
 
-	fmt.Println("**********************************************************")
-	for port, service := range category.ServerMap {
-		command_str := fmt.Sprintf("/bin/echo '%s' > %s/%d_%d", service, setting.AppSetting.AGENT, setting.AppSetting.FREQUENCE, port)
-		logging.Info(command_str)
-		fmt.Println(command_str)
-		cmd = exec.Command("/bin/sh", "-c", command_str)
+		// add folder
+		add_cmd := fmt.Sprintf("/bin/mkdir -p %s", setting.AppSetting.AGENT)
+		logging.Info("command_str: ", add_cmd)
+		cmd = exec.Command("/bin/sh", "-c", add_cmd)
 		//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
 		if out_byte, err = cmd.Output(); err != nil {
 			logging.Error(err)
 			return err
 		}
 		logging.Info("string(out_byte):", string(out_byte))
+
+		fmt.Println("**********************************************************")
+		for port, service := range category.ServerMap {
+			command_str := fmt.Sprintf("/bin/echo '%s' > %s/%d_%d", service, setting.AppSetting.AGENT, setting.AppSetting.FREQUENCE, port)
+			logging.Info(command_str)
+			fmt.Println(command_str)
+			cmd = exec.Command("/bin/sh", "-c", command_str)
+			//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
+			if out_byte, err = cmd.Output(); err != nil {
+				logging.Error(err)
+				return err
+			}
+			logging.Info("string(out_byte):", string(out_byte))
+		}
 	}
+
 
 
 	return nil

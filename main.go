@@ -16,8 +16,11 @@ func main() {
 	// go run main.go  -i 172.30.65.37 -e gz
 	setting.Setup()
 	logging.Setup()
+	// 0
+	// 1 force
+	// 2 clean
 
-	force := kingpin.Flag("force", "force").Short('f').Default("0").Int()
+	CmdType := kingpin.Flag("cmd", "cmd").Short('c').Default("0").Int()
 	kingpin.Parse()
 
 	n9e := &n9e.N9e{}
@@ -30,12 +33,12 @@ func main() {
 	fmt.Println(fmt.Sprintf("env: %s \nip: %s", setting.AppSetting.ENV, setting.AppSetting.IP))
 	n9e.SetEnv(setting.AppSetting.ENV, setting.AppSetting.IP)
 	// 生成需要维护的服务：维护自动端口监控、维护N9E的数据库分支
-	err := category.GetService(n9e, *force)
+	err := category.SetServer(n9e, *CmdType)
 	if err != nil {
 		logging.Error(err.Error())
 	}
 
 	
-	n9e.SetNodes(*force)
+	n9e.SetNodes(*CmdType)
 
 }
