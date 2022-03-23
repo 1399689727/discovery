@@ -21,7 +21,7 @@ func main() {
 	// 2 force
 	// 3 clean
 
-	CmdType := kingpin.Flag("cmd", "cmd 0 select(default); 1 update; 2 force; 3 clean;").Short('c').Default("0").Int()
+	CmdType := kingpin.Flag("cmd", "cmd 0 select(default); 1 update; 2 force update; 3 delete;").Short('c').Default("0").Int()
 	kingpin.Parse()
 
 
