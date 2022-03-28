@@ -86,7 +86,7 @@ func (n9e *N9e)getHostId() error {
 			if v.IDENT == setting.AppSetting.IP {
 
 				n9e.HostId = v.ID
-				logging.Info(fmt.Sprintf("n9e.HostId = %s", n9e.HostId))
+				logging.Info(fmt.Sprintf("n9e.HostId = %d", n9e.HostId))
 			}
 		}
 
