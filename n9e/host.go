@@ -84,7 +84,9 @@ func (n9e *N9e)getHostId() error {
 		v := Leaf{}
 		for _, v = range result.Dat.List {
 			if v.IDENT == setting.AppSetting.IP {
+
 				n9e.HostId = v.ID
+				logging.Info(fmt.Sprintf("n9e.HostId = %s", n9e.HostId))
 			}
 		}
 
