@@ -79,12 +79,16 @@ func (n9e *N9e)getHostId() error {
 		return err
 	}
 	// fmt.Println("result:", result)
-	if result.Dat.Total == 0 {
-		n9e.HostId = 0
-		fmt.Println("add new node in n9e")
-		logging.Info("add new node in n9e")
-	} else {
-		n9e.HostId = result.Dat.List[0].ID
+	n9e.HostId = 0
+	if result.Dat.Total > 0 {
+		v := &Leaf{}
+		for v = range result.Dat.List {
+			if v.IDENT == setting.AppSetting.IP {
+				n9e.HostId = v.ID
+			}
+		}
+
+		//n9e.HostId = result.Dat.List[0].ID
 		logging.Info("n9e.HostId:", n9e.HostId)
 	}
 
