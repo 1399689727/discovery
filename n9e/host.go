@@ -81,7 +81,7 @@ func (n9e *N9e)getHostId() error {
 	// fmt.Println("result:", result)
 	n9e.HostId = 0
 	if result.Dat.Total > 0 {
-		v := &Leaf{}
+		v := Leaf{}
 		for _, v = range result.Dat.List {
 			if v.IDENT == setting.AppSetting.IP {
 				n9e.HostId = v.ID
