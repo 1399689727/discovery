@@ -50,6 +50,16 @@ func MergeMap(mObj ...map[string]string) map[string]string {
     return newObj
 }
 
+func MergeMapInt(mObj ...map[int]string) map[int]string {
+    newObj := map[int]string{}
+    for _, m := range mObj {
+        for k, v := range m {
+            newObj[k] = v
+        }
+    }
+    return newObj
+}
+
 
 func (category *Category)getJavaServices() error {
 
@@ -107,7 +117,7 @@ func (category *Category)getJavaServices() error {
 	    port_map[port] = service
 	}
 	category.N9eMap = MergeMap(n9e_map, category.N9eMap)
-	category.ServerMap = MergeMap(port_map, category.ServerMap)
+	category.ServerMap = MergeMapInt(port_map, category.ServerMap)
 	logging.Info("category.N9eMap: ", category.N9eMap, " category.ServerMap: ", category.ServerMap)
 	return nil
 
