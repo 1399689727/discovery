@@ -62,11 +62,11 @@ func (category *Category)getJavaServices() error {
 		if len(value) > 0 {
 
 			row_slice := strings.Split(value, " ")
-
+            fmt.Println("row_slice:", row_slice)
 			port_slice := strings.Split(row_slice[1], ":")
 			port, _ := strconv.Atoi(port_slice[len(port_slice)-1])
 			pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
-
+            fmt.Println("pid:", pid, " port:", port)
 			ps_cmd := fmt.Sprintf("ps -ef|grep -v grep|grep %d'", pid)
 			logging.Info("ps_cmd: ", ps_cmd)
 			ps_raw_result = exec.Command("/bin/sh", "-c", ps_cmd)
