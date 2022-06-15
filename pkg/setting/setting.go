@@ -15,6 +15,7 @@ type App struct {
 	TimeFormat  	string
 	IP	        	string
 	ENV         	string
+	JavaNetstat     string
 	JAVA	    	string
 	AGENT    		string
 	FREQUENCE		int

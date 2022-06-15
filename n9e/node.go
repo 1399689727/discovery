@@ -245,7 +245,7 @@ func (n9e *N9e) deleteNodes() error {
 }
 
 
-func (n9e *N9e)addNode(url string) error {
+func (n9e *N9e) addNode(url string) error {
 
 
 	logging.Info("Hosts:", n9e.Hosts)
