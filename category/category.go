@@ -103,9 +103,7 @@ func (category *Category)getJavaServices() error {
 
 			    if strings.Contains(ps_str_result, service_tag) {
 
-                    if v, ok := pid_map[pid]; ok {
-                        pass
-                    } else {
+                    if v, ok := pid_map[pid]; !ok {
                         pid_map[pid] = fmt.Sprintf("%d_%s",port, service)
                     }
                     n9e_map[service] = 0
@@ -118,7 +116,7 @@ func (category *Category)getJavaServices() error {
 	}
 	for _, port_service := range pid_map {
 
-	    row_slice = strings.Split(port_service, "_")
+	    row_slice := strings.Split(port_service, "_")
         service := row_slice[1]
         port, _ := strconv.Atoi(row_slice[0])
 	    port_map[port] = service
