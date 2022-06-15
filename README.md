@@ -31,9 +31,9 @@ go run main.go -c 0
 #### 编译
 
 
-export GOOS=linux
-export GOARCH=amd64
-go build main.go
+export GOOS=linux  
+export GOARCH=amd64  
+go build main.go  
 
 
 #### bug fix
