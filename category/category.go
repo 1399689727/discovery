@@ -68,7 +68,7 @@ func (category *Category)getJavaServices() error {
 			pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
 
 			ps_cmd := fmt.Sprintf("ps -ef|grep -v grep|grep %d'", pid)
-			logging.Info("ps: ", ps)
+			logging.Info("ps_cmd: ", ps_cmd)
 			ps_raw_result = exec.Command("/bin/sh", "-c", ps_cmd)
 
 			if ps_byte_result, err = ps_raw_result.Output(); err != nil {
