@@ -103,7 +103,7 @@ func (category *Category)getJavaServices() error {
 
 			    if strings.Contains(ps_str_result, service_tag) {
 
-                    if v, ok := pid_map[pid]; !ok {
+                    if _, ok := pid_map[pid]; !ok {
                         pid_map[pid] = fmt.Sprintf("%d_%s",port, service)
                     }
                     n9e_map[service] = 0
