@@ -185,18 +185,17 @@ func (category Category) SetServer(n9e *n9e.N9e, CmdType int) error {
 
 	// 同步监控列表
 	category.Template = n9e.Template
-
+    // 更新监控的JAVA列表
+    category.JAVA()
 
 	// 生成需要维护的服务：维护自动端口监控、维护N9E的数据库分支
-	err = category.getServices()
+	err := category.getServices()
 	if err != nil {
 		logging.Error(err.Error())
 	}
 
-    // 更新监控的JAVA列表
-    category.JAVA()
     // 生成java需要维护的服务；
-    err := category.getJavaServices()
+    err = category.getJavaServices()
     if err != nil {
         logging.Error(err.Error())
     }
