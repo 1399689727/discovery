@@ -40,8 +40,8 @@ func (category *Category)JAVA() error {
 	return nil
 }
 
-func MergeMap(mObj ...map[string]string) map[string]string {
-    newObj := map[string]string{}
+func MergeMap(mObj ...map[string]int) map[string]int {
+    newObj := map[string]int{}
     for _, m := range mObj {
         for k, v := range m {
             newObj[k] = v
