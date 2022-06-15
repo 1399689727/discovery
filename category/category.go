@@ -44,7 +44,7 @@ func (category *Category)getJavaServices() error {
 
 	var ps_byte_result []byte
 	var err error
-	var ps_raw_result, cmd_proc *exec.Cmd
+	var ps_raw_result, cmd *exec.Cmd
 	n9e_map := make(map[string]int)
 	server_map := make(map[int]string)
 
