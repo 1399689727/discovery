@@ -67,8 +67,8 @@ func (category *Category)getJavaServices() error {
 	var err error
 	var ps_raw_result, cmd *exec.Cmd
 	n9e_map := make(map[string]int)
-	server_map := make(map[string]int)
 	port_map := make(map[int]string)
+	pid_map := make(map[int]string)
 
 	cmd = exec.Command("/bin/sh", "-c", setting.AppSetting.JavaNetstat)
 	if ps_byte_result, err = cmd.Output(); err != nil {
@@ -102,18 +102,25 @@ func (category *Category)getJavaServices() error {
 			for service_tag, service := range category.JAVATemplate{
 
 			    if strings.Contains(ps_str_result, service_tag) {
-                    server_map[service] = port
-                    // n9e_map 去重
+
+                    if v, ok := pid_map[pid]; ok {
+                        pass
+                    } else {
+                        pid_map[pid] = fmt.Sprintf("%d_%s",port, service)
+                    }
                     n9e_map[service] = 0
                     fmt.Println("port:", port, "java_service:", service, "pid:", pid)
                     logging.Info("port:", port, "java_service:", service, "pid:", pid)
-
 			    }
 
 			}
 		}
 	}
-	for service, port := range server_map {
+	for _, port_service := range pid_map {
+
+	    row_slice = strings.Split(port_service, "_")
+        service := row_slice[1]
+        port, _ := strconv.Atoi(row_slice[0])
 	    port_map[port] = service
 	}
 	category.N9eMap = MergeMap(n9e_map, category.N9eMap)
