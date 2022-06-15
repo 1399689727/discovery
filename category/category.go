@@ -67,7 +67,7 @@ func (category *Category)getJavaServices() error {
 			port, _ := strconv.Atoi(port_slice[len(port_slice)-1])
 			pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
             fmt.Println("pid:", pid, " port:", port)
-			ps_cmd := fmt.Sprintf("ps -ef|grep -v grep|grep %d'", pid)
+			ps_cmd := fmt.Sprintf("ps -ef|grep -v grep|grep %d", pid)
 			fmt.Println("ps_cmd:", ps_cmd)
 			logging.Info("ps_cmd: ", ps_cmd)
 			ps_raw_result = exec.Command("/bin/sh", "-c", ps_cmd)
