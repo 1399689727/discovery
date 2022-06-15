@@ -84,7 +84,7 @@ func (category *Category)getJavaServices() error {
 		if len(value) > 0 {
 
 			row_slice := strings.Split(value, " ")
-			fmt.Println("row_slice:", row_slice)
+// 			fmt.Println("row_slice:", row_slice)
 			port_slice := strings.Split(row_slice[1], ":")
 			port, _ := strconv.Atoi(port_slice[len(port_slice)-1])
 			pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
