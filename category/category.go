@@ -67,9 +67,9 @@ func (category *Category)getJavaServices() error {
 			port, _ := strconv.Atoi(port_slice[len(port_slice)-1])
 			pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
 
-			ps := fmt.Sprintf("ps -ef|grep -v grep|grep %d'", pid)
+			ps_cmd := fmt.Sprintf("ps -ef|grep -v grep|grep %d'", pid)
 			logging.Info("ps: ", ps)
-			ps_raw_result = exec.Command("/bin/sh", "-c", ps)
+			ps_raw_result = exec.Command("/bin/sh", "-c", ps_cmd)
 
 			if ps_byte_result, err = ps_raw_result.Output(); err != nil {
 				logging.Error(err)
@@ -174,7 +174,7 @@ func (category Category) SetServer(n9e *n9e.N9e, CmdType int) error {
     }
 
 	// 生成需要维护的服务：维护自动端口监控、维护N9E的数据库分支
-	err := category.getServices()
+	err = category.getServices()
 	if err != nil {
 		logging.Error(err.Error())
 	}
