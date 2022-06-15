@@ -40,13 +40,25 @@ func (category *Category)JAVA() error {
 	return nil
 }
 
+func MergeMap(mObj ...map[string]string) map[string]string {
+    newObj := map[string]string{}
+    for _, m := range mObj {
+        for k, v := range m {
+            newObj[k] = v
+        }
+    }
+    return newObj
+}
+
+
 func (category *Category)getJavaServices() error {
 
 	var ps_byte_result []byte
 	var err error
 	var ps_raw_result, cmd *exec.Cmd
 	n9e_map := make(map[string]int)
-	server_map := make(map[int]string)
+	server_map := make(map[string]int)
+	port_map := make(map[int]string)
 
 	cmd = exec.Command("/bin/sh", "-c", setting.AppSetting.JavaNetstat)
 	if ps_byte_result, err = cmd.Output(); err != nil {
@@ -66,9 +78,9 @@ func (category *Category)getJavaServices() error {
 			port_slice := strings.Split(row_slice[1], ":")
 			port, _ := strconv.Atoi(port_slice[len(port_slice)-1])
 			pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
-            fmt.Println("pid:", pid, " port:", port)
+//          fmt.Println("pid:", pid, " port:", port)
 			ps_cmd := fmt.Sprintf("ps -ef|grep -v grep|grep %d", pid)
-			fmt.Println("ps_cmd:", ps_cmd)
+// 			fmt.Println("ps_cmd:", ps_cmd)
 			logging.Info("ps_cmd: ", ps_cmd)
 			ps_raw_result = exec.Command("/bin/sh", "-c", ps_cmd)
 
@@ -80,7 +92,7 @@ func (category *Category)getJavaServices() error {
 			for service_tag, service := range category.JAVATemplate{
 
 			    if strings.Contains(ps_str_result, service_tag) {
-                    server_map[port] = service
+                    server_map[service] = port
                     // n9e_map 去重
                     n9e_map[service] = 0
                     fmt.Println("port:", port, "java_service:", service, "pid:", pid)
@@ -91,8 +103,11 @@ func (category *Category)getJavaServices() error {
 			}
 		}
 	}
-	category.N9eMap = n9e_map
-	category.ServerMap = server_map
+	for service, port := range server_map {
+	    port_map[port] = service
+	}
+	category.N9eMap = MergeMap(n9e_map, category.N9eMap)
+	category.ServerMap = MergeMap(port_map, category.ServerMap)
 	logging.Info("category.N9eMap: ", category.N9eMap, " category.ServerMap: ", category.ServerMap)
 	return nil
 
@@ -137,13 +152,6 @@ func  (category *Category)getServices() error {
 				return err
 			}
 			service := strings.TrimSpace(string(out_byte_proc))
-
-// 			if service == "java" {
-//
-//              identify_service := fmt.Sprintf("ps -ef|grep -v grep|grep %d", pid)
-// 			    cmd_java = exec.Command("/bin/sh", "-c", identify_service)
-// 				service = category.JAVATemplate[port]
-// 			}
 			fmt.Println("port:", port, "service:", service, "pid:", pid)
 			logging.Info("port:", port, "service:", service, "pid:", pid)
 
@@ -153,6 +161,8 @@ func  (category *Category)getServices() error {
 		}
 	}
 	category.N9eMap = n9e_map
+	// [INFO][category.go:96]2022/06/15 20:18:44 [category.N9eMap:  map[otter:0 zookeeper:0]
+	// category.ServerMap:  map[2088:otter 2089:otter 2090:otter 2091:otter 2092:otter 2093:otter 2094:otter 2095:otter 2096:otter 2181:zookeeper 3888:zookeeper 8080:zookeeper 21687:zookeeper]]
 	category.ServerMap = server_map
 	logging.Info("category.N9eMap: ", category.N9eMap, " category.ServerMap: ", category.ServerMap)
 	return nil
