@@ -49,11 +49,11 @@ func (category *Category)getJavaServices() error {
 	server_map := make(map[int]string)
 
 	cmd = exec.Command("/bin/sh", "-c", setting.AppSetting.JavaNetstat)
-	if ps_raw_result, err = cmd.Output(); err != nil {
+	if ps_byte_result, err = cmd.Output(); err != nil {
 		logging.Error(err)
 		return err
 	}
-	out_slice := strings.Split(string(ps_raw_result), "\n")
+	out_slice := strings.Split(string(ps_byte_result), "\n")
 
 	logging.Info("out_slice: ", out_slice)
 
