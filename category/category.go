@@ -27,9 +27,7 @@ func (category *Category)JAVA() error {
 	java_map := make(map[string]string)
 	for _, val  := range strings.Split(setting.AppSetting.JAVA, "|") {
 
-		// JAVA = 2181:zookeeper|9092:kafka|11111:canal
 		service_slice := strings.Split(val, ":")
-// 		port, _ := strconv.Atoi(service_slice[0])
 		java_map[service_slice[0]] = service_slice[1]
 	}
 
