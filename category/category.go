@@ -68,7 +68,7 @@ func (category *Category)getJavaServices() error {
 	var ps_raw_result, cmd *exec.Cmd
 	n9e_map := make(map[string]int)
 	port_map := make(map[int]string)
-	pid_map := make(map[int]string)
+	pid_map := make(map[int]int)
 
 	cmd = exec.Command("/bin/sh", "-c", setting.AppSetting.JavaNetstat)
 	if ps_byte_result, err = cmd.Output(); err != nil {
@@ -83,44 +83,39 @@ func (category *Category)getJavaServices() error {
 
 		if len(value) > 0 {
 
-			row_slice := strings.Split(value, " ")
-// 			fmt.Println("row_slice:", row_slice)
-			port_slice := strings.Split(row_slice[1], ":")
-			port, _ := strconv.Atoi(port_slice[len(port_slice)-1])
-			pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
-//          fmt.Println("pid:", pid, " port:", port)
-			ps_cmd := fmt.Sprintf("ps -ef|grep -v grep|grep %d", pid)
-// 			fmt.Println("ps_cmd:", ps_cmd)
-			logging.Info("ps_cmd: ", ps_cmd)
-			ps_raw_result = exec.Command("/bin/sh", "-c", ps_cmd)
+		   row_slice := strings.Split(value, " ")
+		   port, _ := strconv.Atoi(row_slice[1])
+		   pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
 
-			if ps_byte_result, err = ps_raw_result.Output(); err != nil {
-				logging.Error(err)
-				return err
-			}
-			ps_str_result := strings.TrimSpace(string(ps_byte_result))
-			for service_tag, service := range category.JAVATemplate{
+           if _, ok := pid_map[pid]; !ok {
+              pid_map[pid] = port
+           }
+        }
+    }
 
-			    if strings.Contains(ps_str_result, service_tag) {
+    for pid, port := range pid_map {
 
-                    if _, ok := pid_map[pid]; !ok {
-                        pid_map[pid] = fmt.Sprintf("%d_%s",port, service)
-                    }
-                    n9e_map[service] = 0
-                    fmt.Println("port:", port, "java_service:", service, "pid:", pid)
-                    logging.Info("port:", port, "java_service:", service, "pid:", pid)
-			    }
+        ps_cmd := fmt.Sprintf("ps -ef|grep -v grep|grep %d", pid)
+        logging.Info("ps_cmd: ", ps_cmd)
+        ps_raw_result = exec.Command("/bin/sh", "-c", ps_cmd)
 
-			}
-		}
-	}
-	for _, port_service := range pid_map {
+        if ps_byte_result, err = ps_raw_result.Output(); err != nil {
+            logging.Error(err)
+            return err
+        }
+        ps_str_result := strings.TrimSpace(string(ps_byte_result))
 
-	    row_slice := strings.Split(port_service, "_")
-        service := row_slice[1]
-        port, _ := strconv.Atoi(row_slice[0])
-	    port_map[port] = service
-	}
+        for service_tag, service := range category.JAVATemplate{
+
+            if strings.Contains(ps_str_result, service_tag) {
+                port_map[port] = service
+                n9e_map[service] = 0
+                fmt.Println("port:", port, "java_service:", service, "pid:", pid)
+                logging.Info("port:", port, "java_service:", service, "pid:", pid)
+            }
+        }
+    }
+
 	category.N9eMap = MergeMap(n9e_map, category.N9eMap)
 	category.ServerMap = MergeMapInt(port_map, category.ServerMap)
 	logging.Info("category.N9eMap: ", category.N9eMap, " category.ServerMap: ", category.ServerMap)
