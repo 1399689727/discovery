@@ -42,7 +42,7 @@ type Leaf struct {
 func (n9e *N9e)getHostId() error {
 
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
-	full_url := n9e.PrefixURL +  fmt.Sprintf("/api/rdb/node/1/resources?limit=10&p=1&query=%s", setting.AppSetting.IP)
+	full_url := n9e.PrefixURL +  fmt.Sprintf("/api/rdb/node/1/resources?limit=50&p=1&query=%s", setting.AppSetting.IP)
 	logging.Info("full_url:", full_url)
 
 	//var result Result
