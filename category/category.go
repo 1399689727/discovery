@@ -1,13 +1,13 @@
 package category
 
 import (
-	"os/exec"
-	"strings"
-	"strconv"
-	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
-	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
-	"git.tigerbrokers.net/sunlong/discovery/n9e"
 	"fmt"
+	"git.tigerbrokers.net/sunlong/discovery/n9e"
+	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
+	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
+	"os/exec"
+	"strconv"
+	"strings"
 )
 
 
@@ -107,7 +107,16 @@ func (category *Category)getJavaServices() error {
 
             if strings.Contains(ps_str_result, service_tag) {
                 port_map[port] = service
-                n9e_map[service] = 0
+
+				// n9e_map store minimum port
+                stored_port, ok := n9e_map[service]
+                if ok {
+					if stored_port > port {
+						n9e_map[service] = port
+					}
+				} else {
+					n9e_map[service] = port
+				}
                 fmt.Println("port:", port, "java_service:", service, "pid:", pid)
                 logging.Info("port:", port, "java_service:", service, "pid:", pid)
             }
@@ -117,6 +126,7 @@ func (category *Category)getJavaServices() error {
 	category.N9eMap = MergeMap(n9e_map, category.N9eMap)
 	category.ServerMap = MergeMapInt(port_map, category.ServerMap)
 	logging.Info("category.N9eMap: ", category.N9eMap, " category.ServerMap: ", category.ServerMap)
+	fmt.Println(" category.ServerMap: ", category.ServerMap)
 	return nil
 
 }
@@ -165,7 +175,17 @@ func  (category *Category)getServices() error {
 
 			server_map[port] = service
 			// n9e_map 去重
-			n9e_map[service] = 0
+			//n9e_map[service] = 0
+
+			// n9e_map store minimum port
+			stored_port, ok := n9e_map[service]
+			if ok {
+				if stored_port > port {
+					n9e_map[service] = port
+				}
+			} else {
+				n9e_map[service] = port
+			}
 		}
 	}
 	category.N9eMap = n9e_map
