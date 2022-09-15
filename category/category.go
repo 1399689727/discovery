@@ -173,7 +173,11 @@ func  (category *Category)getServices() error {
 			server_map[port] = service
 			//n9e_map 去重
 			n9e_map[service] = 0
-			instance_map[pid] = fmt.Sprintf("%s.%s", service, strconv.Itoa(port))
+			// 获取最小的port
+			if _, ok := instance_map[pid]; !ok {
+				instance_map[pid] = fmt.Sprintf("%s.%s", service, strconv.Itoa(port))
+			}
+
 		}
 	}
 	category.N9eMap = n9e_map
