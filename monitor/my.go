@@ -47,18 +47,18 @@ func (n9e *N9e)UpdateDB() error {
 	}
 	values := strings.Join(val_list, ",")
 	fmt.Println(values)
-	//insert_sql := fmt.Sprintf("insert into ip_instance_mapping(host, pid, service, port) values('%s', %d,'%s',%d)", setting.AppSetting.IP, pid, service, port)
-	//fmt.Println(insert_sql)
-	//res, err := db.Exec(insert_sql)
-	//if err != nil {
-	//	fmt.Println(err)
-	//	return err
-	//}
-	//row, err := res.RowsAffected()
-	//if err != nil {
-	//	fmt.Println(err)
-	//	return err
-	//}
+	insert_sql := fmt.Sprintf("insert into ip_instance_mapping(host, pid, service, port) values %s", setting.AppSetting.IP, values)
+	fmt.Println(insert_sql)
+	res, err = db.Exec(insert_sql)
+	if err != nil {
+		fmt.Println(err)
+		return err
+	}
+	row, err = res.RowsAffected()
+	if err != nil {
+		fmt.Println(err)
+		return err
+	}
 	fmt.Println("update rows:", row)
 	return nil
 }
