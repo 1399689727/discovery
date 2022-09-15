@@ -2,7 +2,6 @@ package category
 
 import (
 	"fmt"
-	"git.tigerbrokers.net/sunlong/discovery/n9e"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
 	"os/exec"
@@ -19,6 +18,7 @@ type Category struct {
 	N9eMap  			    map[string]int
 	ServerMap     		    map[int]string	 // port    service
 	InstanceMap				map[int]string	 // pid    service_port
+	UpdateNodes       		map[int]int
 
 }
 
@@ -190,36 +190,27 @@ func  (category *Category)getServices() error {
 }
 
 
-func (category Category)SetServer(n9e *n9e.N9e, CmdType int) error {
+func (category *Category)generateUpdateNodes() error {
 
+	// 生成需要插入的n9e branch的记录
+	var branch int
 
-	// 同步监控列表
-	category.Template = n9e.Template
-    // 更新监控的JAVA列表
-    category.JAVA()
+	logging.Info("category.N9eMap:", category.N9eMap)
+	// 生成待更新的分支
 
-	// 生成非java类型的服务；
-	err := category.getServices()
-	if err != nil {
-		logging.Error(err.Error())
+	updateNodes := make(map[int]int)
+	for service, _ := range category.N9eMap {
+
+		branch = category.Template[service]
+		if branch > 0 {
+			logging.Info("branch:", branch)
+			updateNodes[branch] = 0
+		}
 	}
-
-    // 生成java类型的服务；
-    err = category.getJavaServices()
-    if err != nil {
-        logging.Error(err.Error())
-    }
-
-	n9e.ServerMap = category.ServerMap
-
-	// 生成n9e本机自动端口监控;
-	n9e.setServer(CmdType)
-	// 更新n9e对象;
-	n9e.UpdateNodes, err = category.setN9e()
-	if err != nil {
-		logging.Error(err.Error())
-		return err
-	}
+	category.UpdateNodes = updateNodes
+	logging.Info("updateNodes:", updateNodes)
 	return nil
 
 }
+
+

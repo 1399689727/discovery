@@ -1,4 +1,4 @@
-package category
+package monitor
 
 import (
 	"fmt"
@@ -7,32 +7,7 @@ import (
 	"os/exec"
 )
 
-
-func (category *Category)setN9e() (map[int]int, error) {
-
-	// 生成需要插入的n9e branch的记录
-	var branch int
-
-	logging.Info("category.N9eMap:", category.N9eMap)
-	// 生成待更新的分支
-
-	updateNodes := make(map[int]int)
-	for service, _ := range category.N9eMap {
-
-		branch = category.Template[service]
-		if branch > 0 {
-			logging.Info("branch:", branch)
-			updateNodes[branch] = 0
-		}
-	}
-	//n9e.UpdateNodes = updateNodes
-	logging.Info("updateNodes:", updateNodes)
-	return updateNodes, nil
-
-}
-
-
-func (category *Category)setServer(cmd_type int) error {
+func (n9e *N9e)UpdateServerPort(cmd_type int) error {
 
 	var cmd *exec.Cmd
 	var out_byte []byte
@@ -73,7 +48,7 @@ func (category *Category)setServer(cmd_type int) error {
 		}
 		logging.Info("string(out_byte):", string(out_byte))
 
-		for port, service := range category.ServerMap {
+		for port, service := range n9e.ServerMap {
 			command_str := fmt.Sprintf("/bin/echo '%s' > %s/%d_%d", service, setting.AppSetting.AGENT, setting.AppSetting.FREQUENCE, port)
 			logging.Info(command_str)
 			fmt.Println(command_str)

@@ -1,4 +1,4 @@
-package n9e
+package monitor
 
 import (
 	"database/sql"
@@ -7,7 +7,8 @@ import (
 	"strings"
 )
 
-func (n9e *N9e)Write(instance_map map[int]string) error {
+
+func (n9e *N9e)UpdateDB() error {
 
 	db, err := sql.Open("mysql", n9e.MyConnStr)
 	if err != nil {
@@ -32,7 +33,7 @@ func (n9e *N9e)Write(instance_map map[int]string) error {
 	}
 	fmt.Println("delete rows:", row)
 
-	for pid, service_port := range instance_map {
+	for pid, service_port := range n9e.InstanceMap {
 		service := strings.Split(service_port, ".")[0]
 		port := strings.Split(service_port, ".")[1]
 		fmt.Println(pid)
