@@ -20,6 +20,7 @@ func (n9e *N9e)UpdateDB() error {
 	if err != nil {
 		panic(err.Error())
 	}
+	// delete this server
 	sql := fmt.Sprintf("delete from ip_instance_mapping where host='%s'", setting.AppSetting.IP)
 	res, err := db.Exec(sql)
 	if err != nil {
@@ -33,12 +34,26 @@ func (n9e *N9e)UpdateDB() error {
 	}
 	fmt.Println("delete rows:", row)
 
+	// update this server
 	for pid, service_port := range n9e.InstanceMap {
 		service := strings.Split(service_port, ".")[0]
 		port := strings.Split(service_port, ".")[1]
 		fmt.Println(pid)
 		fmt.Println(service)
 		fmt.Println(port)
+
+		insert := fmt.Sprintf("insert into ip_instance_mapping(host, pid, service, port) values('%s', '%d','%s','%d'", setting.AppSetting.IP, pid, service, port)
+		res, err := db.Exec(insert)
+		if err != nil {
+			fmt.Println(err)
+			return err
+		}
+		row, err := res.RowsAffected()
+		if err != nil {
+			fmt.Println(err)
+			return err
+		}
+		fmt.Println("update rows:", row)
 	}
 	return nil
 }

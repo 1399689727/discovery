@@ -4,20 +4,7 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="5a6ae0ec-8b49-4a30-9125-e334b5b27b40" name="Default" comment="">
-      <change afterPath="$PROJECT_DIR$/category/run.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/monitor/n9e.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/monitor/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/category/category.go" beforeDir="false" afterPath="$PROJECT_DIR$/category/category.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/category/set.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/main.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/my/write.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/n9e/host.go" beforeDir="false" afterPath="$PROJECT_DIR$/monitor/n9e_host.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/n9e/my.go" beforeDir="false" afterPath="$PROJECT_DIR$/monitor/my.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/n9e/node.go" beforeDir="false" afterPath="$PROJECT_DIR$/monitor/n9e_node.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/n9e/sever.go" beforeDir="false" afterPath="$PROJECT_DIR$/monitor/sever.go" afterDir="false" />
-    </list>
+    <list default="true" id="5a6ae0ec-8b49-4a30-9125-e334b5b27b40" name="Default" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
