@@ -123,3 +123,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON `dba`.`ip_instance_mapping` TO 'discover
 
 
 python3.6 create_operation.py -host 172.30.65.241:3306 -user "discover" -pwd "" -type "dml" -dbs "dba" -tabs "ip_instance_mapping" -ips '%' -is_print 0
+
+
+
