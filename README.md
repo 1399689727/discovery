@@ -122,6 +122,16 @@ CREATE USER 'discover'@'%' IDENTIFIED BY 'OkVfcMhWVjSyAF#';
 GRANT SELECT, INSERT, UPDATE, DELETE ON `dba`.`ip_instance_mapping` TO 'discover'@'%';
 
 
+UPDATE discover
+SET password = PASSWORD('newpasswd')
+WHERE user = 'dbadmin' AND
+host = 'localhost';
+
+
+//更多请阅读：https://www.yiibai.com/mysql/changing-password.html
+
+
+
 python3.6 create_operation.py -host 172.30.65.241:3306 -user "discover" -pwd "" -type "dml" -dbs "dba" -tabs "ip_instance_mapping" -ips '%' -is_print 0
 
 
