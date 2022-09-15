@@ -2,6 +2,7 @@
 
 #### 参数：
 
+
 -c 是否强制，
 默认为0
 // 0 select
@@ -89,3 +90,36 @@ netstat -tlnp|grep java|grep -v "127.0.0.1"|awk '{print $7,$4}'|sed 's/:::/:/'|a
 ps -ef|grep -v grep|grep 173359
 
 apache-zookeeper:zookeeper|canal.properties:canal|otter_node:otter|kafkaServer:kafka
+
+#### 记录ip和instance的映射关系
+
+CREATE TABLE `ip_instance_mapping` (
+`ID` int(11) NOT NULL AUTO_INCREMENT,
+`HOST` varchar(20) DEFAULT NULL,
+`PID` int(11) DEFAULT NULL,
+`SERVICE` varchar(30) DEFAULT NULL,
+`PORT` int(11) DEFAULT NULL,
+PRIMARY KEY (`ID`),
+UNIQUE KEY `ind_ip_instance_mapping_01` (`HOST`,`PID`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
+
+https://www.cnblogs.com/rickiyang/p/11074180.html
+
+DB, _ := sql.Open("mysql", "root:123456@tcp(127.0.0.1:3306)/test")
+//设置数据库最大连接数
+DB.SetConnMaxLifetime(100)
+//设置上数据库最大闲置连接数
+DB.SetMaxIdleConns(10)
+//验证连接
+if err := DB.Ping(); err != nil {
+fmt.Println("open database fail")
+return
+}
+fmt.Println("connnect success")
+
+
+CREATE USER 'discover'@'%' IDENTIFIED BY 'OkVfcMhWVjSyAF#';
+GRANT SELECT, INSERT, UPDATE, DELETE ON `dba`.`ip_instance_mapping` TO 'discover'@'%';
+
+
+python3.6 create_operation.py -host 172.30.65.241:3306 -user "discover" -pwd "" -type "dml" -dbs "dba" -tabs "ip_instance_mapping" -ips '%' -is_print 0

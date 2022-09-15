@@ -3,13 +3,13 @@ package n9e
 import (
 	"bytes"
 	"encoding/json"
-	"net/http"
-	"io/ioutil"
-	"strconv"
-	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
-	"strings"
-	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
 	"fmt"
+	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
+	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
+	"io/ioutil"
+	"net/http"
+	"strconv"
+	"strings"
 )
 
 
@@ -24,6 +24,9 @@ type N9e struct {
 	URLSlice          []string
 	Root              Node
 	HostId            int
+	MyConnStr 		  string
+	ServerMap     		    map[int]string	 // port    service
+	InstanceMap				map[int]string	 // pid    service_port
 }
 
 
@@ -81,6 +84,7 @@ func (n9e *N9e)SetEnv(env string, ip string) error {
 		n9e.Root.PATH = setting.GzSetting.PATH
 		db_id, _ := strconv.Atoi(setting.GzSetting.DBID)
 		n9e.Root.ID = db_id
+		n9e.MyConnStr = fmt.Sprintf("%s:%s@tcp(%s:%d)/%s", setting.GzSetting.User, setting.GzSetting.Pwd, setting.GzSetting.ConnString, setting.GzSetting.Port, setting.GzSetting.DB)
 
 	} else if env == "us" {
 
@@ -90,6 +94,7 @@ func (n9e *N9e)SetEnv(env string, ip string) error {
 		n9e.Root.PATH = setting.UsSetting.PATH
 		db_id, _ := strconv.Atoi(setting.UsSetting.DBID)
 		n9e.Root.ID = db_id
+		n9e.MyConnStr = fmt.Sprintf("%s:%s@tcp(%s:%d)/%s", setting.UsSetting.User, setting.UsSetting.Pwd, setting.UsSetting.ConnString, setting.UsSetting.Port, setting.UsSetting.DB)
 	}
 
 	for _, val  := range strings.Split(tmpTemplate, "|") {
@@ -119,7 +124,6 @@ func (n9e *N9e)TransferNodesToURL() error {
 	}
 	return nil
 }
-
 
 
 func (n9e *N9e) GetNodes() error {

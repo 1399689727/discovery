@@ -18,6 +18,7 @@ type Category struct {
 	                                             // zookeeper:apache-zookeeper|canal:/usr/local/canal|otter:otter_node
 	N9eMap  			    map[string]int
 	ServerMap     		    map[int]string	 // port    service
+	InstanceMap				map[int]string	 // pid    service_port
 
 }
 
@@ -67,6 +68,7 @@ func (category *Category)getJavaServices() error {
 	n9e_map := make(map[string]int)
 	port_map := make(map[int]string)
 	pid_map := make(map[int]int)
+	instance_map := make(map[int]string)
 
 	cmd = exec.Command("/bin/sh", "-c", setting.AppSetting.JavaNetstat)
 	if ps_byte_result, err = cmd.Output(); err != nil {
@@ -85,6 +87,7 @@ func (category *Category)getJavaServices() error {
 		   port, _ := strconv.Atoi(row_slice[1])
 		   pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
 
+		   // 获取最小的port
            if _, ok := pid_map[pid]; !ok {
               pid_map[pid] = port
            }
@@ -107,16 +110,8 @@ func (category *Category)getJavaServices() error {
 
             if strings.Contains(ps_str_result, service_tag) {
                 port_map[port] = service
-
-				// n9e_map store minimum port
-                stored_port, ok := n9e_map[service]
-                if ok {
-					if stored_port > port {
-						n9e_map[service] = port
-					}
-				} else {
-					n9e_map[service] = port
-				}
+				n9e_map[service] = 0
+				instance_map[pid] = fmt.Sprintf("%s.%s", service, strconv.Itoa(port))
                 fmt.Println("port:", port, "java_service:", service, "pid:", pid)
                 logging.Info("port:", port, "java_service:", service, "pid:", pid)
             }
@@ -125,8 +120,10 @@ func (category *Category)getJavaServices() error {
 
 	category.N9eMap = MergeMap(n9e_map, category.N9eMap)
 	category.ServerMap = MergeMapInt(port_map, category.ServerMap)
-	logging.Info("category.N9eMap: ", category.N9eMap, " category.ServerMap: ", category.ServerMap)
-	fmt.Println(" category.ServerMap: ", category.ServerMap)
+	category.InstanceMap = MergeMapInt(instance_map, category.InstanceMap)
+	logging.Info("category.N9eMap: ", category.N9eMap)
+	fmt.Println("category.N9eMap: ", category.N9eMap)
+	fmt.Println("instance_map", instance_map)
 	return nil
 
 }
@@ -140,9 +137,9 @@ func  (category *Category)getServices() error {
 	var cmd, cmd_proc *exec.Cmd
 	n9e_map := make(map[string]int)
 	server_map := make(map[int]string)
+	instance_map := make(map[int]string)
 
 	cmd = exec.Command("/bin/sh", "-c", setting.AppSetting.Netstat)
-	//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
 	if out_byte, err = cmd.Output(); err != nil {
 		logging.Error(err)
 		return err
@@ -156,9 +153,9 @@ func  (category *Category)getServices() error {
 		if len(value) > 0 {
 
 			row_slice := strings.Split(value, " ")
-			
-			port_slice := strings.Split(row_slice[1], ":")
-			port, _ := strconv.Atoi(port_slice[len(port_slice)-1])
+			//port_slice := strings.Split(row_slice[1], ":")
+			//port, _ := strconv.Atoi(port_slice[len(port_slice)-1])
+			port, _ := strconv.Atoi(row_slice[1])
 			pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
 
 			proc := fmt.Sprintf("cat /proc/%d/status|grep Name|awk '{print $NF}'", pid)
@@ -174,31 +171,26 @@ func  (category *Category)getServices() error {
 			logging.Info("port:", port, "service:", service, "pid:", pid)
 
 			server_map[port] = service
-			// n9e_map 去重
-			//n9e_map[service] = 0
-
-			// n9e_map store minimum port
-			stored_port, ok := n9e_map[service]
-			if ok {
-				if stored_port > port {
-					n9e_map[service] = port
-				}
-			} else {
-				n9e_map[service] = port
-			}
+			//n9e_map 去重
+			n9e_map[service] = 0
+			instance_map[pid] = fmt.Sprintf("%s.%s", service, strconv.Itoa(port))
 		}
 	}
 	category.N9eMap = n9e_map
 	// [INFO][category.go:96]2022/06/15 20:18:44 [category.N9eMap:  map[otter:0 zookeeper:0]
 	// category.ServerMap:  map[2088:otter 2089:otter 2090:otter 2091:otter 2092:otter 2093:otter 2094:otter 2095:otter 2096:otter 2181:zookeeper 3888:zookeeper 8080:zookeeper 21687:zookeeper]]
 	category.ServerMap = server_map
-	logging.Info("category.N9eMap: ", category.N9eMap, " category.ServerMap: ", category.ServerMap)
+	category.InstanceMap = instance_map
+	logging.Info("category.N9eMap: ", category.N9eMap)
+	fmt.Println("category.N9eMap: ", category.N9eMap)
+	fmt.Println("instance_map", instance_map)
+
 	return nil
 
 }
 
 
-func (category Category) SetServer(n9e *n9e.N9e, CmdType int) error {
+func (category Category)SetServer(n9e *n9e.N9e, CmdType int) error {
 
 
 	// 同步监控列表
@@ -206,23 +198,28 @@ func (category Category) SetServer(n9e *n9e.N9e, CmdType int) error {
     // 更新监控的JAVA列表
     category.JAVA()
 
-	// 生成需要维护的服务：维护自动端口监控、维护N9E的数据库分支
+	// 生成非java类型的服务；
 	err := category.getServices()
 	if err != nil {
 		logging.Error(err.Error())
 	}
 
-    // 生成java需要维护的服务；
+    // 生成java类型的服务；
     err = category.getJavaServices()
     if err != nil {
         logging.Error(err.Error())
     }
 
-	// 生成自动端口监控
-	category.setServer(CmdType)
-	// 生成N9E待更新的分支
-	category.setN9e(n9e)
+	n9e.ServerMap = category.ServerMap
 
+	// 生成n9e本机自动端口监控;
+	n9e.setServer(CmdType)
+	// 更新n9e对象;
+	n9e.UpdateNodes, err = category.setN9e()
+	if err != nil {
+		logging.Error(err.Error())
+		return err
+	}
 	return nil
 
 }

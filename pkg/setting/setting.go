@@ -1,8 +1,8 @@
 package setting
 
 import (
-	"log"
 	"github.com/go-ini/ini"
+	"log"
 )
 
 type App struct {
@@ -30,6 +30,11 @@ type GZ struct {
 	Nodes    string
 	DBID	 string
 	PATH	 string
+	User 	string
+	Pwd     string
+	ConnString  string
+	Port  	int
+	DB    	string
 }
 
 var GzSetting = &GZ{}
@@ -42,6 +47,11 @@ type US struct {
 	Nodes     string
 	DBID	  string
 	PATH	  string
+	User 	  string
+	Pwd       string
+	ConnString  string
+	Port  	  int
+	DB    	  string
 }
 
 var UsSetting = &US{}

@@ -1,15 +1,14 @@
 package category
 
 import (
-	"os/exec"
-	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
-	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
-	"git.tigerbrokers.net/sunlong/discovery/n9e"
 	"fmt"
+	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
+	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
+	"os/exec"
 )
 
 
-func (category *Category)setN9e(n9e *n9e.N9e) error {
+func (category *Category)setN9e() (map[int]int, error) {
 
 	// 生成需要插入的n9e branch的记录
 	var branch int
@@ -26,9 +25,9 @@ func (category *Category)setN9e(n9e *n9e.N9e) error {
 			updateNodes[branch] = 0
 		}
 	}
-	n9e.UpdateNodes = updateNodes
-	logging.Info("UpdateBranches:", n9e.UpdateNodes)
-	return nil
+	//n9e.UpdateNodes = updateNodes
+	logging.Info("updateNodes:", updateNodes)
+	return updateNodes, nil
 
 }
 
