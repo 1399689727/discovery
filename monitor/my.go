@@ -3,7 +3,7 @@ package monitor
 import (
 	"database/sql"
 	"fmt"
-	_ "github.com/go-sql-driver/mysql"
+	 _ "github.com/go-sql-driver/mysql"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
 	"strings"
 )
