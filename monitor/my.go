@@ -11,6 +11,7 @@ import (
 
 func (n9e *N9e)UpdateDB() error {
 
+	fmt.Println("n9e.MyConnStr:", n9e.MyConnStr)
 	db, err := sql.Open("mysql", n9e.MyConnStr)
 	if err != nil {
 		panic(err.Error())
