@@ -3,8 +3,8 @@ package monitor
 import (
 	"database/sql"
 	"fmt"
-	 _ "github.com/go-sql-driver/mysql"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
+	_ "github.com/go-sql-driver/mysql"
 	"strconv"
 	"strings"
 )
@@ -38,22 +38,27 @@ func (n9e *N9e)UpdateDB() error {
 	fmt.Println("delete rows:", row)
 
 	// update this server
+	var val_list []string
 	for pid, service_port := range n9e.InstanceMap {
 		service := strings.Split(service_port, ".")[0]
 		port, _ := strconv.Atoi(strings.Split(service_port, ".")[1])
-		insert_sql := fmt.Sprintf("insert into ip_instance_mapping(host, pid, service, port) values('%s', %d,'%s',%d)", setting.AppSetting.IP, pid, service, port)
-		fmt.Println(insert_sql)
-		res, err := db.Exec(insert_sql)
-		if err != nil {
-			fmt.Println(err)
-			return err
-		}
-		row, err := res.RowsAffected()
-		if err != nil {
-			fmt.Println(err)
-			return err
-		}
-		fmt.Println("update rows:", row)
+		val_list = append(val_list, fmt.Sprintf("('%s', %d,'%s',%d)",setting.AppSetting.IP, pid, service, port))
+
 	}
+	values := strings.Join(val_list, ",")
+	fmt.Println(values)
+	//insert_sql := fmt.Sprintf("insert into ip_instance_mapping(host, pid, service, port) values('%s', %d,'%s',%d)", setting.AppSetting.IP, pid, service, port)
+	//fmt.Println(insert_sql)
+	//res, err := db.Exec(insert_sql)
+	//if err != nil {
+	//	fmt.Println(err)
+	//	return err
+	//}
+	//row, err := res.RowsAffected()
+	//if err != nil {
+	//	fmt.Println(err)
+	//	return err
+	//}
+	fmt.Println("update rows:", row)
 	return nil
 }
