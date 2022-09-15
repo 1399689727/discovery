@@ -40,7 +40,7 @@ func (n9e *N9e)SetEnv(env string, ip string) error {
 		db_id, _ := strconv.Atoi(setting.GzSetting.DBID)
 		n9e.Root.ID = db_id
 		n9e.MyConnStr = fmt.Sprintf("%s:%s@tcp(%s:%d)/%s", setting.GzSetting.User, setting.GzSetting.Pwd, setting.GzSetting.ConnString, setting.GzSetting.Port, setting.GzSetting.DB)
-
+		fmt.Println(setting.GzSetting.Pwd)
 	} else if env == "us" {
 
 		n9e.PrefixURL = setting.UsSetting.URL
@@ -51,7 +51,6 @@ func (n9e *N9e)SetEnv(env string, ip string) error {
 		n9e.Root.ID = db_id
 		n9e.MyConnStr = fmt.Sprintf("%s:%s@tcp(%s:%d)/%s", setting.UsSetting.User, setting.UsSetting.Pwd, setting.UsSetting.ConnString, setting.UsSetting.Port, setting.UsSetting.DB)
 	}
-
 	for _, val  := range strings.Split(tmpTemplate, "|") {
 		service_slice := strings.Split(val, ":")
 		port, _ := strconv.Atoi(service_slice[1])
