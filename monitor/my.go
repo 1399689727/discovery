@@ -41,7 +41,7 @@ func (n9e *N9e)UpdateDB() error {
 	for pid, service_port := range n9e.InstanceMap {
 		service := strings.Split(service_port, ".")[0]
 		port, _ := strconv.Atoi(strings.Split(service_port, ".")[1])
-		insert_sql := fmt.Sprintf("insert into ip_instance_mapping(host, pid, service, port) values('%s', %d,'%s',%d", setting.AppSetting.IP, pid, service, port)
+		insert_sql := fmt.Sprintf("insert into ip_instance_mapping(host, pid, service, port) values('%s', %d,'%s',%d)", setting.AppSetting.IP, pid, service, port)
 		fmt.Println(insert_sql)
 		res, err := db.Exec(insert_sql)
 		if err != nil {
