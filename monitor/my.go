@@ -47,7 +47,7 @@ func (n9e *N9e)UpdateDB() error {
 	}
 	values := strings.Join(val_list, ",")
 	fmt.Println(values)
-	insert_sql := fmt.Sprintf("insert into ip_instance_mapping(host, pid, service, port) values %s", setting.AppSetting.IP, values)
+	insert_sql := fmt.Sprintf("insert into ip_instance_mapping(host, pid, service, port) values %s", values)
 	fmt.Println(insert_sql)
 	res, err = db.Exec(insert_sql)
 	if err != nil {
