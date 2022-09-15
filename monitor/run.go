@@ -20,7 +20,6 @@ type N9e struct {
 	Root              Node
 	HostId            int
 	MyConnStr 		  string
-	ServerMap     	  map[int]string	 // port    service
 	InstanceMap		  map[int]string	 // pid    service_port
 }
 

@@ -33,7 +33,7 @@ func (category Category)Run(n9e *monitor.N9e) error {
 	}
 	// 数据传递
 	n9e.UpdateNodes = category.UpdateNodes
-	n9e.ServerMap = category.ServerMap
+	//n9e.ServerMap = category.ServerMap
 	n9e.InstanceMap = category.InstanceMap
 
 	return nil

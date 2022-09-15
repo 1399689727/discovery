@@ -14,9 +14,9 @@ type Category struct {
 
 	Template    		    map[string]int	     // service port
 	JAVATemplate            map[string]string    //  2181:zookeeper|9092:kafka|11111:canal
-	                                             // zookeeper:apache-zookeeper|canal:/usr/local/canal|otter:otter_node
+                                 // zookeeper:apache-zookeeper|canal:/usr/local/canal|otter:otter_node
 	N9eMap  			    map[string]int
-	ServerMap     		    map[int]string	 // port    service
+	//ServerMap     		    map[int]string	 // port    service
 	InstanceMap				map[int]string	 // pid    service_port
 	UpdateNodes       		map[int]int
 
@@ -66,7 +66,6 @@ func (category *Category)getJavaServices() error {
 	var err error
 	var ps_raw_result, cmd *exec.Cmd
 	n9e_map := make(map[string]int)
-	port_map := make(map[int]string)
 	pid_map := make(map[int]int)
 	instance_map := make(map[int]string)
 
@@ -109,7 +108,7 @@ func (category *Category)getJavaServices() error {
         for service_tag, service := range category.JAVATemplate{
 
             if strings.Contains(ps_str_result, service_tag) {
-                port_map[port] = service
+                //port_map[port] = service
 				n9e_map[service] = 0
 				instance_map[pid] = fmt.Sprintf("%s.%s", service, strconv.Itoa(port))
                 fmt.Println("port:", port, "java_service:", service, "pid:", pid)
@@ -119,7 +118,7 @@ func (category *Category)getJavaServices() error {
     }
 
 	category.N9eMap = MergeMap(n9e_map, category.N9eMap)
-	category.ServerMap = MergeMapInt(port_map, category.ServerMap)
+	//category.ServerMap = MergeMapInt(port_map, category.ServerMap)
 	category.InstanceMap = MergeMapInt(instance_map, category.InstanceMap)
 	logging.Info("category.N9eMap: ", category.N9eMap)
 	fmt.Println("category.N9eMap: ", category.N9eMap)
@@ -136,7 +135,7 @@ func  (category *Category)getServices() error {
 	var err error
 	var cmd, cmd_proc *exec.Cmd
 	n9e_map := make(map[string]int)
-	server_map := make(map[int]string)
+	//server_map := make(map[int]string)
 	instance_map := make(map[int]string)
 
 	cmd = exec.Command("/bin/sh", "-c", setting.AppSetting.Netstat)
@@ -170,7 +169,7 @@ func  (category *Category)getServices() error {
 			fmt.Println("port:", port, "service:", service, "pid:", pid)
 			logging.Info("port:", port, "service:", service, "pid:", pid)
 
-			server_map[port] = service
+			//server_map[port] = service
 			//n9e_map 去重
 			n9e_map[service] = 0
 			// 获取最小的port
@@ -183,7 +182,7 @@ func  (category *Category)getServices() error {
 	category.N9eMap = n9e_map
 	// [INFO][category.go:96]2022/06/15 20:18:44 [category.N9eMap:  map[otter:0 zookeeper:0]
 	// category.ServerMap:  map[2088:otter 2089:otter 2090:otter 2091:otter 2092:otter 2093:otter 2094:otter 2095:otter 2096:otter 2181:zookeeper 3888:zookeeper 8080:zookeeper 21687:zookeeper]]
-	category.ServerMap = server_map
+	//category.ServerMap = server_map
 	category.InstanceMap = instance_map
 	logging.Info("category.N9eMap: ", category.N9eMap)
 	fmt.Println("category.N9eMap: ", category.N9eMap)
