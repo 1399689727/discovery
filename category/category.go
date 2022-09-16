@@ -122,7 +122,7 @@ func (category *Category)getJavaServices() error {
 	category.InstanceMap = MergeMapInt(instance_map, category.InstanceMap)
 	logging.Info("category.N9eMap: ", category.N9eMap)
 	fmt.Println("category.N9eMap: ", category.N9eMap)
-	fmt.Println("instance_map", instance_map)
+	fmt.Println("category.InstanceMap", category.InstanceMap)
 	return nil
 
 }
@@ -186,7 +186,7 @@ func  (category *Category)getServices() error {
 	category.InstanceMap = instance_map
 	logging.Info("category.N9eMap: ", category.N9eMap)
 	fmt.Println("category.N9eMap: ", category.N9eMap)
-	fmt.Println("instance_map", instance_map)
+	fmt.Println("category.InstanceMap", category.InstanceMap)
 
 	return nil
 
