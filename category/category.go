@@ -185,8 +185,8 @@ func  (category *Category)getServices() error {
 	//category.ServerMap = server_map
 	category.InstanceMap = instance_map
 	logging.Info("category.N9eMap: ", category.N9eMap)
-	fmt.Println("category.N9eMap: ", category.N9eMap)
-	fmt.Println("category.InstanceMap", category.InstanceMap)
+	//fmt.Println("category.N9eMap: ", category.N9eMap)
+	//fmt.Println("category.InstanceMap", category.InstanceMap)
 
 	return nil
 
