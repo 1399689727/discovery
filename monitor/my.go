@@ -12,7 +12,7 @@ import (
 
 func (n9e *N9e)UpdateDB() error {
 
-	fmt.Println("n9e.MyConnStr:", n9e.MyConnStr)
+	//fmt.Println("n9e.MyConnStr:", n9e.MyConnStr)
 	db, err := sql.Open("mysql", n9e.MyConnStr)
 	if err != nil {
 		panic(err.Error())
@@ -48,7 +48,7 @@ func (n9e *N9e)UpdateDB() error {
 	values := strings.Join(val_list, ",")
 	fmt.Println(values)
 	insert_sql := fmt.Sprintf("insert into ip_instance_mapping(host, pid, service, port) values %s", values)
-	fmt.Println(insert_sql)
+	//fmt.Println(insert_sql)
 	res, err = db.Exec(insert_sql)
 	if err != nil {
 		fmt.Println(err)
