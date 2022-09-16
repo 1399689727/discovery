@@ -39,7 +39,7 @@ func (n9e *N9e)SetEnv(env string, ip string) error {
 		db_id, _ := strconv.Atoi(setting.GzSetting.DBID)
 		n9e.Root.ID = db_id
 		n9e.MyConnStr = fmt.Sprintf("%s:%s@tcp(%s:%d)/%s", setting.GzSetting.User, setting.GzSetting.Pwd, setting.GzSetting.ConnString, setting.GzSetting.Port, setting.GzSetting.DB)
-		fmt.Println(setting.GzSetting.Pwd)
+		//fmt.Println(setting.GzSetting.Pwd)
 	} else if env == "us" {
 
 		n9e.PrefixURL = setting.UsSetting.URL
