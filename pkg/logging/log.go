@@ -63,7 +63,7 @@ func Warn(v ...interface{}) {
 // Error output logs at error level
 func Error(v ...interface{}) {
 	setPrefix(ERROR)
-	fmt.Sprintf("%+v", v)
+	fmt.Println(fmt.Sprintf("%+v", v))
 	logger.Println(v)
 }
 
