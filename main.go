@@ -30,7 +30,7 @@ func main() {
 	fmt.Println("***************env and ip*********************")
 	fmt.Println(fmt.Sprintf("env: %s \nip: %s", setting.AppSetting.ENV, setting.AppSetting.IP))
 
-	logging.Error([]int{11,22})
+	//logging.Error([]int{11,22})
 	monitor.SetEnv(setting.AppSetting.ENV, setting.AppSetting.IP)
 
 	// 分析DB机器上需要被监控的服务
