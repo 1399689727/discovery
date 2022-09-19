@@ -135,7 +135,7 @@ return
 fmt.Println("connnect success")
 
 
-CREATE USER 'discover'@'%' IDENTIFIED BY 'OkVfcMhWVjSyAF#';
+CREATE USER 'discover'@'%' IDENTIFIED BY 'OkVfcMhWVjSyAF';
 GRANT SELECT, INSERT, UPDATE, DELETE ON `dba`.`ip_instance_mapping` TO 'discover'@'%';
 
 
