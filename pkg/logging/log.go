@@ -1,13 +1,12 @@
 package logging
 
-
 import (
 	"fmt"
+	"git.tigerbrokers.net/sunlong/discovery/pkg/file"
 	"log"
 	"os"
 	"path/filepath"
 	"runtime"
-	"git.tigerbrokers.net/sunlong/discovery/pkg/file"
 )
 type Level int
 
@@ -64,6 +63,13 @@ func Warn(v ...interface{}) {
 // Error output logs at error level
 func Error(v ...interface{}) {
 	setPrefix(ERROR)
+	for _, s := range v {
+		fmt.Println(s)
+	}
+	//new, ok := v.(string)
+	//if ok {
+	//	SendMsg(new)
+	//}
 	logger.Println(v)
 }
 
