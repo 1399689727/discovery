@@ -71,6 +71,8 @@ func Error(v ...interface{}) {
 // Fatal output logs at fatal level
 func Fatal(v ...interface{}) {
 	setPrefix(FATAL)
+	message := fmt.Sprintf("%+v", v)
+	SendMsg(message)
 	logger.Fatalln(v)
 }
 

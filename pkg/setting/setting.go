@@ -19,6 +19,7 @@ type App struct {
 	JAVA	    	string
 	AGENT    		string
 	FREQUENCE		int
+	Feishu          string
 }
 
 var AppSetting = &App{}

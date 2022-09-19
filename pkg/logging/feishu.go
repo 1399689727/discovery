@@ -2,6 +2,7 @@ package logging
 
 import (
 	"fmt"
+	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
 	"net/http"
 	"strings"
 )
@@ -9,7 +10,7 @@ import (
 func SendMsg(msg string) {
 	// json
 	contentType := "application/json"
-	apiUrl := "https://open.feishu.cn/open-apis/bot/v2/hook/ed214aed-a865-4e14-9a33-0c939e3f4054"
+	apiUrl := fmt.Sprintf("https://open.feishu.cn/open-apis/bot/v2/hook/%s", setting.AppSetting.Feishu)
 	// data
 	sendData := `{
 		"msg_type": "text",
