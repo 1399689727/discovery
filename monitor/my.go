@@ -40,8 +40,8 @@ func (n9e *N9e)UpdateDB() error {
 	// update this server
 	var val_list []string
 	for pid, service_port := range n9e.InstanceMap {
-		service := strings.Split(service_port, ".")[0]
-		port, _ := strconv.Atoi(strings.Split(service_port, ".")[1])
+		service := strings.Split(service_port, ":::")[0]
+		port, _ := strconv.Atoi(strings.Split(service_port, ":::")[1])
 		val_list = append(val_list, fmt.Sprintf("('%s', %d,'%s',%d)",setting.AppSetting.IP, pid, service, port))
 
 	}

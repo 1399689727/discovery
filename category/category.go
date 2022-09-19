@@ -174,7 +174,7 @@ func  (category *Category)getServices() error {
 			n9e_map[service] = 0
 			// 获取最小的port
 			if _, ok := instance_map[pid]; !ok {
-				instance_map[pid] = fmt.Sprintf("%s.%s", service, strconv.Itoa(port))
+				instance_map[pid] = fmt.Sprintf("%s:::%s", service, strconv.Itoa(port))
 			}
 
 		}
