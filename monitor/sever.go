@@ -51,6 +51,7 @@ func (n9e *N9e)UpdateServerPort(cmd_type int) error {
 		logging.Info("string(out_byte):", string(out_byte))
 
 		for _, service_port := range n9e.InstanceMap {
+			logging.Error("service_port:", service_port)
 			service := strings.Split(service_port, ":::")[0]
 			port, _ := strconv.Atoi(strings.Split(service_port, ":::")[1])
 			command_str := fmt.Sprintf("/bin/echo '%s' > %s/%d_%d", service, setting.AppSetting.AGENT, setting.AppSetting.FREQUENCE, port)
