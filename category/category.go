@@ -110,7 +110,7 @@ func (category *Category)getJavaServices() error {
             if strings.Contains(ps_str_result, service_tag) {
                 //port_map[port] = service
 				n9e_map[service] = 0
-				instance_map[pid] = fmt.Sprintf("%s.%s", service, strconv.Itoa(port))
+				instance_map[pid] = fmt.Sprintf("%s:::%s", service, strconv.Itoa(port))
                 fmt.Println("port:", port, "java_service:", service, "pid:", pid)
                 logging.Info("port:", port, "java_service:", service, "pid:", pid)
             }
