@@ -89,10 +89,10 @@ func (n9e *N9e) Run(CmdType int) error {
 	}
 	// 暂时禁用，网络不通
 	// update db
-	//err = n9e.UpdateDB()
-	//if err != nil {
-	//	return err
-	//}
+	err = n9e.UpdateDB()
+	if err != nil {
+		return err
+	}
 
 	return nil
 
