@@ -3,6 +3,7 @@ package monitor
 import (
 	"database/sql"
 	"fmt"
+	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
 	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
 	_ "github.com/go-sql-driver/mysql"
 	"strconv"
@@ -46,6 +47,10 @@ func (n9e *N9e)UpdateDB() error {
 
 	}
 	values := strings.Join(val_list, ",")
+	if len(val_list) == 0 {
+		logging.Info("len(val_list) = 0")
+		return nil
+	}
 	//fmt.Println(values)
 	insert_sql := fmt.Sprintf("insert into ip_instance_mapping(host, pid, service, port) values %s", values)
 	fmt.Println(insert_sql)
