@@ -168,7 +168,13 @@ func  (category *Category)getServices() error {
 			service := strings.TrimSpace(string(out_byte_proc))
 			fmt.Println("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
 			logging.Info("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
+
+			// rabbitmq cli会启动35672以上的端口
+			//  /usr/local/rabbitmq/escript/rabbitmqctl cluster_status
 			if len(service) == 0 {
+				continue
+			}
+			if (port >= 35672 || port <= 35682) && service == "beam.smp"  {
 				continue
 			}
 			//server_map[port] = service
