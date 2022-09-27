@@ -174,7 +174,7 @@ func  (category *Category)getServices() error {
 			if len(service) == 0 {
 				continue
 			}
-			if (port >= 35672 || port <= 35682) && service == "beam.smp"  {
+			if (port >= 35672 && port <= 35682) && service == "beam.smp"  {
 				continue
 			}
 			//server_map[port] = service
