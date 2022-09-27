@@ -166,8 +166,8 @@ func  (category *Category)getServices() error {
 				return err
 			}
 			service := strings.TrimSpace(string(out_byte_proc))
-			fmt.Println("port:", port, "service:", service, "len(service)", len(service), "pid:", pid)
-			logging.Info("port:", port, "service:", service, "len(service)", len(service), "pid:", pid)
+			fmt.Println("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
+			logging.Info("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
 			if len(service) == 0 {
 				continue
 			}
