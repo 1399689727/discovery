@@ -169,18 +169,20 @@ func  (category *Category)getServices() error {
 			fmt.Println("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
 			logging.Info("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
 
-			// rabbitmq cli会启动35672以上的端口
+			// rabbitmq cli会启动35672到35682之间的端口监听。
 			//  /usr/local/rabbitmq/escript/rabbitmqctl cluster_status
 			if len(service) == 0 {
 				fmt.Println("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
 				logging.Error("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
 				continue
 			}
-			if port >= 35672 && port <= 35682 && service == "beam.smp"  {
+			// 发现一些特别大的端口
+			if port >= 35672  && service == "beam.smp"  {
 				fmt.Println("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
 				logging.Error("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
 				continue
 			}
+
 			//server_map[port] = service
 			//n9e_map 去重
 			n9e_map[service] = 0
