@@ -190,16 +190,17 @@ func  (category *Category)getServices() error {
 			// 兼容老版本：erl
 			if server_feature == "beam.smp" || server_feature == "erl" {
 				// 写死rabbit的特征 -config
-				is_match, err := isMatch(pid, "-config")
-				if err != nil {
-					return err
-				}
+				//is_match, err := isMatch(pid, "-config")
+				//if err != nil {
+				//	return err
+				//}
 				// 兼容非标准部署 没有 -config
-				is_match2, err := isMatch(pid, "rabbitmq_server")
+				// -rabbit rabbitmq_server
+				is_match2, err := isMatch(pid, "-rabbit")
 				if err != nil {
 					return err
 				}
-				if is_match || is_match2 {
+				if is_match2 {
 					service = "beam.smp"
 				}
 			} else
