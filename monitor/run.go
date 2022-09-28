@@ -52,7 +52,9 @@ func (n9e *N9e)SetEnv(env string, ip string) error {
 		n9e.MyConnStr = fmt.Sprintf("%s:%s@tcp(%s:%d)/%s", setting.UsSetting.User, setting.UsSetting.Pwd, setting.UsSetting.ConnString, setting.UsSetting.Port, setting.UsSetting.DB)
 	}
 	// 手工维护的节点
+	logging.Info("setting.AppSetting.ManualNodes:", setting.AppSetting.ManualNodes)
 	for _, val  := range strings.Split(setting.AppSetting.ManualNodes, "|") {
+		logging.Info("val:", val)
 		n9e.ManualTemplate[val] = 0
 	}
 	//
