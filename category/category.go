@@ -59,12 +59,32 @@ func MergeMapInt(mObj ...map[int]string) map[int]string {
     return newObj
 }
 
+func isMatch(pid int, service_tag string) (bool, error) {
+
+	var ps_byte_result []byte
+	var err error
+
+	ps_cmd := fmt.Sprintf("ps -ef|grep -v grep|grep %d", pid)
+	logging.Info("ps_cmd: ", ps_cmd)
+	ps_raw_result := exec.Command("/bin/sh", "-c", ps_cmd)
+
+	if ps_byte_result, err = ps_raw_result.Output(); err != nil {
+		logging.Error(err)
+		return false, err
+	}
+	ps_str_result := strings.TrimSpace(string(ps_byte_result))
+	if strings.Contains(ps_str_result, service_tag) {
+		return true, nil
+	} else {
+		return false, nil
+	}
+}
 
 func (category *Category)getJavaServices() error {
 
 	var ps_byte_result []byte
 	var err error
-	var ps_raw_result, cmd *exec.Cmd
+	var cmd *exec.Cmd
 	n9e_map := make(map[string]int)
 	pid_map := make(map[int]int)
 	instance_map := make(map[int]string)
@@ -95,20 +115,25 @@ func (category *Category)getJavaServices() error {
 
     for pid, port := range pid_map {
 
-        ps_cmd := fmt.Sprintf("ps -ef|grep -v grep|grep %d", pid)
-        logging.Info("ps_cmd: ", ps_cmd)
-        ps_raw_result = exec.Command("/bin/sh", "-c", ps_cmd)
-
-        if ps_byte_result, err = ps_raw_result.Output(); err != nil {
-            logging.Error(err)
-            return err
-        }
-        ps_str_result := strings.TrimSpace(string(ps_byte_result))
+        //ps_cmd := fmt.Sprintf("ps -ef|grep -v grep|grep %d", pid)
+        //logging.Info("ps_cmd: ", ps_cmd)
+        //ps_raw_result = exec.Command("/bin/sh", "-c", ps_cmd)
+		//
+        //if ps_byte_result, err = ps_raw_result.Output(); err != nil {
+        //    logging.Error(err)
+        //    return err
+        //}
+        //ps_str_result := strings.TrimSpace(string(ps_byte_result))
 
         for service_tag, service := range category.JAVATemplate{
 
-            if strings.Contains(ps_str_result, service_tag) {
-                //port_map[port] = service
+            //if strings.Contains(ps_str_result, service_tag) {
+			is_match, err := isMatch(pid, service_tag)
+			if err != nil {
+				logging.Error(err)
+				return err
+			}
+        	if is_match {
 				n9e_map[service] = 0
 				instance_map[pid] = fmt.Sprintf("%s:::%s", service, strconv.Itoa(port))
                 fmt.Println("port:", port, "java_service:", service, "pid:", pid)
@@ -130,12 +155,10 @@ func (category *Category)getJavaServices() error {
 
 func  (category *Category)getServices() error {
 
-
 	var out_byte, out_byte_proc []byte
 	var err error
 	var cmd, cmd_proc *exec.Cmd
 	n9e_map := make(map[string]int)
-	//server_map := make(map[int]string)
 	instance_map := make(map[int]string)
 
 	cmd = exec.Command("/bin/sh", "-c", setting.AppSetting.Netstat)
@@ -152,45 +175,57 @@ func  (category *Category)getServices() error {
 		if len(value) > 0 {
 
 			row_slice := strings.Split(value, " ")
-			//port_slice := strings.Split(row_slice[1], ":")
-			//port, _ := strconv.Atoi(port_slice[len(port_slice)-1])
 			port, _ := strconv.Atoi(row_slice[1])
 			pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
+			server_feature := strings.Split(row_slice[0], "/")[1]
+			service := ""
 
-			proc := fmt.Sprintf("cat /proc/%d/status|grep Name|awk '{print $NF}'", pid)
-			logging.Info("proc: ", proc)
-			cmd_proc = exec.Command("/bin/sh", "-c", proc)
+			// rabbitmq
+			if server_feature == "beam.smp"  {
 
-			if out_byte_proc, err = cmd_proc.Output(); err != nil {
-				logging.Error(err)
-				return err
-			}
-			service := strings.TrimSpace(string(out_byte_proc))
-			fmt.Println("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
-			logging.Info("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
+				is_match, err := isMatch(pid, server_feature)
+				if err != nil {
+					return err
+				}
+				if is_match {
+					service = server_feature
+				}
+			} else
+			{
+				proc := fmt.Sprintf("cat /proc/%d/status|grep Name|awk '{print $NF}'", pid)
+				logging.Info("proc: ", proc)
+				cmd_proc = exec.Command("/bin/sh", "-c", proc)
 
-			// rabbitmq cli会启动35672到35682之间的端口监听。
-			//  /usr/local/rabbitmq/escript/rabbitmqctl cluster_status
-			if len(service) == 0 {
+				if out_byte_proc, err = cmd_proc.Output(); err != nil {
+					logging.Error(err)
+					return err
+				}
+				service = strings.TrimSpace(string(out_byte_proc))
 				fmt.Println("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
-				logging.Error("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
-				continue
-			}
-			// 发现一些特别大的端口
-			if port >= 35672  && service == "beam.smp"  {
-				fmt.Println("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
-				logging.Error("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
-				continue
-			}
+				logging.Info("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
 
-			//server_map[port] = service
+				// rabbitmq cli会启动35672到35682之间的端口监听。
+				//  /usr/local/rabbitmq/escript/rabbitmqctl cluster_status
+				//if len(service) == 0 {
+				//	fmt.Println("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
+				//	logging.Error("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
+				//	continue
+				//}
+				//// 发现一些特别大的端口
+				//if port >= 35672 && service == "beam.smp" {
+				//	fmt.Println("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
+				//	logging.Error("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
+				//	continue
+				//}
+			}
 			//n9e_map 去重
-			n9e_map[service] = 0
-			// 获取最小的port
-			if _, ok := instance_map[pid]; !ok {
-				instance_map[pid] = fmt.Sprintf("%s:::%s", service, strconv.Itoa(port))
+			if len(service) > 0 {
+				n9e_map[service] = 0
+				// 获取最小的port
+				if _, ok := instance_map[pid]; !ok {
+					instance_map[pid] = fmt.Sprintf("%s:::%s", service, strconv.Itoa(port))
+				}
 			}
-
 		}
 	}
 	category.N9eMap = n9e_map
@@ -199,8 +234,6 @@ func  (category *Category)getServices() error {
 	//category.ServerMap = server_map
 	category.InstanceMap = instance_map
 	logging.Info("category.N9eMap: ", category.N9eMap)
-	//fmt.Println("category.N9eMap: ", category.N9eMap)
-	//fmt.Println("category.InstanceMap", category.InstanceMap)
 
 	return nil
 
