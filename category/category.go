@@ -84,7 +84,8 @@ func isMatch(pid int, service_tag string) (bool, error) {
 }
 
 func (category *Category)getJavaServices() error {
-
+	// 1，先通过netstat监控java服务；
+	// 2，java服务看不到service name，所以特征是从ps -ef去匹配配置文件JAVA中的特征判断那些java服务是需要被关注的，已经如果注册到n9e
 	var ps_byte_result []byte
 	var err error
 	var cmd *exec.Cmd
@@ -157,7 +158,9 @@ func (category *Category)getJavaServices() error {
 
 
 func  (category *Category)getServices() error {
-
+	// 1，先通过netstat监控非java服务；
+	// 2，rabbit比较特殊，通过ps -ef判断服务特征；
+	// 3，其他服务特征明显，本身就能判断，额外从/proc/%d/status获取完整的service_name;
 	var out_byte, out_byte_proc []byte
 	var err error
 	var cmd, cmd_proc *exec.Cmd
