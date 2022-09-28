@@ -73,9 +73,12 @@ func isMatch(pid int, service_tag string) (bool, error) {
 		return false, err
 	}
 	ps_str_result := strings.TrimSpace(string(ps_byte_result))
+	logging.Info(fmt.Sprintf("ps_str_result: %s service_tag: %s",ps_str_result, service_tag))
 	if strings.Contains(ps_str_result, service_tag) {
+		logging.Info("yes")
 		return true, nil
 	} else {
+		logging.Info("no")
 		return false, nil
 	}
 }
