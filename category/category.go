@@ -187,7 +187,7 @@ func  (category *Category)getServices() error {
 			service := ""
 
 			// rabbitmq
-			if server_feature == "beam.smp"  {
+			if server_feature == "beam.smp" || server_feature == "erl" {
 				// 写死rabbit的特征 -config
 				is_match, err := isMatch(pid, "-config")
 				if err != nil {
