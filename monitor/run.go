@@ -29,6 +29,7 @@ func (n9e *N9e)SetEnv(env string, ip string) error {
 	n9e.PostfixURL = "/resources/bind"
 	//n9e.PrefixURL = "https://n9e-cn.tigerbrokers.net/api/rdb/node/"
 	n9e.Template = make(map[string]int)
+	n9e.ManualTemplate = make(map[string]int)
 	var tmpTemplate string
 
 	if env == "gz" {
