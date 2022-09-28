@@ -185,8 +185,8 @@ func  (category *Category)getServices() error {
 
 			// rabbitmq
 			if server_feature == "beam.smp"  {
-
-				is_match, err := isMatch(pid, server_feature)
+				// 写死rabbit的特征 -config
+				is_match, err := isMatch(pid, "-config")
 				if err != nil {
 					return err
 				}
