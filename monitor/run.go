@@ -10,6 +10,7 @@ import (
 
 type N9e struct {
 	Template          map[string]int
+	ManualTemplate    map[string]int
 	Token			  string
 	Hosts             map[string]interface{}
 	PrefixURL         string
@@ -50,6 +51,11 @@ func (n9e *N9e)SetEnv(env string, ip string) error {
 		n9e.Root.ID = db_id
 		n9e.MyConnStr = fmt.Sprintf("%s:%s@tcp(%s:%d)/%s", setting.UsSetting.User, setting.UsSetting.Pwd, setting.UsSetting.ConnString, setting.UsSetting.Port, setting.UsSetting.DB)
 	}
+	// 手工维护的节点
+	for _, val  := range strings.Split(setting.AppSetting.ManualNodes, "|") {
+		n9e.ManualTemplate[val] = 0
+	}
+	//
 	for _, val  := range strings.Split(tmpTemplate, "|") {
 		service_slice := strings.Split(val, ":")
 		port, _ := strconv.Atoi(service_slice[1])

@@ -13,6 +13,7 @@ import (
 type Category struct {
 
 	Template    		    map[string]int	     // service port
+	ManualTemplate    		map[string]int
 	JAVATemplate            map[string]string    //  2181:zookeeper|9092:kafka|11111:canal
                                  // zookeeper:apache-zookeeper|canal:/usr/local/canal|otter:otter_node
 	N9eMap  			    map[string]int

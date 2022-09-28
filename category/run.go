@@ -10,6 +10,8 @@ func (category Category)Run(n9e *monitor.N9e) error {
 
 	// 同步监控列表
 	category.Template = n9e.Template
+	// 同步手工维护列表
+	category.ManualTemplate = n9e.ManualTemplate
 	// 更新监控的JAVA列表
 	category.JAVA()
 

@@ -20,6 +20,7 @@ type App struct {
 	AGENT    		string
 	FREQUENCE		int
 	Feishu          string
+	ManualNodes     string
 }
 
 var AppSetting = &App{}

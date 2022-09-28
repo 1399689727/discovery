@@ -112,9 +112,19 @@ func (n9e *N9e) GetNodes() error {
 	nodes_slice := result.Dat[0].Nodes
 	for _, db := range nodes_slice {
 		logging.Info("db:", db)
+		// db.path: inner.other.other db.id: 150
 		fmt.Println( "db.path:", db.PATH, "db.id:", db.ID)
+		// db分支下才被管理。
 		if strings.Split(db.PATH, ".")[1] == n9e.Root.PATH {
-			n9e.DeleteNodes = append(n9e.DeleteNodes, db.ID)
+			// 20220928 手工维护的分支
+			//if strings.Split(db.PATH, ".")[2] != "backup" && strings.Split(db.PATH, ".")[2] != "mha" {
+			db_second := strings.Split(db.PATH, ".")[2]
+			if _, ok := n9e.ManualTemplate[db_second]; ok {
+				logging.Info("manual db_second not delete:", db_second)
+				continue
+			} else {
+				n9e.DeleteNodes = append(n9e.DeleteNodes, db.ID)
+			}
 		}
 
 	}
