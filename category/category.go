@@ -64,8 +64,8 @@ func isMatch(pid int, service_tag string) (bool, error) {
 
 	var ps_byte_result []byte
 	var err error
-
-	ps_cmd := fmt.Sprintf("ps -ef|grep -v grep|grep %d", pid)
+	// 精确匹配
+	ps_cmd := fmt.Sprintf("ps -ef|grep -v grep|grep -w %d", pid)
 	logging.Info("ps_cmd: ", ps_cmd)
 	ps_raw_result := exec.Command("/bin/sh", "-c", ps_cmd)
 
@@ -218,19 +218,6 @@ func  (category *Category)getServices() error {
 				fmt.Println("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
 				logging.Info("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
 
-				// rabbitmq cli会启动35672到35682之间的端口监听。
-				//  /usr/local/rabbitmq/escript/rabbitmqctl cluster_status
-				//if len(service) == 0 {
-				//	fmt.Println("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
-				//	logging.Error("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
-				//	continue
-				//}
-				//// 发现一些特别大的端口
-				//if port >= 35672 && service == "beam.smp" {
-				//	fmt.Println("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
-				//	logging.Error("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
-				//	continue
-				//}
 			}
 			//n9e_map 去重
 			if len(service) > 0 {
