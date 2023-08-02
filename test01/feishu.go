@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-func sendMsg(apiUrl, msg string) {
+func sendMsg(apiUrl, msg string) error {
 	// json
 	contentType := "application/json"
 	// data
@@ -19,10 +19,10 @@ func sendMsg(apiUrl, msg string) {
 	result, err := http.Post(apiUrl, contentType, strings.NewReader(sendData))
 	if err != nil {
 		fmt.Printf("post failed, err:%v\n", err)
-		return
+		return err
 	}
 	defer result.Body.Close()
-
+	return nil
 }
 
 func main() {
@@ -36,7 +36,11 @@ func main() {
 
 	flag.Parse()
 	//flag.Usage()
-	sendMsg(webhookUrl, message)
+	err := sendMsg(webhookUrl, message)
+	if err != nil {
+		fmt.Println(err.Error())
+	}
 }
 
 // go run feishu.go -s "test" -u  "https://open.feishu.cn/open-apis/bot/v2/hook/ed214aed-a865-4e14-9a33-0c939e3f4054"
+// go run feishu.go -s "/bin/rm: cannot remove ‘/usr/local/n9e-agent/etc/port/aaa’: Is a directory" -u  "https://open.feishu.cn/open-apis/bot/v2/hook/ed214aed-a865-4e14-9a33-0c939e3f4054"

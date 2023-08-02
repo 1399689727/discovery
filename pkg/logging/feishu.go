@@ -1,8 +1,8 @@
 package logging
 
 import (
+	"discovery/pkg/setting"
 	"fmt"
-	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
 	"net/http"
 	"strings"
 )
@@ -14,7 +14,7 @@ func SendMsg(msg string) {
 	// data
 	sendData := `{
 		"msg_type": "text",
-		"content": {"text": "` + "消息通知:" + msg + `"}
+		"content": {"text": "` + "discovery:" + msg + `"}
 	}`
 	// request
 	result, err := http.Post(apiUrl, contentType, strings.NewReader(sendData))
