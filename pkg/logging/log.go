@@ -1,8 +1,8 @@
 package logging
 
 import (
+	"discovery/pkg/file"
 	"fmt"
-	"git.tigerbrokers.net/sunlong/discovery/pkg/file"
 	"log"
 	"os"
 	"path/filepath"

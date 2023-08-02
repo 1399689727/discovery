@@ -1,9 +1,9 @@
 package logging
 
 import (
+	"discovery/pkg/setting"
 	"fmt"
 	"time"
-	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
 )
 
 // getLogFilePath get the log file save path

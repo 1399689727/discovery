@@ -8,55 +8,43 @@ import (
 type App struct {
 
 	Netstat 		string
-	RuntimeRootPath string
-	LogSavePath 	string
-	LogSaveName 	string
-	LogFileExt  	string
+	//RuntimeRootPath string
+	//LogSavePath 	string
+	//LogSaveName 	string
+	//LogFileExt  	string
 	TimeFormat  	string
 	IP	        	string
 	ENV         	string
 	JavaNetstat     string
-	JAVA	    	string
+	JAVAFeature	    string
 	AGENT    		string
 	FREQUENCE		int
-	Feishu          string
-	ManualNodes     string
+	Feishu                string
+	ManualN9eBranches     string
+	MyUserPwd       	  string
+	MgoUserPwd      	  string
+	RabbitUserPwd         string
+	TelegrafConf		  string
 }
 
 var AppSetting = &App{}
 
 
-type GZ struct {
-	URL      string
-	TOKEN    string
-	Nodes    string
-	DBID	 string
-	PATH	 string
-	User 	string
-	Pwd     string
-	ConnString  string
-	Port  	int
-	DB    	string
+type Config struct {
+	URL            string
+	TOKEN    	   string
+	N9eBranches    string
+	DBID	       string
+	PATH	       string
+	User 	       string
+	Pwd            string
+	ConnString     string
+	Port  	       int
+	DB    	       string
 }
 
-var GzSetting = &GZ{}
-
-
-type US struct {
-
-	URL       string
-	TOKEN     string
-	Nodes     string
-	DBID	  string
-	PATH	  string
-	User 	  string
-	Pwd       string
-	ConnString  string
-	Port  	  int
-	DB    	  string
-}
-
-var UsSetting = &US{}
+var GzSetting = &Config{}
+var UsSetting = &Config{}
 
 
 var cfg *ini.File
@@ -71,8 +59,6 @@ func mapTo(section string, v interface{}) {
 }
 
 
-
-
 func Setup() {
 
 	var err error
@@ -83,5 +69,6 @@ func Setup() {
 	mapTo("app", AppSetting)
 	mapTo("gz", GzSetting)
 	mapTo("us", UsSetting)
+
 
 }

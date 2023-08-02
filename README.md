@@ -1,5 +1,8 @@
 
 
+
+/data0/scripts/install/discovery/discovery update
+
 #### 参数：
 
 
@@ -53,6 +56,14 @@ zk
 export GOOS=linux  
 export GOARCH=amd64  
 go build main.go  
+mv main discovery
+scp discovery root@172.30.65.37:/tmp
+
+37
+scp discovery root@172.31.223.112:/tmp
+
+
+systemctl status telegraf
 
 
 #### bug fix
@@ -149,7 +160,68 @@ host = 'localhost';
 
 
 
-python3.6 create_operation.py -host 172.30.65.241:3306 -user "discover" -pwd "" -type "dml" -dbs "dba" -tabs "ip_instance_mapping" -ips '%' -is_print 0
+Request URL: https://n9e-cn.tigerbrokers.net/api/ams-ce/hosts/tenant
+Request Method: PUT
+
+{tenant: "inner", ids: [4262]}
+ids
+:
+[4262]
+tenant
+:
+"inner"
+
+
+{err: ""}
+err
+:
+""
 
 
 
+
+Request URL: https://n9e-cn.tigerbrokers.net/api/ams-ce/hosts/search?batch=172.31.223.112&field=ident&limit=10&p=1
+Request Method: GET
+
+batch: 172.31.223.112
+field: ident
+limit: 10
+p: 1
+
+
+fatal: [10.7.10.11]: FAILED! => {"changed": true, "cmd": "/data0/scripts/install//discovery/discovery update_force", "delta": "0:00:00.307405",
+"end": "2023-03-16 08:50:25.399415", "msg": "non-zero return code", "rc": 2, "start": "2023-03-16 08:50:25.092010", 
+
+"stderr": "panic: runtime error: index out of range [0] with length 0\n\ngoroutine 1 [running]:\ndiscovery/app/n9ev3.(*Query).Run(0xc0001d9d08)\n\t
+
+/Users/wecash/go/discovery/app/n9ev3/branch.go:178 
++0xbcf\ndiscovery/app.(*Discovery).N9eV3(0xc0001479a0)\n\t/Users/wecash/go/discovery/app/app.go:235 +0x5ea\ndiscovery/app.(*Discovery).Run(0xc0001479a0)\n\t/Users/wecash/go/discovery/app/app.go:110 +0xaf\nmain.main()\n\t/Users/wecash/go/discovery/main.go:79 +0x6dd", "stderr_lines": ["panic: runtime error: index out of range [0] with length 0", "", "goroutine 1 [running]:", "discovery/app/n9ev3.(*Query).Run(0xc0001d9d08)", "\t/Users/wecash/go/discovery/app/n9ev3/branch.go:178 +0xbcf", "discovery/app.(*Discovery).N9eV3(0xc0001479a0)", "\t/Users/wecash/go/discovery/app/app.go:235 +0x5ea", "discovery/app.(*Discovery).Run(0xc0001479a0)", "\t/Users/wecash/go/discovery/app/app.go:110 +0xaf", "main.main()", "\t/Users/wecash/go/discovery/main.go:79 +0x6dd"], "stdout": "***************env and ip*********************\nenv: gz \nip: 10.7.10.11\nport: 3306 service: mysqld len(service): 6 pid: 20590\nport: 3307 service: mysqld len(service): 6 pid: 156086\n\u001b[0;90m[2023-03-16.08:50:25.187187]\u001b[0m \u001b[0;32m INFO\u001b[0m ana.PidServicePortMap:map[156086:::mysqld:[3307] 20590:::mysqld:[3306]]\nServiceMap: map[156086:0 20590:0]\n***************db port monitor*********************\n/bin/rm -f /usr/local/n9e-agent/etc/port/*\n/bin/mkdir -p /usr/local/n9e-agent/etc/port\n/bin/echo 'mysqld' > /usr/local/n9e-agent/etc/port/30_3306\n/bin/echo 'mysqld' > /usr/local/n9e-agent/etc/port/30_3307\nresult: {[{559 B8BKV53 10.7.10.11 10.7.10.11 hk-qw-0-11 [db-marketing]:qw-market-10.7.10.245:3307(m),qw-message-10.7.10.244:3306(m) 48 125Gi 5078Gi physical 1678927146 inner}] }\n***************old mount list*********************\ndb.path: inner.db.mysql db.id: 2352\ndelete node_id 2352\n***************new mount list*********************", "stdout_lines": ["***************env and ip*********************", "env: gz ", "ip: 10.7.10.11", "port: 3306 service: mysqld len(service): 6 pid: 20590", "port: 3307 service: mysqld len(service): 6 pid: 156086", "\u001b[0;90m[2023-03-16.08:50:25.187187]\u001b[0m \u001b[0;32m INFO\u001b[0m ana.PidServicePortMap:map[156086:::mysqld:[3307] 20590:::mysqld:[3306]]", "ServiceMap: map[156086:0 20590:0]", "***************db port monitor*********************", "/bin/rm -f /usr/local/n9e-agent/etc/port/*", "/bin/mkdir -p /usr/local/n9e-agent/etc/port", "/bin/echo 'mysqld' > /usr/local/n9e-agent/etc/port/30_3306", "/bin/echo 'mysqld' > /usr/local/n9e-agent/etc/port/30_3307", "result: {[{559 B8BKV53 10.7.10.11 10.7.10.11 hk-qw-0-11 [db-marketing]:qw-market-10.7.10.245:3307(m)
+
+
+172.30.65.35
+172.30.65.36
+172.30.65.37
+
+
+中午liuchen找过来了，倾向于短期用redisearch，长期用milvus。 我跟guoying沟通，协调资源支持。
+milvus
+1，是云原生的数据库。
+2，需依赖k8s、并只需要k8s支持持久化存储ceph，guoying团队对ceph for k8s的也需要学习。
+3，看看运维形式是啥样的。
+
+k总， 
+yanhui的nacos的需求昨天也细聊了，是chenjian的调研，他们内部认可了。行情、ams、guoping都准备用来做Dubbo3使用nacos作为服务发现组件。(gupping和行情之前已经部分再用了)
+时间上应该是充裕的，给了一个Q的时间我们去学习。 类似这种技术需求从业务角度是合理的，就看运维这边是否有人力能支持。
+如果制度上有评审能帮我们挡一些需求（之前主要是我自己在挡需求），类似重大工单那种就行了。
+
+//conn, err := amqp.Dial("amqp://n9e_monitor:vkwticsjya9KFhoewit1xdFFslbJjoaz@172.30.65.67:5672/")
+
+20230518
+
+1，目前看只能实现delete_create，这样服务服务挂掉后，挂掉服务的配置信息就会自动清掉。会是大问题。
+2，需要测试v3是否正常；
+3，需要跟zhangsai对接文件放到哪儿；
+
+20230522
+
+1，n9e v5增加增量生成telegraf.conf配置文件。[查询、增量、删除、全量]

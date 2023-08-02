@@ -2,44 +2,87 @@
 package main
 
 import (
+	"discovery/app"
+	"discovery/env"
+	"discovery/pkg"
+	"discovery/pkg/setting"
 	"fmt"
-	"git.tigerbrokers.net/sunlong/discovery/category"
-	"git.tigerbrokers.net/sunlong/discovery/monitor"
-	"git.tigerbrokers.net/sunlong/discovery/pkg/logging"
-	"git.tigerbrokers.net/sunlong/discovery/pkg/setting"
-	"github.com/alecthomas/kingpin"
+	"github.com/alecthomas/kingpin/v2"
+	"github.com/sirupsen/logrus"
+	//prefixed "github.com/x-cray/logrus-prefixed-formatter"
+	"os"
 )
 
 
+//var stdFormatter *prefixed.TextFormatter  // 命令行输出格式
+//var fileFormatter *prefixed.TextFormatter // 文件输出格式
+//
+//func init() {
+//
+//	stdFormatter = &prefixed.TextFormatter{
+//		FullTimestamp:   true,
+//		TimestampFormat: "2006-01-02.15:04:05.000000",
+//		ForceFormatting: true,
+//		ForceColors:     true,
+//		DisableColors:   false,
+//	}
+//	fileFormatter = &prefixed.TextFormatter{
+//		FullTimestamp:   true,
+//		TimestampFormat: "2006-01-02.15:04:05.000000",
+//		ForceFormatting: true,
+//		ForceColors:     false,
+//		DisableColors:   true,
+//	}
+//	logrus.SetFormatter(stdFormatter)
+//
+//}
+
 func main() {
 
-	// go run main.go  -i 172.30.65.37 -e gz
-	setting.Setup()
-	logging.Setup()
-	// 0 select
-	// 1 update
-	// 2 force
-	// 3 clean
 
-	CmdType := kingpin.Flag("cmd", "cmd 0 select(default); 1 update; 2 force update; 3 delete;").Short('c').Default("0").Int()
+	setting.Setup()
+	//bool类型参数，可以通过 --debug使该值为true
+	debug        := kingpin.Flag("debug", "Enable debug mode.").Bool()
+	cmd_type     := kingpin.Arg("cmd_type", "query|update|update_force|delete").Default("query").String()
+
 	kingpin.Parse()
 
-	monitor := &monitor.N9e{}
-	category := &category.Category{}
-	// 获取env和IP信息
+	// 对指针进行取值操作
+	if *debug {
+		logrus.SetLevel(logrus.TraceLevel)
+	} else {
+		logrus.SetLevel(logrus.InfoLevel)
+	}
+
+	//logPath, _ := os.Getwd() // 后期可以配置
+	//logName := fmt.Sprintf("%s/access_log.", logPath)
+	//writer, _ := rotatelogs.New(logName + "%Y%m%d")
+	//lfHook := lfshook.NewHook(lfshook.WriterMap{
+	//	logrus.InfoLevel:  writer,
+	//	logrus.DebugLevel: writer,
+	//	logrus.ErrorLevel: writer,
+	//}, fileFormatter)
+	//logrus.AddHook(lfHook)
+	//logrus.SetOutput(os.Stdout)
+
 	fmt.Println("***************env and ip*********************")
 	fmt.Println(fmt.Sprintf("env: %s \nip: %s", setting.AppSetting.ENV, setting.AppSetting.IP))
 
-	//logging.Error([]int{11,22})
-	monitor.SetEnv(setting.AppSetting.ENV, setting.AppSetting.IP)
-
-	// 分析DB机器上需要被监控的服务
-	err := category.Run(monitor)
-
+	n9eConfig, err := env.SetEnv(setting.AppSetting.ENV, setting.AppSetting.IP, *cmd_type)
 	if err != nil {
-		logging.Error(err.Error())
+		logrus.Error(err.Error())
+		os.Exit(1)
 	}
-	// 
-	monitor.Run(*CmdType)
+
+	err = app.Run(n9eConfig)
+	if err != nil {
+		logrus.Error("main:", err.Error())
+		err = pkg.SendMsg(err.Error())
+		if err != nil {
+			logrus.Error(err.Error())
+			os.Exit(1)
+		}
+		os.Exit(1)
+	}
 
 }
