@@ -25,8 +25,11 @@ type IPService struct {
 	Ports    string
 }
 
-func (r *Record)Run() error {
+// 接口 Netstat：    netstat实时获取的端口列表, 增量记录 /tmp/netstat.log
+// 接口 JavaNetstat：JavaNetstat实时获取的端口列表, 增量记录 /tmp/javanetstat.log
+// 本地记录到log文件，需要增量更新。
 
+func (r *Record)Run() error {
 
 	db, err := sql.Open("mysql", r.MyConnStr)
 	if err != nil {

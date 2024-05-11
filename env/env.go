@@ -18,7 +18,7 @@ type N9eBase struct {
 
 type RootNode struct {
 	ID          int   		 `json:id`
-	PATH        string		 `json:"path""`
+	PATH        string		 `json:"path"`
 }
 
 

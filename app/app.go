@@ -21,7 +21,8 @@ func Run(config *env.N9eConfig) (err error) {
 		logrus.Error(err.Error())
 		return
 	}
-	
+
+	// toDo: 需要改成post接口；
 	// 记录到mysql数据库，支持增量；
 	// 20230522 支持记录到records表的方式为：删除；增加；删除后增加；仅查询不增加；
 	r := &anaylze.Record{}
