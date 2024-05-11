@@ -22,13 +22,6 @@ type N9eBase struct {
 	HostId            int
 }
 
-
-//type RootNode struct {
-//	ID          int   		 `json:id`
-//	PATH        string		 `json:"path""`
-//}
-
-
 type Query struct {
 	N9eBase
 	Root              env.RootNode
@@ -47,7 +40,6 @@ type Add struct {
 	UpdateNodes       map[int]int
 	URLSlice          []string
 }
-
 
 type HostResult struct {
 

@@ -29,6 +29,149 @@ type N9eV5 struct {
 	TelegrafConfig
 }
 
+func (v5 *N9eV5)getMonitorPort() (err error) {
+
+	MiddleWares  :=  []MiddleWare{}
+	//MiddleWareMap := make(map[MiddleWare]string)
+	newPidServicePort := make(map[string]int)
+
+	for pid_service, ports := range v5.PidServicePortMap {
+		logrus.Info(pid_service)
+		service := strings.Split(pid_service, ":::")[1]
+		switch service {
+		case "mysqld":
+			newPidServicePort[pid_service] = ports[0]
+		case "redis-server":
+			newPidServicePort[pid_service] = ports[0]
+		case "mongod":
+			newPidServicePort[pid_service] = ports[0]
+		case "beam.smp":
+			for _, p := range ports {
+				if (p >= 15672 && p < 15692) {
+					newPidServicePort[pid_service] = p
+				}
+			}
+		case "canal":
+			newPidServicePort[pid_service] = ports[len(ports)-1]
+		case "kafka":
+			for _, p := range ports {
+				if (p >= 9092 && p < 9999) || (p >= 19092 && p < 19999) {
+					newPidServicePort[pid_service] = p
+				}
+			}
+		case "zookeeper":
+			for _, p := range ports {
+				if (p >= 2181 && p < 2189) {
+					newPidServicePort[pid_service] = p
+				}
+			}
+		default:
+			newPidServicePort[pid_service] = ports[0]
+		}
+	}
+
+	for pid_service, port := range newPidServicePort {
+		m := MiddleWare{}
+		service := strings.Split(pid_service, ":::")[1]
+		switch service {
+		case "mysqld":
+			m.Host =  "127.0.0.1"
+		default:
+			m.Host =  setting.AppSetting.IP
+		}
+		m.Port = port
+		m.DBCategory = service
+		m.BusinessUnit = "test"
+		m.Cluster = "test"
+		//MiddleWareMap[m] = service
+		MiddleWares = append(MiddleWares, m)
+	}
+
+	//v5.MiddleWareMap = MiddleWareMap
+	v5.MiddleWares = MiddleWares
+	logrus.Info("MiddleWares:", MiddleWares)
+	return
+}
+
+func (v5 *N9eV5)GetServices() (err error) {
+
+
+	mys := []MySQL{}
+	rdses := []Redis{}
+	cods := []Codis{}
+	rds_sentinels := []RedisSentinel{}
+	mgos := []Mongo{}
+	zoos := []Zookeeper{}
+	mqs := []RabbitMQ{}
+
+	for _, middleware := range v5.MiddleWares {
+		logrus.Debug(middleware.DBCategory)
+		switch middleware.DBCategory {
+		case "mysqld":
+			my := &MySQL{}
+			my.MiddleWare = middleware
+			err = my.Test()
+			if err != nil {
+				return err
+			}
+			mys = append(mys, *my)
+		case "redis-server":
+			rds := &Redis{}
+			rds.MiddleWare = middleware
+			err = rds.Test()
+			if err != nil {
+				return err
+			}
+			rdses = append(rdses, *rds)
+		case "codis-server":
+			rds := &Codis{}
+			rds.MiddleWare = middleware
+			err = rds.Test()
+			if err != nil {
+				return err
+			}
+			cods = append(cods, *rds)
+		case "redis-sentinel":
+			sentinel := &RedisSentinel{}
+			sentinel.MiddleWare = middleware
+			rds_sentinels = append(rds_sentinels, *sentinel)
+		case "mongod":
+			mgo := &Mongo{}
+			mgo.MiddleWare = middleware
+			err = mgo.Test()
+			if err != nil {
+				return err
+			}
+			mgos = append(mgos, *mgo)
+		case "zookeeper":
+			zoo := &Zookeeper{}
+			zoo.MiddleWare = middleware
+			err = zoo.Test()
+			if err != nil {
+				return err
+			}
+			zoos = append(zoos, *zoo)
+		case "beam.smp":
+			mq := &RabbitMQ{}
+			mq.MiddleWare = middleware
+			err = mq.Test()
+			if err != nil {
+				return err
+			}
+			mqs = append(mqs, *mq)
+		}
+	}
+
+	v5.MySQLs = mys
+	v5.Redises = rdses
+	v5.Codises = cods
+	v5.RedisSentinels = rds_sentinels
+	v5.Mongos = mgos
+	v5.Zookeepers = zoos
+	v5.RabbitMQs = mqs
+	return nil
+}
+
 func (v5 *N9eV5)getTemplate() (err error) {
 
 
@@ -134,231 +277,184 @@ servers = ["tcp://{{ $db.Host }}:{{ $db.Port }}"]
 	return
 }
 
-func (v5 *N9eV5)getPorts() (err error) {
+func (v5 *N9eV5)Delete() (err error) {
 
-	MiddleWares  :=  []MiddleWare{}
-	//MiddleWareMap := make(map[MiddleWare]string)
-	newPidServicePort := make(map[string]int)
-
-	for pid_service, ports := range v5.PidServicePortMap {
-		logrus.Info(pid_service)
-		service := strings.Split(pid_service, ":::")[1]
-		switch service {
-		case "mysqld":
-			newPidServicePort[pid_service] = ports[0]
-		case "redis-server":
-			newPidServicePort[pid_service] = ports[0]
-		case "mongod":
-			newPidServicePort[pid_service] = ports[0]
-		case "beam.smp":
-			for _, p := range ports {
-				if (p >= 15672 && p < 15692) {
-					newPidServicePort[pid_service] = p
-				}
-			}
-		case "canal":
-			newPidServicePort[pid_service] = ports[len(ports)-1]
-		case "kafka":
-			for _, p := range ports {
-				if (p >= 9092 && p < 9999) || (p >= 19092 && p < 19999) {
-					newPidServicePort[pid_service] = p
-				}
-			}
-		case "zookeeper":
-			for _, p := range ports {
-				if (p >= 2181 && p < 2189) {
-					newPidServicePort[pid_service] = p
-				}
-			}
-		default:
-			newPidServicePort[pid_service] = ports[0]
-		}
+	// os.Stat 函数用于获取文件的信息
+	_, err = os.Stat(setting.AppSetting.TelegrafConf)
+	if err != nil {
+		err = os.Remove(setting.AppSetting.TelegrafConf)
+		logrus.Error(err.Error())
+		// toDo：alert notification
+		return err
 	}
-
-	for pid_service, port := range newPidServicePort {
-		m := MiddleWare{}
-		service := strings.Split(pid_service, ":::")[1]
-		switch service {
-		case "mysqld":
-			m.Host =  "127.0.0.1"
-		default:
-			m.Host =  setting.AppSetting.IP
-		}
-		m.Port = port
-		m.DBCategory = service
-		m.BusinessUnit = "test"
-		m.Cluster = "test"
-		//MiddleWareMap[m] = service
-		MiddleWares = append(MiddleWares, m)
-	}
-
-	//v5.MiddleWareMap = MiddleWareMap
-	v5.MiddleWares = MiddleWares
-	logrus.Info("MiddleWares:", MiddleWares)
-	return
+	return nil
 }
 
-func (v5 *N9eV5)GetSerivces() (err error) {
+func (v5 *N9eV5)Update() (err error) {
 
-
-	mys := []MySQL{}
-	rdses := []Redis{}
-	cods := []Codis{}
-	rds_sentinels := []RedisSentinel{}
-	mgos := []Mongo{}
-	zoos := []Zookeeper{}
-	mqs := []RabbitMQ{}
-
-	for _, middleware := range v5.MiddleWares {
-		logrus.Debug(middleware.DBCategory)
-		switch middleware.DBCategory {
-		case "mysqld":
-			my := &MySQL{}
-			my.MiddleWare = middleware
-			err = my.Test()
-			if err != nil {
-				return err
-			}
-			mys = append(mys, *my)
-		case "redis-server":
-			rds := &Redis{}
-			rds.MiddleWare = middleware
-			err = rds.Test()
-			if err != nil {
-				return err
-			}
-			rdses = append(rdses, *rds)
-		case "codis-server":
-			rds := &Codis{}
-			rds.MiddleWare = middleware
-			err = rds.Test()
-			if err != nil {
-				return err
-			}
-			cods = append(cods, *rds)
-		case "redis-sentinel":
-			sentinel := &RedisSentinel{}
-			sentinel.MiddleWare = middleware
-			rds_sentinels = append(rds_sentinels, *sentinel)
-		case "mongod":
-			mgo := &Mongo{}
-			mgo.MiddleWare = middleware
-			err = mgo.Test()
-			if err != nil {
-				return err
-			}
-			mgos = append(mgos, *mgo)
-		case "zookeeper":
-			zoo := &Zookeeper{}
-			zoo.MiddleWare = middleware
-			err = zoo.Test()
-			if err != nil {
-				return err
-			}
-			zoos = append(zoos, *zoo)
-		case "beam.smp":
-			mq := &RabbitMQ{}
-			mq.MiddleWare = middleware
-			err = mq.Test()
-			if err != nil {
-				return err
-			}
-			mqs = append(mqs, *mq)
-		}
+	fmt.Println("ports..")
+	if err = v5.getMonitorPort(); err != nil {
+		return
+	}
+	fmt.Println("service..")
+	if err = v5.GetServices(); err != nil {
+		return
+	}
+	if err = v5.getTemplate(); err != nil {
+		return
 	}
 
-	v5.MySQLs = mys
-	v5.Redises = rdses
-	v5.Codises = cods
-	v5.RedisSentinels = rds_sentinels
-	v5.Mongos = mgos
-	v5.Zookeepers = zoos
-	v5.RabbitMQs = mqs
-	return
+	logrus.Info("template...")
+	// 创建模板
+	t, err := template.New("telegrafConfig").Funcs(template.FuncMap{
+		"join": func(elements []string, sep string) string {
+			return fmt.Sprintf("%s", sep, elements)
+		},
+	}).Parse(v5.Templ)
+	if err != nil {
+		fmt.Println("parse config file error:", err)
+		return err
+	}
+	logrus.Info("telegraf...")
+	telegrafConfig := v5.TelegrafConfig
+	// 创建配置文件
+	file, err := os.OpenFile(setting.AppSetting.TelegrafConf, os.O_WRONLY|os.O_TRUNC|os.O_CREATE, 0644)
+	if err != nil {
+		logrus.Error(err.Error())
+		return err
+	}
+	// 生成Telegraf配置文件
+	err = t.Execute(file, telegrafConfig)
+	if err != nil {
+		fmt.Println("generate config file error:", err)
+		return err
+	}
+	// restart telegraf
+	cmd := exec.Command("bash", "-c", "systemctl restart telegraf")
+	output, err := cmd.Output()
+	if err != nil {
+		logrus.Error(err.Error())
+		return err
+	}
+	logrus.Info("restart telegraf:", string(output))
+
+	// status telegraf
+	cmd = exec.Command("bash", "-c", "systemctl status telegraf")
+	output, err = cmd.Output()
+	if err != nil {
+		logrus.Error(err.Error())
+		return err
+	}
+	logrus.Info("status telegraf:", string(output))
+	return nil
 }
 
 func (v5 *N9eV5)Entrance() (err error) {
 
+	// toDo: 改成 query / delete / update / delete & update
 	if v5.Config.CmdType == "query" {
-		return
-	} else if  v5.Config.CmdType == "delete" || v5.Config.CmdType == "update_force" {
-
-		_, err = os.Stat(setting.AppSetting.TelegrafConf)
-
+		return nil
+	} else if  v5.Config.CmdType == "delete" {
+		return v5.Delete()
+	} else if  v5.Config.CmdType == "update" {
+		return v5.Update()
+	} else if  v5.Config.CmdType == "update_force" {
+		err := v5.Delete()
 		if err != nil {
-			err = os.Remove(setting.AppSetting.TelegrafConf)
-			logrus.Error(err.Error())
+			// toDo: alert notification
+			return err
+		}
+		err = v5.Update()
+		if err != nil {
+			// toDo: alert notification
 			return err
 		}
 
-		cmd := exec.Command("bash", "-c", "systemctl restart telegraf")
-		output, err := cmd.Output()
-		if err != nil {
-			logrus.Error(err.Error())
-			return err
-		}
-		logrus.Info("restart telegraf:", string(output))
-
+	} else {
+		// toDo: not support
+		return nil
 	}
 
-	if v5.Config.CmdType == "update" || v5.Config.CmdType == "update_force" {
+	//else if  v5.Config.CmdType == "delete" || v5.Config.CmdType == "update_force" {
+	//
+	//	// os.Stat 函数用于获取文件的信息
+	//	_, err = os.Stat(setting.AppSetting.TelegrafConf)
+	//	if err != nil {
+	//		err = os.Remove(setting.AppSetting.TelegrafConf)
+	//		logrus.Error(err.Error())
+	//		// toDo：alert notification
+	//		return err
+	//	}
+	//
+	//	cmd := exec.Command("bash", "-c", "systemctl restart telegraf")
+	//	output, err := cmd.Output()
+	//	if err != nil {
+	//		logrus.Error(err.Error())
+	//		// toDo：alert notification
+	//		return err
+	//	}
+	//	logrus.Info("restart telegraf:", string(output))
+	//
+	//}
 
-		fmt.Println("ports..")
-		if err = v5.getPorts(); err != nil {
-			return
-		}
-		fmt.Println("service..")
-		if err = v5.GetSerivces(); err != nil {
-			return
-		}
-		if err = v5.getTemplate(); err != nil {
-			return
-		}
-
-		logrus.Info("template...")
-		// 创建模板
-		t, err := template.New("telegrafConfig").Funcs(template.FuncMap{
-			"join": func(elements []string, sep string) string {
-				return fmt.Sprintf("%s", sep, elements)
-			},
-		}).Parse(v5.Templ)
-		if err != nil {
-			fmt.Println("parse config file error:", err)
-			return err
-		}
-		logrus.Info("telegraf...")
-		telegrafConfig := v5.TelegrafConfig
-		// 创建配置文件
-		file, err := os.OpenFile(setting.AppSetting.TelegrafConf, os.O_WRONLY|os.O_TRUNC|os.O_CREATE, 0644)
-		if err != nil {
-			logrus.Error(err.Error())
-			return err
-		}
-
-		// 生成Telegraf配置文件
-		err = t.Execute(file, telegrafConfig)
-		if err != nil {
-			fmt.Println("generate config file error:", err)
-			return err
-		}
-		// restart telegraf
-		cmd := exec.Command("bash", "-c", "systemctl restart telegraf")
-		output, err := cmd.Output()
-		if err != nil {
-			logrus.Error(err.Error())
-			return err
-		}
-		logrus.Info("restart telegraf:", string(output))
-
-		// status telegraf
-		cmd = exec.Command("bash", "-c", "systemctl status telegraf")
-		output, err = cmd.Output()
-		if err != nil {
-			logrus.Error(err.Error())
-			return err
-		}
-		logrus.Info("status telegraf:", string(output))
-	}
+	//if v5.Config.CmdType == "update" || v5.Config.CmdType == "update_force" {
+	//
+	//	fmt.Println("ports..")
+	//	if err = v5.getPorts(); err != nil {
+	//		return
+	//	}
+	//	fmt.Println("service..")
+	//	if err = v5.GetSerivces(); err != nil {
+	//		return
+	//	}
+	//	if err = v5.getTemplate(); err != nil {
+	//		return
+	//	}
+	//
+	//	logrus.Info("template...")
+	//	// 创建模板
+	//	t, err := template.New("telegrafConfig").Funcs(template.FuncMap{
+	//		"join": func(elements []string, sep string) string {
+	//			return fmt.Sprintf("%s", sep, elements)
+	//		},
+	//	}).Parse(v5.Templ)
+	//	if err != nil {
+	//		fmt.Println("parse config file error:", err)
+	//		return err
+	//	}
+	//	logrus.Info("telegraf...")
+	//	telegrafConfig := v5.TelegrafConfig
+	//	// 创建配置文件
+	//	file, err := os.OpenFile(setting.AppSetting.TelegrafConf, os.O_WRONLY|os.O_TRUNC|os.O_CREATE, 0644)
+	//	if err != nil {
+	//		logrus.Error(err.Error())
+	//		return err
+	//	}
+	//
+	//	// 生成Telegraf配置文件
+	//	err = t.Execute(file, telegrafConfig)
+	//	if err != nil {
+	//		fmt.Println("generate config file error:", err)
+	//		return err
+	//	}
+	//	// restart telegraf
+	//	cmd := exec.Command("bash", "-c", "systemctl restart telegraf")
+	//	output, err := cmd.Output()
+	//	if err != nil {
+	//		logrus.Error(err.Error())
+	//		return err
+	//	}
+	//	logrus.Info("restart telegraf:", string(output))
+	//
+	//	// status telegraf
+	//	cmd = exec.Command("bash", "-c", "systemctl status telegraf")
+	//	output, err = cmd.Output()
+	//	if err != nil {
+	//		logrus.Error(err.Error())
+	//		return err
+	//	}
+	//	logrus.Info("status telegraf:", string(output))
+	//}
 	return nil
 }
 

@@ -8,34 +8,45 @@ import (
 type App struct {
 
 	Netstat 		string
+	JavaNetstat     string
+	JAVAFeature	    string
 	//RuntimeRootPath string
 	//LogSavePath 	string
 	//LogSaveName 	string
 	//LogFileExt  	string
+	Feishu          string
 	TimeFormat  	string
 	IP	        	string
-	ENV         	string
-	JavaNetstat     string
-	JAVAFeature	    string
-	AGENT    		string
-	FREQUENCE		int
-	Feishu                string
-	ManualN9eBranches     string
-	MyUserPwd       	  string
-	MgoUserPwd      	  string
-	RabbitUserPwd         string
-	TelegrafConf		  string
+	//ENV         	string
+
+	MyUserPwd       string
+	MgoUserPwd      string
+	RabbitUserPwd   string
+
+	SwitchOn		string
+
+	DBAURL			string
+	DBATOKEN		string
+
+	PromeTelegrafConf	string
+	N9eURL            	string
+	N9eTOKEN    	    string
+	N9eAGENT    		string
+	N9eFREQUENCE		int
+	N9eManualBranches   string
+	N9eBranches    string
+	N9eDBID	       string
+	N9ePATH	       string
+
+
+
 }
 
 var AppSetting = &App{}
 
 
 type Config struct {
-	URL            string
-	TOKEN    	   string
-	N9eBranches    string
-	DBID	       string
-	PATH	       string
+
 	User 	       string
 	Pwd            string
 	ConnString     string
