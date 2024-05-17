@@ -1,6 +1,7 @@
 package anaylze
 
 import (
+	"discovery/app/load"
 	"discovery/pkg/setting"
 	"fmt"
 	"github.com/sirupsen/logrus"
@@ -13,15 +14,15 @@ import (
 
 type Analyze struct {
 
-	ServiceBranchMap    	 map[string]int	         // service port
-	JAVAFeatureServiceMap    map[string]string       // 2181:zookeeper|9092:kafka|11111:canal
-	NetstatServiceMap  		 map[string]int		     // service
+	Config 					 *load.BaseConfig
 	PidServicePortMap        map[string][]int        // 出参： pid service = [port01,port02]
 
 }
 
-func (ana *Analyze)Run() (err error) {
+func (ana *Analyze)Run(config *load.BaseConfig) (err error) {
 
+	// 获取配置
+	ana.Config = config
 	// 生成非java类型的服务；
 	err = ana.getStage01()
 	if err != nil {
@@ -71,7 +72,7 @@ func isServiceTag(pid int, service_tag string) (bool, error) {
 	var err error
 	// 精确匹配
 	ps_cmd := fmt.Sprintf("ps -ef|grep -v grep|grep -w %d", pid)
-	logrus.Debug("ps_cmd: ", ps_cmd)
+	//logrus.Debug("ps_cmd: ", ps_cmd)
 	ps_raw_result := exec.Command("/bin/sh", "-c", ps_cmd)
 
 	if ps_byte_result, err = ps_raw_result.Output(); err != nil {
@@ -79,7 +80,7 @@ func isServiceTag(pid int, service_tag string) (bool, error) {
 		return false, err
 	}
 	ps_str_result := strings.TrimSpace(string(ps_byte_result))
-	logrus.Debug(fmt.Sprintf("ps_str_result: %s service_tag: %s",ps_str_result, service_tag))
+	// logrus.Debug(fmt.Sprintf("ps_str_result: %s service_tag: %s",ps_str_result, service_tag))
 	if strings.Contains(ps_str_result, service_tag) {
 		logrus.Debug("yes")
 		return true, nil
@@ -105,7 +106,7 @@ func (ana *Analyze)getStage01() error {
 		return err
 	}
 	out_slice := strings.Split(string(out_byte), "\n")
-	logrus.Debug("out_slice: ", out_slice)
+	//logrus.Debug("out_slice: ", out_slice)
 	//fmt.Println("out_slice:", out_slice)
 
 	for _, row := range out_slice {
@@ -134,7 +135,7 @@ func (ana *Analyze)getStage01() error {
 			} else
 			{
 				proc := fmt.Sprintf("cat /proc/%d/status|grep Name|awk '{print $NF}'", pid)
-				logrus.Debug("proc: ", proc)
+				//logrus.Debug("proc: ", proc)
 				//fmt.Println(proc)
 				cmd_proc = exec.Command("/bin/sh", "-c", proc)
 
@@ -144,7 +145,7 @@ func (ana *Analyze)getStage01() error {
 				}
 				service = strings.TrimSpace(string(out_byte_proc))
 				fmt.Println("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
-				logrus.Debug("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
+				//logrus.Debug("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
 
 			}
 			//n9e_map 去重
@@ -164,7 +165,7 @@ func (ana *Analyze)getStage01() error {
 	}
 
 	ana.PidServicePortMap = MergeMapStringIntArray(pid_service_ports_map, ana.PidServicePortMap)
-	logrus.Debug("other.NetstatServiceMap: ", ana.NetstatServiceMap)
+	//logrus.Debug("other.NetstatServiceMap: ", ana.NetstatServiceMap)
 
 	return nil
 
@@ -187,7 +188,7 @@ func (ana *Analyze)getStage02() error {
 	}
 	out_slice := strings.Split(string(ps_byte_result), "\n")
 
-	logrus.Debug("out_slice: ", out_slice)
+	//logrus.Debug("out_slice: ", out_slice)
 
 	for _, value := range out_slice {
 
@@ -215,7 +216,7 @@ func (ana *Analyze)getStage02() error {
 
 	for pid, ports := range tmp_map {
 
-		for service_tag, service := range ana.JAVAFeatureServiceMap{
+		for service_tag, service := range ana.Config.JAVAFeatureServiceMap{
 
 			is_match, err := isServiceTag(pid, service_tag)
 			if err != nil {
@@ -226,7 +227,7 @@ func (ana *Analyze)getStage02() error {
 				key := fmt.Sprintf("%s:::%s", strconv.Itoa(pid), service)
 				pid_service_ports_map[key] = ports
 				fmt.Println("ports:", ports, "java_service:", service, "pid:", pid)
-				logrus.Debug("ports:", ports, "java_service:", service, "pid:", pid)
+				//logrus.Debug("ports:", ports, "java_service:", service, "pid:", pid)
 			}
 		}
 	}

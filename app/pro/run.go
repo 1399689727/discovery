@@ -1,8 +1,11 @@
-package n9ev5
+package pro
+
 
 import (
-	"discovery/env"
+	"discovery/app/anaylze"
+	"discovery/app/load"
 	"discovery/pkg/setting"
+	"errors"
 	"fmt"
 	"github.com/sirupsen/logrus"
 	"os"
@@ -10,6 +13,14 @@ import (
 	"strings"
 	"text/template"
 )
+
+type Prom struct {
+
+	analyze 				 *anaylze.Analyze
+	promconfig               *load.PromConfig
+	Templ 					 string
+	TelegrafConfig
+}
 
 type TelegrafConfig struct {
 	MiddleWares     []MiddleWare
@@ -22,26 +33,24 @@ type TelegrafConfig struct {
 	Zookeepers      []Zookeeper
 }
 
-type N9eV5 struct {
-	Config 					 *env.N9eConfig
-	Templ 					 string
-	PidServicePortMap        map[string][]int
-	TelegrafConfig
-}
 
-func (v5 *N9eV5)getMonitorPort() (err error) {
+func (v5 *Prom)getMonitorPort() (err error) {
 
 	MiddleWares  :=  []MiddleWare{}
 	//MiddleWareMap := make(map[MiddleWare]string)
 	newPidServicePort := make(map[string]int)
 
-	for pid_service, ports := range v5.PidServicePortMap {
+	//for pid_service, ports := range v5.PidServicePortMap {
+	for pid_service, ports := range v5.analyze.PidServicePortMap {
 		logrus.Info(pid_service)
 		service := strings.Split(pid_service, ":::")[1]
 		switch service {
 		case "mysqld":
 			newPidServicePort[pid_service] = ports[0]
 		case "redis-server":
+			// #bind 172.30.65.37 不配置bind关系会存在tcp和tcp6
+			// tcp        0      0 0.0.0.0:6381            0.0.0.0:*               LISTEN      20147/redis-server
+			// tcp6       0      0 :::6381                 :::*                    LISTEN      20147/redis-server
 			newPidServicePort[pid_service] = ports[0]
 		case "mongod":
 			newPidServicePort[pid_service] = ports[0]
@@ -74,15 +83,16 @@ func (v5 *N9eV5)getMonitorPort() (err error) {
 		m := MiddleWare{}
 		service := strings.Split(pid_service, ":::")[1]
 		switch service {
-		case "mysqld":
-			m.Host =  "127.0.0.1"
+		//case "mysqld":
+		//	m.Host =  "127.0.0.1"
 		default:
 			m.Host =  setting.AppSetting.IP
 		}
 		m.Port = port
 		m.DBCategory = service
-		m.BusinessUnit = "test"
-		m.Cluster = "test"
+		m.BusinessUnit = "test36"
+		m.Cluster = "test36"
+		m.Important = "2"
 		//MiddleWareMap[m] = service
 		MiddleWares = append(MiddleWares, m)
 	}
@@ -93,7 +103,7 @@ func (v5 *N9eV5)getMonitorPort() (err error) {
 	return
 }
 
-func (v5 *N9eV5)GetServices() (err error) {
+func (v5 *Prom)GetServices() (err error) {
 
 
 	mys := []MySQL{}
@@ -172,7 +182,7 @@ func (v5 *N9eV5)GetServices() (err error) {
 	return nil
 }
 
-func (v5 *N9eV5)getTemplate() (err error) {
+func (v5 *Prom)getTemplate() (err error) {
 
 
 	tmpl := `# Telegraf Configuration
@@ -183,6 +193,7 @@ func (v5 *N9eV5)getTemplate() (err error) {
   protocol = "tcp"
   address = "{{ $db.Host }}:{{ $db.Port }}"
   [inputs.net_response.tags]
+    db_important = "{{ $db.Important }}"
     db_category = "{{ $db.DBCategory }}"
     db_cluster = "{{ $db.Cluster }}"
     db_business_unit = "{{ $db.BusinessUnit }}"
@@ -199,6 +210,7 @@ func (v5 *N9eV5)getTemplate() (err error) {
   gather_slave_status = true
   gather_global_variables = true
   [inputs.mysql.tags]
+    db_important = "{{ $db.Important }}"
     db_category = "{{ $db.DBCategory }}"
     db_cluster = "{{ $db.Cluster }}"
     db_business_unit = "{{ $db.BusinessUnit }}"
@@ -210,6 +222,7 @@ func (v5 *N9eV5)getTemplate() (err error) {
 [[inputs.redis]]
   servers = ["tcp://:{{ $db.Password }}@{{ $db.Host }}:{{ $db.Port }}"]
   [inputs.redis.tags]
+    db_important = "{{ $db.Important }}"
     db_category = "{{ $db.DBCategory }}"
     db_cluster = "{{ $db.Cluster }}"
     db_business_unit = "{{ $db.BusinessUnit }}"
@@ -221,6 +234,7 @@ func (v5 *N9eV5)getTemplate() (err error) {
 [[inputs.redis_sentinel]]
 servers = ["tcp://{{ $db.Host }}:{{ $db.Port }}"]
   [inputs.redis_sentinel.tags]
+    db_important = "{{ $db.Important }}"
     db_category = "{{ $db.DBCategory }}"
     db_cluster = "{{ $db.Cluster }}"
     db_business_unit = "{{ $db.BusinessUnit }}"
@@ -232,6 +246,7 @@ servers = ["tcp://{{ $db.Host }}:{{ $db.Port }}"]
 [[inputs.redis]]
   servers = ["tcp://:{{ $db.Password }}@{{ $db.Host }}:{{ $db.Port }}"]
   [inputs.redis.tags]
+    db_important = "{{ $db.Important }}"
     db_category = "{{ $db.DBCategory }}"
     db_cluster = "{{ $db.Cluster }}"
     db_business_unit = "{{ $db.BusinessUnit }}"
@@ -243,6 +258,7 @@ servers = ["tcp://{{ $db.Host }}:{{ $db.Port }}"]
 [[inputs.mongodb]]
   servers = ["mongodb://{{ $db.Username }}:{{ $db.Password }}@{{ $db.Host }}:{{ $db.Port }}/?connect=direct"]
   [inputs.mongodb.tags]
+    db_important = "{{ $db.Important }}"
     db_category = "{{ $db.DBCategory }}"
     db_cluster = "{{ $db.Cluster }}"
     db_business_unit = "{{ $db.BusinessUnit }}"
@@ -256,6 +272,7 @@ servers = ["tcp://{{ $db.Host }}:{{ $db.Port }}"]
   username = "{{ $db.Username }}"
   password = "{{ $db.Password }}"
   [inputs.rabbitmq.tags]
+    db_important = "{{ $db.Important }}"
     db_category = "{{ $db.DBCategory }}"
     db_cluster = "{{ $db.Cluster }}"
     db_business_unit = "{{ $db.BusinessUnit }}"
@@ -267,6 +284,7 @@ servers = ["tcp://{{ $db.Host }}:{{ $db.Port }}"]
 [[inputs.zookeeper]]
   servers = [ "{{ $db.Host}}:{{ $db.Port }}" ]
   [inputs.zookeeper.tags]
+    db_important = "{{ $db.Important }}"
     db_category = "{{ $db.DBCategory }}"
     db_cluster = "{{ $db.Cluster }}"
     db_business_unit = "{{ $db.BusinessUnit }}"
@@ -277,12 +295,12 @@ servers = ["tcp://{{ $db.Host }}:{{ $db.Port }}"]
 	return
 }
 
-func (v5 *N9eV5)Delete() (err error) {
+func (v5 *Prom)Delete() (err error) {
 
 	// os.Stat 函数用于获取文件的信息
-	_, err = os.Stat(setting.AppSetting.TelegrafConf)
+	_, err = os.Stat(setting.ProSetting.PromeTelegrafConf)
 	if err != nil {
-		err = os.Remove(setting.AppSetting.TelegrafConf)
+		err = os.RemoveAll(setting.ProSetting.PromeTelegrafConf)
 		logrus.Error(err.Error())
 		// toDo：alert notification
 		return err
@@ -290,7 +308,7 @@ func (v5 *N9eV5)Delete() (err error) {
 	return nil
 }
 
-func (v5 *N9eV5)Update() (err error) {
+func (v5 *Prom)Update() (err error) {
 
 	fmt.Println("ports..")
 	if err = v5.getMonitorPort(); err != nil {
@@ -318,7 +336,7 @@ func (v5 *N9eV5)Update() (err error) {
 	logrus.Info("telegraf...")
 	telegrafConfig := v5.TelegrafConfig
 	// 创建配置文件
-	file, err := os.OpenFile(setting.AppSetting.TelegrafConf, os.O_WRONLY|os.O_TRUNC|os.O_CREATE, 0644)
+	file, err := os.OpenFile(setting.ProSetting.PromeTelegrafConf, os.O_WRONLY|os.O_TRUNC|os.O_CREATE, 0644)
 	if err != nil {
 		logrus.Error(err.Error())
 		return err
@@ -349,112 +367,34 @@ func (v5 *N9eV5)Update() (err error) {
 	return nil
 }
 
-func (v5 *N9eV5)Entrance() (err error) {
+func (v5 *Prom)Run(ana *anaylze.Analyze, promc *load.PromConfig) (err error) {
 
-	// toDo: 改成 query / delete / update / delete & update
-	if v5.Config.CmdType == "query" {
+
+	v5.analyze = ana
+	v5.promconfig = promc
+	if v5.promconfig.Config.CmdType == "query" {
 		return nil
-	} else if  v5.Config.CmdType == "delete" {
+	} else if  v5.promconfig.Config.CmdType == "delete" {
 		return v5.Delete()
-	} else if  v5.Config.CmdType == "update" {
+	} else if  v5.promconfig.Config.CmdType == "update" {
 		return v5.Update()
-	} else if  v5.Config.CmdType == "update_force" {
+	} else if  v5.promconfig.Config.CmdType == "update_force" {
 		err := v5.Delete()
 		if err != nil {
-			// toDo: alert notification
+			logrus.Error(err.Error())
 			return err
 		}
 		err = v5.Update()
 		if err != nil {
-			// toDo: alert notification
+			logrus.Error(err.Error())
 			return err
 		}
+		return nil
 
 	} else {
 		// toDo: not support
-		return nil
+		return errors.New("only support query|delete|update|update_force ")
 	}
 
-	//else if  v5.Config.CmdType == "delete" || v5.Config.CmdType == "update_force" {
-	//
-	//	// os.Stat 函数用于获取文件的信息
-	//	_, err = os.Stat(setting.AppSetting.TelegrafConf)
-	//	if err != nil {
-	//		err = os.Remove(setting.AppSetting.TelegrafConf)
-	//		logrus.Error(err.Error())
-	//		// toDo：alert notification
-	//		return err
-	//	}
-	//
-	//	cmd := exec.Command("bash", "-c", "systemctl restart telegraf")
-	//	output, err := cmd.Output()
-	//	if err != nil {
-	//		logrus.Error(err.Error())
-	//		// toDo：alert notification
-	//		return err
-	//	}
-	//	logrus.Info("restart telegraf:", string(output))
-	//
-	//}
-
-	//if v5.Config.CmdType == "update" || v5.Config.CmdType == "update_force" {
-	//
-	//	fmt.Println("ports..")
-	//	if err = v5.getPorts(); err != nil {
-	//		return
-	//	}
-	//	fmt.Println("service..")
-	//	if err = v5.GetSerivces(); err != nil {
-	//		return
-	//	}
-	//	if err = v5.getTemplate(); err != nil {
-	//		return
-	//	}
-	//
-	//	logrus.Info("template...")
-	//	// 创建模板
-	//	t, err := template.New("telegrafConfig").Funcs(template.FuncMap{
-	//		"join": func(elements []string, sep string) string {
-	//			return fmt.Sprintf("%s", sep, elements)
-	//		},
-	//	}).Parse(v5.Templ)
-	//	if err != nil {
-	//		fmt.Println("parse config file error:", err)
-	//		return err
-	//	}
-	//	logrus.Info("telegraf...")
-	//	telegrafConfig := v5.TelegrafConfig
-	//	// 创建配置文件
-	//	file, err := os.OpenFile(setting.AppSetting.TelegrafConf, os.O_WRONLY|os.O_TRUNC|os.O_CREATE, 0644)
-	//	if err != nil {
-	//		logrus.Error(err.Error())
-	//		return err
-	//	}
-	//
-	//	// 生成Telegraf配置文件
-	//	err = t.Execute(file, telegrafConfig)
-	//	if err != nil {
-	//		fmt.Println("generate config file error:", err)
-	//		return err
-	//	}
-	//	// restart telegraf
-	//	cmd := exec.Command("bash", "-c", "systemctl restart telegraf")
-	//	output, err := cmd.Output()
-	//	if err != nil {
-	//		logrus.Error(err.Error())
-	//		return err
-	//	}
-	//	logrus.Info("restart telegraf:", string(output))
-	//
-	//	// status telegraf
-	//	cmd = exec.Command("bash", "-c", "systemctl status telegraf")
-	//	output, err = cmd.Output()
-	//	if err != nil {
-	//		logrus.Error(err.Error())
-	//		return err
-	//	}
-	//	logrus.Info("status telegraf:", string(output))
-	//}
-	return nil
 }
 
