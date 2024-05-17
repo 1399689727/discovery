@@ -11,51 +11,49 @@ type App struct {
 	JavaNetstat     string
 	JAVAFeature	    string
 	//RuntimeRootPath string
-	//LogSavePath 	string
-	//LogSaveName 	string
-	//LogFileExt  	string
+	//LogSavePath 	  string
+	//LogSaveName 	  string
+	//LogFileExt  	  string
 	Feishu          string
 	TimeFormat  	string
 	IP	        	string
 	//ENV         	string
-
-	MyUserPwd       string
-	MgoUserPwd      string
-	RabbitUserPwd   string
-
 	SwitchOn		string
 
 	DBAURL			string
 	DBATOKEN		string
 
-	PromeTelegrafConf	string
+	User				string
+	Pwd					string
+	ConnString			string
+	Port				int
+	DB					string
+}
+
+type N9e struct {
+
 	N9eURL            	string
 	N9eTOKEN    	    string
 	N9eAGENT    		string
 	N9eFREQUENCE		int
 	N9eManualBranches   string
-	N9eBranches    string
-	N9eDBID	       string
-	N9ePATH	       string
+	N9eBranches    		string
+	N9eDBID	       		string
+	N9ePATH	       		string
+}
 
+type Pro struct {
 
-
+	MyUserPwd       	string
+	MgoUserPwd      	string
+	RabbitUserPwd   	string
+	PromeTelegrafConf	string
 }
 
 var AppSetting = &App{}
+var N9eSetting = &N9e{}
+var ProSetting = &Pro{}
 
-
-type Config struct {
-
-	User 	       string
-	Pwd            string
-	ConnString     string
-	Port  	       int
-	DB    	       string
-}
-
-var GzSetting = &Config{}
-var UsSetting = &Config{}
 
 
 var cfg *ini.File
@@ -73,13 +71,11 @@ func mapTo(section string, v interface{}) {
 func Setup() {
 
 	var err error
-	cfg, err = ini.Load("/etc/discovery.ini")
+	cfg, err = ini.Load("/etc/discovery_test.ini")
 	if err != nil {
-		log.Fatalf("setting.Setup, fail to parse 'conf/app.ini': %v", err)
+		log.Fatalf("setting.Setup, fail to parse '/etc/discovery_test.ini': %v", err)
 	}
 	mapTo("app", AppSetting)
-	mapTo("gz", GzSetting)
-	mapTo("us", UsSetting)
-
-
+	mapTo("n9e", N9eSetting)
+	mapTo("pro", ProSetting)
 }

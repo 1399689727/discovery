@@ -1,4 +1,4 @@
-package n9ev5
+package pro
 
 import (
 	"bytes"
@@ -7,6 +7,7 @@ import (
 	"discovery/pkg/setting"
 	"errors"
 	"fmt"
+	_ "github.com/go-sql-driver/mysql"
 	"github.com/redis/go-redis/v9"
 	"github.com/samuel/go-zookeeper/zk"
 	"github.com/sirupsen/logrus"
@@ -18,13 +19,13 @@ import (
 	"time"
 )
 
-
 type MiddleWare struct {
 	Host     	 string
 	Port     	 int
 	DBCategory   string
 	Cluster  	 string
 	BusinessUnit string
+	Important    string
 }
 
 type MySQL struct {
@@ -64,21 +65,20 @@ type Zookeeper struct {
 	MiddleWare
 }
 
-
 type MiddleWareTest interface {
 	Test() error
 }
 
 func (my *MySQL)Test() error {
 
-	my.Username = strings.Split(setting.AppSetting.MyUserPwd, ":::")[0]
-	my.Password = strings.Split(setting.AppSetting.MyUserPwd, ":::")[1]
+	my.Username = strings.Split(setting.ProSetting.MyUserPwd, ":::")[0]
+	my.Password = strings.Split(setting.ProSetting.MyUserPwd, ":::")[1]
 	//logrus.Debug("user: pwd:", my.User, my.Pwd)
 	MyConnStr := fmt.Sprintf("%s:%s@tcp(%s:%d)/%s", my.Username, my.Password, my.Host, my.Port, "information_schema")
 	logrus.Debug("MyConnStr:", MyConnStr)
 	db, err := sql.Open("mysql", MyConnStr)
 	if err != nil {
-		logrus.Error(err.Error())
+		logrus.Error(fmt.Sprintf("url: %s %s", MyConnStr, err.Error()))
 		return err
 	}
 	defer db.Close()
@@ -122,7 +122,7 @@ func (rds *Redis)Check() (err error) {
 	defer rdb.Close()
 	_, err = rdb.Do(ctx, "ping").Result()
 	if err != nil {
-		logrus.Error("ping:", err.Error())
+		logrus.Error(fmt.Sprintf("url: %s %s", conn, err.Error()))
 		return err
 	}
 	logrus.Debug("ping ok:", rds.Port)
@@ -183,7 +183,7 @@ func (zoo *Zookeeper)Test() (err error) {
 	servers := []string{zoo_url}
 	conn, ch, err := zk.Connect(servers, time.Second * 5)
 	if err != nil {
-		logrus.Error("err:", err)
+		logrus.Error(fmt.Sprintf("url: %s %s", zoo_url, err.Error()))
 		return
 	}
 	e := <- ch
@@ -196,8 +196,8 @@ func (zoo *Zookeeper)Test() (err error) {
 func (mq *RabbitMQ)Test() (err error) {
 
 	// mq: 不好测试
-	mq.Username = strings.Split(setting.AppSetting.RabbitUserPwd, ":::")[0]
-	mq.Password = strings.Split(setting.AppSetting.RabbitUserPwd, ":::")[1]
+	mq.Username = strings.Split(setting.ProSetting.RabbitUserPwd, ":::")[0]
+	mq.Password = strings.Split(setting.ProSetting.RabbitUserPwd, ":::")[1]
 	logrus.Info("connect to mq succeed")
 	return
 
@@ -207,8 +207,8 @@ func (mgo *Mongo)Test() (err error) {
 	// http://127.0.0.1:11112
 	//   urls = ["http://localhost:11112/metrics"]
 	context.Background()
-	mgo.Username = strings.Split(setting.AppSetting.MgoUserPwd, ":::")[0]
-	mgo.Password = strings.Split(setting.AppSetting.MgoUserPwd, ":::")[1]
+	mgo.Username = strings.Split(setting.ProSetting.MgoUserPwd, ":::")[0]
+	mgo.Password = strings.Split(setting.ProSetting.MgoUserPwd, ":::")[1]
 	mgo_url := fmt.Sprintf("mongodb://%s:%s@%s:%d/admin", mgo.Username, mgo.Password, mgo.Host, mgo.Port)
 	logrus.Debug("mgo_url:", mgo_url)
 	option :=  options.Client().ApplyURI(mgo_url).SetConnectTimeout(5*time.Second)
@@ -219,7 +219,7 @@ func (mgo *Mongo)Test() (err error) {
 	}
 	err = client.Ping(context.TODO(),nil)
 	if err != nil {
-		logrus.Error(err.Error())
+		logrus.Error(fmt.Sprintf("url: %s %s", mgo_url, err.Error()))
 		return
 	}
 	logrus.Debug("connect to mongo succeed")

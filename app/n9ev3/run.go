@@ -1,23 +1,28 @@
 package n9ev3
 
 import (
-	"discovery/env"
+	"bytes"
+	"discovery/app/anaylze"
+	"discovery/app/load"
+	"discovery/pkg/setting"
+	"errors"
 	"fmt"
 	"github.com/sirupsen/logrus"
+	"os/exec"
 	"strings"
 )
 
 
 type N9eV3 struct {
-	Config 							*env.N9eConfig
-	N9eBranchIdMap        			map[int]int
-	PidServicePortMap       		map[string][]int    // 出参： pid service = port list
+
+	Analyze 						*anaylze.Analyze
+	N9econfig                       *load.N9eConfig
+	n9eBranchIdMap        			map[int]int
+
 }
 
-
 // 迁移到app-n9ev3
-func (bran *N9eV3)getBranchId() error {
-
+func (n9ev3 *N9eV3)getBranchIds() error {
 
 	// 生成需要插入的n9e branch的记录
 	var branch int
@@ -26,102 +31,172 @@ func (bran *N9eV3)getBranchId() error {
 
 	ServiceMap := map[string]int{}
 	// 20230316，修复注册到n9e v3失败;
-	for pid_service, _ := range bran.PidServicePortMap {
+	// INFO[0000] ana.PidServicePortMap:map[21373:::mysqld:[3306] 2735:::redis-server:[6379] 2788:::redis-sentinel:[11000] 8907:::mongod:[27017]]
+	for pid_service, _ := range n9ev3.Analyze.PidServicePortMap {
 		ServiceMap[strings.Split(pid_service, ":::")[1]] = 0
 	}
 	// ServiceMap: map[13762:0 19679:0 28519:0 29059:0 3679:0]
 	fmt.Println("ServiceMap:", ServiceMap)
-
+	// ServiceMap: map[mongod:0 mysqld:0 redis-sentinel:0 redis-server:0]
 	currService := make(map[int]int)
 	for service, _ := range ServiceMap {
-		branch = bran.Config.ServiceBranchMap[service]
+		branch = n9ev3.N9econfig.ServiceBranchMap[service]
 		if branch > 0 {
-			logrus.Debug("branch:", branch)
+			//logrus.Debug("branch:", branch)
 			currService[branch] = 0
 		}
 	}
-	bran.N9eBranchIdMap = currService
-	logrus.Debug("currService:", currService)
+	n9ev3.n9eBranchIdMap = currService
+	//logrus.Debug("currService:", currService)
 	return nil
 
 }
 
-func (bran *N9eV3)Entrance() error {
+func (n9ev3 *N9eV3)deletePorts() error {
+
+	var cmd *exec.Cmd
+	var err error
+	// delete folder
+	// echo "" 规避/usr/local/n9e-agent/etc/port/下面有目录，删除不掉
+	// /bin/rm: cannot remove ‘/usr/local/n9e-agent/etc/port/’: Is a directory
+	force_cmd := fmt.Sprintf("/bin/rm -f %s/*", setting.N9eSetting.N9eAGENT)
+	//logrus.Debug(force_cmd)
+	fmt.Println(force_cmd)
+	cmd = exec.Command("/bin/sh", "-c", force_cmd)
+	//cmd = exec.Command("/bin/sh", "-c", `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|2181|11111"|grep -v "127.0.0.1"|awk '{print $7,$4}'`)
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+
+	err = cmd.Run()
+	outStr, errStr := strings.ReplaceAll(string(stdout.Bytes()), "\n",""), string(stderr.Bytes())
+	logrus.Debug(fmt.Sprintf("out:\n%s\nerr:\n%s\n", outStr, errStr))
+	if err != nil {
+		logrus.Error(errStr)
+		return errors.New(errStr)
+	}
+	return nil
+}
+
+func (n9ev3 *N9eV3)updatePorts() error {
+
+	var cmd *exec.Cmd
+	var err error
+
+	// add folder
+	add_cmd := fmt.Sprintf("/bin/mkdir -p %s", setting.N9eSetting.N9eAGENT)
+	//logrus.Debug(add_cmd)
+	fmt.Println(add_cmd)
+	cmd = exec.Command("/bin/sh", "-c", add_cmd)
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+
+	err = cmd.Run()
+	outStr, errStr := strings.ReplaceAll(string(stdout.Bytes()), "\n",""), string(stderr.Bytes())
+	logrus.Debug(fmt.Sprintf("out:\n%s\nerr:\n%s\n", outStr, errStr))
+	if err != nil {
+		logrus.Error(errStr)
+		return errors.New(errStr)
+	}
+
+	// p.ServicePidPortsMap = n9ev3.PidServicePortMap
+	//for pid_service, ports_array := range p.ServicePidPortsMap {
+	for pid_service, ports_array := range n9ev3.Analyze.PidServicePortMap {
+
+		service := strings.Split(pid_service,":::")[1]
+		port := ports_array[0]
+		//logrus.Debug("ports_array:", ports_array)
+		command_str := fmt.Sprintf("/bin/echo '%s' > %s/%d_%d", service, setting.N9eSetting.N9eAGENT, setting.N9eSetting.N9eFREQUENCE, port)
+		//logrus.Debug(command_str)
+		fmt.Println(command_str)
+		cmd = exec.Command("/bin/sh", "-c", command_str)
+
+		var stdout, stderr bytes.Buffer
+		cmd.Stdout = &stdout
+		cmd.Stderr = &stderr
+
+		err = cmd.Run()
+		outStr, errStr := strings.ReplaceAll(string(stdout.Bytes()), "\n",""), string(stderr.Bytes())
+		logrus.Debug(fmt.Sprintf("out:\n%s\nerr:\n%s\n", outStr, errStr))
+		if err != nil {
+			logrus.Error(errStr)
+			return errors.New(errStr)
+		}
+
+	}
+	return nil
+}
+
+func (n9ev3 *N9eV3)RunPorts() error {
+
+	var err error
+
+	fmt.Println("***************db port monitor*********************")
+
+	// select
+	// update
+	// update_force
+	// delete
+
+	if 	n9ev3.N9econfig.Config.CmdType == "query" {
+		return nil
+	} else if n9ev3.N9econfig.Config.CmdType == "delete" {
+
+		return n9ev3.deletePorts()
+	} else if n9ev3.N9econfig.Config.CmdType == "update" {
+
+		return n9ev3.updatePorts()
+	} else if n9ev3.N9econfig.Config.CmdType == "update_force" {
+
+		if err != n9ev3.deletePorts() {
+			return err
+		}
+		if err != n9ev3.updatePorts() {
+			return err
+		}
+		return nil
+	} else {
+		return errors.New("command not support")
+	}
+
+	return nil
+}
+
+func (n9ev3 *N9eV3)Run() error {
 
 	// 0 select
 	// 1 update
 	// 2 force
 	// 3 clean
 
-	err := bran.getBranchId()
+	logrus.Debug("getBranchIds")
+	err := n9ev3.getBranchIds()
 	if err != nil {
 		logrus.Error(err.Error())
 		return err
 	}
-
-	bas := N9eBase{}
-	bas.PrefixURL = bran.Config.PrefixURL
-	bas.Token = bran.Config.Token
-	bas.Hosts = bran.Config.Hosts
-	bas.PostfixURL = bran.Config.PostfixURL
-
-	p := &Port{}
-	p.ServicePidPortsMap = bran.PidServicePortMap
-	p.CmdType = bran.Config.CmdType
-	err = p.Run()
+	logrus.Debug("RunPorts")
+	err = n9ev3.RunPorts()
 	if err != nil {
 		logrus.Error(err.Error())
 		return err
 	}
-
+	logrus.Debug("Tenant")
 	t := Tenant{}
-	t.N9eBase = bas
-	err = t.Run()
+	err = t.Run(n9ev3)
+	if err != nil {
+		logrus.Error(err.Error())
+		return err
+	}
+	logrus.Debug("Instances")
+	i := Instances{}
+	err = i.Run(n9ev3)
 	if err != nil {
 		logrus.Error(err.Error())
 		return err
 	}
 
-	fmt.Println("***************old mount list*********************")
-	que := &Query{}
-	que.N9eBase = bas
-	que.Root = bran.Config.RootNode
-	que.ManualServiceBranchMap = bran.Config.ManualServiceBranchMap
-
-	err = que.Run()
-	if err != nil {
-		logrus.Error(err.Error())
-		return err
-	}
-	// query之后才能拿到hostId
-	bas.HostId = que.HostId
-	if (bran.Config.CmdType == "delete" || bran.Config.CmdType == "update_force") && que.HostId > 0 {
-		// 删除老挂载
-		cle := &Clean{}
-		cle.N9eBase = bas
-		cle.DeleteNodes = que.DelNodes
-		err = cle.Run()
-		if err != nil {
-			logrus.Error(err.Error())
-			return err
-		}
-	}
-	if bran.Config.CmdType == "update" || bran.Config.CmdType == "update_force" {
-		add := &Add{}
-		add.N9eBase = bas
-		add.UpdateNodes = bran.N9eBranchIdMap
-		err = add.Run()
-		if err != nil {
-			logrus.Error(err.Error())
-			return err
-		}
-	}
-	fmt.Println("***************new mount list*********************")
-
-	err = que.Run()
-	if err != nil {
-		logrus.Error(err.Error())
-		return err
-	}
 	return nil
 }
+

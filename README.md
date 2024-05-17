@@ -1,3 +1,6 @@
+#### etcd
+
+写入etcd，
 
 
 
@@ -225,3 +228,14 @@ yanhui的nacos的需求昨天也细聊了，是chenjian的调研，他们内部�
 20230522
 
 1，n9e v5增加增量生成telegraf.conf配置文件。[查询、增量、删除、全量]
+
+
+
+
+
+// dba 接口：
+// register ip to etcd, so prometheus can discover it
+
+// dba 接口2：
+// send current alive serivces to dba platform so that it can check services status.
+// and get cluster business unit info

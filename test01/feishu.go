@@ -42,5 +42,6 @@ func main() {
 	}
 }
 
-// go run feishu.go -s "test" -u  "https://open.feishu.cn/open-apis/bot/v2/hook/ed214aed-a865-4e14-9a33-0c939e3f4054"
+// https://open.feishu.cn/open-apis/bot/v2/hook/b822efda-3641-4469-acb1-f3ec87204143
+// go run feishu.go -s "test" -u  "https://open.feishu.cn/open-apis/bot/v2/hook/b822efda-3641-4469-acb1-f3ec87204143"
 // go run feishu.go -s "/bin/rm: cannot remove ‘/usr/local/n9e-agent/etc/port/aaa’: Is a directory" -u  "https://open.feishu.cn/open-apis/bot/v2/hook/ed214aed-a865-4e14-9a33-0c939e3f4054"

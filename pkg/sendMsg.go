@@ -12,7 +12,7 @@ func SendMsg(msg string) error {
 	contentType := "application/json"
 	apiUrl := fmt.Sprintf("https://open.feishu.cn/open-apis/bot/v2/hook/%s", setting.AppSetting.Feishu)
 	// data
-	msg = fmt.Sprintf("discovery:(%s)%s)", setting.AppSetting.IP, msg)
+	msg = fmt.Sprintf("[%s] discovery_err: %s)", setting.AppSetting.IP, msg)
 	sendData := `{
 		"msg_type": "text",
 		"content": {"text": "` + msg + `"}
