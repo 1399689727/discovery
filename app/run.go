@@ -5,8 +5,9 @@ import (
 	"discovery/app/load"
 	"discovery/app/n9ev3"
 	"discovery/app/prom"
+	"discovery/pkg/message"
 	"errors"
-	"github.com/sirupsen/logrus"
+	"fmt"
 )
 
 type APP struct {
@@ -18,20 +19,18 @@ type APP struct {
 
 func (app *APP)n9e() error {
 
-	logrus.Debug("load n9e config")
+	fmt.Println("*******************n9ev3*******************")
+
 	n9ec, err := load.LoadN9eConfig(app.basec)
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
 	// n9ev3
-	logrus.Debug("run n9ev3")
 	n9ev3 := &n9ev3.N9eV3{}
-	n9ev3.Analyze = app.ana
+	n9ev3.PidServicePortMap = app.ana.PidServicePortMap
 	n9ev3.N9econfig = n9ec
 	err = n9ev3.Run()
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
 	return nil
@@ -39,17 +38,16 @@ func (app *APP)n9e() error {
 
 func (app *APP)prom() error {
 
+	fmt.Println("*******************prometheus*******************")
+
 	// prometheus
 	promc, err := load.LoadPromConfig(app.basec)
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
 
-	logrus.Info("prometheus..")
-	n9ev5 := &prom.Prom{}
-	if err = n9ev5.Run(app.ana, promc); err != nil {
-		logrus.Error(err.Error())
+	pro := &prom.Prom{}
+	if err = pro.Run(app.ana, promc); err != nil {
 		return err
 	}
 	return nil
@@ -60,7 +58,7 @@ func Run(cmd_type string) (err error) {
 
 	basec, err := load.LoadBaseConfig(cmd_type)
 	if err != nil {
-		logrus.Error(err.Error())
+		_ = message.Feishu(err.Error())
 		return err
 	}
 
@@ -68,11 +66,9 @@ func Run(cmd_type string) (err error) {
 
 	// 分析DB机器上需要被监控的服务；
 	if err = ana.Run(basec); err != nil {
-		logrus.Error(err.Error())
+		_ = message.Feishu(err.Error())
 		return err
 	}
-
-	// toDo: 增加接口查询业务线、集群、实例等信息
 
 	app := &APP{}
 	app.ana = ana
@@ -80,34 +76,27 @@ func Run(cmd_type string) (err error) {
 	if basec.SwitchOn == "n9e" {
 		err = app.n9e()
 		if err != nil {
-			logrus.Error(err.Error())
-			return err
-		} else {
-			return nil
+			_ = message.Feishu(err.Error())
 		}
-
+		return nil
 	} else if  basec.SwitchOn == "prom" {
 		err = app.prom()
 		if err != nil {
-			logrus.Error(err.Error())
-			return err
-		} else {
-			return nil
+			_ = message.Feishu(err.Error())
 		}
+		return nil
 	} else if basec.SwitchOn == "both" {
-		err := app.n9e()
-		if err != nil {
-			logrus.Error(err.Error())
-			return err
+		err1 := app.n9e()
+		err2 := app.prom()
+		if err1 != nil {
+			_ = message.Feishu(err1.Error())
 		}
-		err = app.prom()
-		if err != nil {
-			logrus.Error(err.Error())
-			return err
+		if err2 != nil {
+			_ = message.Feishu(err2.Error())
 		}
 		return nil
 	} else {
-		return errors.New("only support n9e|prom|both")
+		return errors.New("parameter only support n9e|prom|both")
 	}
 
 

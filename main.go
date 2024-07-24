@@ -3,12 +3,12 @@ package main
 
 import (
 	"discovery/app"
-	"discovery/pkg"
+	"discovery/pkg/logger"
+	"discovery/pkg/message"
 	"discovery/pkg/setting"
 	"fmt"
 	"github.com/alecthomas/kingpin/v2"
 	"github.com/sirupsen/logrus"
-	//prefixed "github.com/x-cray/logrus-prefixed-formatter"
 	"os"
 )
 
@@ -25,22 +25,23 @@ func main() {
 
 	// 对指针进行取值操作
 	if *debug {
-		logrus.SetLevel(logrus.TraceLevel)
+		logger.Log.SetLevel(logrus.DebugLevel)
 	} else {
-		logrus.SetLevel(logrus.InfoLevel)
+		logger.Log.SetLevel(logrus.InfoLevel)
 	}
 
 	fmt.Println(fmt.Sprintf("ip: %s", setting.AppSetting.IP))
 
 	err := app.Run(*cmd_type)
 	if err != nil {
-		logrus.Error(err.Error())
-		err = pkg.SendMsg(err.Error())
+		logger.Error(err.Error())
+		err = message.Feishu("main error")
 		if err != nil {
-			logrus.Error(err.Error())
+			logger.Error(err.Error())
 			os.Exit(1)
 		}
 		os.Exit(1)
 	}
+	logger.Info("finish")
 
 }

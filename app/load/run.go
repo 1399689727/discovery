@@ -2,7 +2,6 @@ package load
 
 import (
 	"discovery/pkg/setting"
-	"fmt"
 	"strconv"
 	"strings"
 )
@@ -10,13 +9,13 @@ import (
 type BaseConfig struct {
 	SwitchOn						string
 	CmdType   						string
+	PidServiceHisFile				string
 	MyConnStr 						string
-	//ServiceBranchMap    	 		map[string]int	         // service port
 	JAVAFeatureServiceMap      		map[string]string        // 2181:zookeeper|9092:kafka|11111:canal
 }
 
 type PromConfig struct {
-	Config *BaseConfig
+	Config 						    *BaseConfig
 }
 
 type N9eConfig struct {
@@ -26,12 +25,16 @@ type N9eConfig struct {
 	ServiceBranchMap      			map[string]int
 	ManualServiceBranchMap    		map[string]int
 
+
 }
 
 type N9eBase struct {
-	Token			  string
-	PrefixURL         string
-	Hosts             map[string]interface{}
+	Token			  	string
+	PrefixURL         	string
+	Hosts             	map[string]interface{}
+	N9eAGENT    		string
+	N9eFREQUENCE		int
+
 }
 
 type RootNode struct {
@@ -44,8 +47,6 @@ func LoadBaseConfig(cmd_type string) (*BaseConfig, error) {
 	basec := &BaseConfig{}
 	basec.SwitchOn = setting.AppSetting.SwitchOn
 	basec.CmdType = cmd_type
-	basec.MyConnStr = fmt.Sprintf("%s:%s@tcp(%s:%d)/%s", setting.AppSetting.User, setting.AppSetting.Pwd, setting.AppSetting.ConnString, setting.AppSetting.Port, setting.AppSetting.DB)
-
 	java_map := make(map[string]string)
 	// java feature
 	for _, val  := range strings.Split(setting.AppSetting.JAVAFeature, "|") {
@@ -55,6 +56,7 @@ func LoadBaseConfig(cmd_type string) (*BaseConfig, error) {
 	}
 
 	basec.JAVAFeatureServiceMap = java_map
+	basec.PidServiceHisFile = setting.AppSetting.PidServiceHisFile
 
 	return basec, nil
 }
@@ -81,6 +83,8 @@ func LoadN9eConfig(basec *BaseConfig)  (*N9eConfig, error) {
 	n9ebase := N9eBase{}
 	n9ebase.PrefixURL = setting.N9eSetting.N9eURL
 	n9ebase.Token = setting.N9eSetting.N9eTOKEN
+	n9ebase.N9eAGENT = setting.N9eSetting.N9eAGENT
+	n9ebase.N9eFREQUENCE =  setting.N9eSetting.N9eFREQUENCE
 	host := make(map[string]interface{})
 	host["FIELD"] = "ident"
 	host["ITEMS"] = []string{setting.AppSetting.IP}
