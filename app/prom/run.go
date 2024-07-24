@@ -1,85 +1,45 @@
 package prom
 
 import (
+	"bytes"
 	"discovery/app/anaylze"
 	"discovery/app/load"
+	"discovery/pkg"
+	"discovery/pkg/logger"
+	"discovery/pkg/message"
 	"discovery/pkg/setting"
 	"errors"
 	"fmt"
-	"github.com/sirupsen/logrus"
+	_ "github.com/go-sql-driver/mysql"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"sort"
+	"strconv"
 	"strings"
 	"text/template"
 )
 
-
 type Prom struct {
 
-	analyze 				 *anaylze.Analyze
+	IncPidServicePortMap	 map[string]int        // 出参：增量map
+	fileMap 				 map[int]PortTag
 	promconfig               *load.PromConfig
 	Templ 					 string
 	TelegrafConfig
 }
 
-type TelegrafConfig struct {
-	MiddleWares     []MiddleWare
-	MySQLs   	    []MySQL
-	Redises	    	[]Redis
-	Codises         []Codis
-	RedisSentinels  []RedisSentinel
-	Mongos 		    []Mongo
-	RabbitMQs       []RabbitMQ
-	Zookeepers      []Zookeeper
-}
+func (pro *Prom)incTags() (err error) {
 
-
-func (v5 *Prom)getMonitorPort() (err error) {
+	data, err := GetTagFromDBA(pro)
+	if err != nil {
+		logger.Error(err.Error())
+		return
+	}
+	pro.fileMap = data
 
 	MiddleWares  :=  []MiddleWare{}
-	//MiddleWareMap := make(map[MiddleWare]string)
-	newPidServicePort := make(map[string]int)
-
-	//for pid_service, ports := range v5.PidServicePortMap {
-	for pid_service, ports := range v5.analyze.PidServicePortMap {
-		logrus.Info(pid_service)
-		service := strings.Split(pid_service, ":::")[1]
-		switch service {
-		case "mysqld":
-			newPidServicePort[pid_service] = ports[0]
-		case "redis-server":
-			// #bind 172.30.65.37 不配置bind关系会存在tcp和tcp6
-			// tcp        0      0 0.0.0.0:6381            0.0.0.0:*               LISTEN      20147/redis-server
-			// tcp6       0      0 :::6381                 :::*                    LISTEN      20147/redis-server
-			newPidServicePort[pid_service] = ports[0]
-		case "mongod":
-			newPidServicePort[pid_service] = ports[0]
-		case "beam.smp":
-			for _, p := range ports {
-				if (p >= 15672 && p < 15692) {
-					newPidServicePort[pid_service] = p
-				}
-			}
-		case "canal":
-			newPidServicePort[pid_service] = ports[len(ports)-1]
-		case "kafka":
-			for _, p := range ports {
-				if (p >= 9092 && p < 9999) || (p >= 19092 && p < 19999) {
-					newPidServicePort[pid_service] = p
-				}
-			}
-		case "zookeeper":
-			for _, p := range ports {
-				if (p >= 2181 && p < 2189) {
-					newPidServicePort[pid_service] = p
-				}
-			}
-		default:
-			newPidServicePort[pid_service] = ports[0]
-		}
-	}
-
-	for pid_service, port := range newPidServicePort {
+	for pid_service, port := range pro.IncPidServicePortMap {
 		m := MiddleWare{}
 		service := strings.Split(pid_service, ":::")[1]
 		switch service {
@@ -90,306 +50,192 @@ func (v5 *Prom)getMonitorPort() (err error) {
 		}
 		m.Port = port
 		m.DBCategory = service
-		m.BusinessUnit = "test36"
-		m.Cluster = "test36"
-		m.Important = "2"
-		//MiddleWareMap[m] = service
+
+		if val, ok := pro.fileMap[port]; ok{
+			m.BusinessUnit = val.BusinessUnit
+			m.Cluster = val.Cluster
+			m.Important = strconv.Itoa(val.Important)
+		} else {
+			m.BusinessUnit = "unknown"
+			m.Cluster = "unknown"
+			m.Important = "99"
+		}
+
 		MiddleWares = append(MiddleWares, m)
 	}
 
-	//v5.MiddleWareMap = MiddleWareMap
-	v5.MiddleWares = MiddleWares
-	logrus.Info("MiddleWares:", MiddleWares)
+	pro.MiddleWares = MiddleWares
 	return
 }
 
-func (v5 *Prom)GetServices() (err error) {
+func (pro *Prom)print() (err error) {
 
-
-	mys := []MySQL{}
-	rdses := []Redis{}
-	cods := []Codis{}
-	rds_sentinels := []RedisSentinel{}
-	mgos := []Mongo{}
-	zoos := []Zookeeper{}
-	mqs := []RabbitMQ{}
-
-	for _, middleware := range v5.MiddleWares {
-		logrus.Debug(middleware.DBCategory)
-		switch middleware.DBCategory {
-		case "mysqld":
-			my := &MySQL{}
-			my.MiddleWare = middleware
-			err = my.Test()
-			if err != nil {
-				return err
-			}
-			mys = append(mys, *my)
-		case "redis-server":
-			rds := &Redis{}
-			rds.MiddleWare = middleware
-			err = rds.Test()
-			if err != nil {
-				return err
-			}
-			rdses = append(rdses, *rds)
-		case "codis-server":
-			rds := &Codis{}
-			rds.MiddleWare = middleware
-			err = rds.Test()
-			if err != nil {
-				return err
-			}
-			cods = append(cods, *rds)
-		case "redis-sentinel":
-			sentinel := &RedisSentinel{}
-			sentinel.MiddleWare = middleware
-			rds_sentinels = append(rds_sentinels, *sentinel)
-		case "mongod":
-			mgo := &Mongo{}
-			mgo.MiddleWare = middleware
-			err = mgo.Test()
-			if err != nil {
-				return err
-			}
-			mgos = append(mgos, *mgo)
-		case "zookeeper":
-			zoo := &Zookeeper{}
-			zoo.MiddleWare = middleware
-			err = zoo.Test()
-			if err != nil {
-				return err
-			}
-			zoos = append(zoos, *zoo)
-		case "beam.smp":
-			mq := &RabbitMQ{}
-			mq.MiddleWare = middleware
-			err = mq.Test()
-			if err != nil {
-				return err
-			}
-			mqs = append(mqs, *mq)
-		}
+	var keys []int
+	printPortServiceMap := make(map[int]string)
+	for _, k := range pro.MiddleWares {
+		printPortServiceMap[k.Port] = fmt.Sprintf("%s:::%s", k.DBCategory, k.Cluster)
+		keys = append(keys, k.Port)
 	}
 
-	v5.MySQLs = mys
-	v5.Redises = rdses
-	v5.Codises = cods
-	v5.RedisSentinels = rds_sentinels
-	v5.Mongos = mgos
-	v5.Zookeepers = zoos
-	v5.RabbitMQs = mqs
-	return nil
-}
-
-func (v5 *Prom)getTemplate() (err error) {
-
-
-	tmpl := `# Telegraf Configuration
-
-# 输入插件 - MiddleWares
-{{ range $index, $db := .MiddleWares }}
-[[inputs.net_response]]
-  protocol = "tcp"
-  address = "{{ $db.Host }}:{{ $db.Port }}"
-  [inputs.net_response.tags]
-    db_important = "{{ $db.Important }}"
-    db_category = "{{ $db.DBCategory }}"
-    db_cluster = "{{ $db.Cluster }}"
-    db_business_unit = "{{ $db.BusinessUnit }}"
-{{ end }}
-
-# 输入插件 - MySQL
-# servers = ["zbxmonitor:e7yungtztj7rcEaecMe@tcp(127.0.0.1:3308)/?tls=false"]
-{{ range $index, $db := .MySQLs }}
-[[inputs.mysql]]
-  servers = ["{{ $db.Username }}:{{ $db.Password }}@tcp({{ $db.Host }}:{{ $db.Port }})/?tls=false"]
-  metric_version = 2
-  table_schema_databases = []
-  gather_process_list = true
-  gather_slave_status = true
-  gather_global_variables = true
-  [inputs.mysql.tags]
-    db_important = "{{ $db.Important }}"
-    db_category = "{{ $db.DBCategory }}"
-    db_cluster = "{{ $db.Cluster }}"
-    db_business_unit = "{{ $db.BusinessUnit }}"
-{{ end }}
-
-# 输入插件 - Redis
-# servers = ["tcp://:RXfvuz4Cwfsad1223@172.30.75.21:6379"]
-{{ range $index, $db := .Redises }}
-[[inputs.redis]]
-  servers = ["tcp://:{{ $db.Password }}@{{ $db.Host }}:{{ $db.Port }}"]
-  [inputs.redis.tags]
-    db_important = "{{ $db.Important }}"
-    db_category = "{{ $db.DBCategory }}"
-    db_cluster = "{{ $db.Cluster }}"
-    db_business_unit = "{{ $db.BusinessUnit }}"
-{{ end }}
-
-# 输入插件 - Redis Sentinel
-# servers = ["tcp://127.0.0.1:26379"]
-{{ range $index, $db := .RedisSentinels }}
-[[inputs.redis_sentinel]]
-servers = ["tcp://{{ $db.Host }}:{{ $db.Port }}"]
-  [inputs.redis_sentinel.tags]
-    db_important = "{{ $db.Important }}"
-    db_category = "{{ $db.DBCategory }}"
-    db_cluster = "{{ $db.Cluster }}"
-    db_business_unit = "{{ $db.BusinessUnit }}"
-{{ end }}
-
-# 输入插件 - Codis
-# servers = ["tcp://:VobkqaJlVmtz08ami1faxYuhrmodguhYmpzmnGiz@172.30.75.21:6383"]
-{{ range $index, $db := .Codises }}
-[[inputs.redis]]
-  servers = ["tcp://:{{ $db.Password }}@{{ $db.Host }}:{{ $db.Port }}"]
-  [inputs.redis.tags]
-    db_important = "{{ $db.Important }}"
-    db_category = "{{ $db.DBCategory }}"
-    db_cluster = "{{ $db.Cluster }}"
-    db_business_unit = "{{ $db.BusinessUnit }}"
-{{ end }}
-
-# 输入插件 - MongoDB
-#  servers = ["mongodb://zbxmonitor:e7yungtztj7rcEaecMe@127.0.0.1:27018/?connect=direct"]
-{{ range $index, $db := .Mongos }}
-[[inputs.mongodb]]
-  servers = ["mongodb://{{ $db.Username }}:{{ $db.Password }}@{{ $db.Host }}:{{ $db.Port }}/?connect=direct"]
-  [inputs.mongodb.tags]
-    db_important = "{{ $db.Important }}"
-    db_category = "{{ $db.DBCategory }}"
-    db_cluster = "{{ $db.Cluster }}"
-    db_business_unit = "{{ $db.BusinessUnit }}"
-{{ end }}
-
-# 输入插件 - RabbitMQ
-# url = "http://172.30.75.21:15672"
-{{ range $index, $db := .RabbitMQs }}
-[[inputs.rabbitmq]]
-  url = "http://{{ $db.Host }}:{{ $db.Port }}"
-  username = "{{ $db.Username }}"
-  password = "{{ $db.Password }}"
-  [inputs.rabbitmq.tags]
-    db_important = "{{ $db.Important }}"
-    db_category = "{{ $db.DBCategory }}"
-    db_cluster = "{{ $db.Cluster }}"
-    db_business_unit = "{{ $db.BusinessUnit }}"
-{{ end }}
-
-# 输入插件 - Zookeeper
-# servers = ["172.30.75.21:2181"]
-{{ range $index, $db := .Zookeepers }}
-[[inputs.zookeeper]]
-  servers = [ "{{ $db.Host}}:{{ $db.Port }}" ]
-  [inputs.zookeeper.tags]
-    db_important = "{{ $db.Important }}"
-    db_category = "{{ $db.DBCategory }}"
-    db_cluster = "{{ $db.Cluster }}"
-    db_business_unit = "{{ $db.BusinessUnit }}"
-
-{{ end }}
-`
-	v5.Templ = tmpl
+	sort.Ints(keys)
+	keys = pkg.RemoveDuplicates(keys)
+	fmt.Println("---------------incremental service tag---------------")
+	for _, k := range keys {
+		fmt.Printf("%-5d %-30s \n", k, printPortServiceMap[k])
+	}
+	fmt.Println("----------------------------------------------------")
 	return
 }
 
-func (v5 *Prom)Delete() (err error) {
+func (pro *Prom)Delete() (err error) {
 
-	// os.Stat 函数用于获取文件的信息
-	_, err = os.Stat(setting.ProSetting.PromeTelegrafConf)
-	if err != nil {
-		err = os.RemoveAll(setting.ProSetting.PromeTelegrafConf)
-		logrus.Error(err.Error())
-		// toDo：alert notification
+	logger.Info("delete file ", setting.ProSetting.PromeTelegrafConf)
+	err = os.RemoveAll(setting.ProSetting.PromeTelegrafConf)
+	if os.IsNotExist(err) {
+		//
+	} else if err != nil {
 		return err
 	}
-	return nil
+	return pro.restartTelegraf()
 }
 
-func (v5 *Prom)Update() (err error) {
+func (prom *Prom)statusTelegraf() (err error) {
 
-	fmt.Println("ports..")
-	if err = v5.getMonitorPort(); err != nil {
+	var stdout, stderr bytes.Buffer
+
+	// status telegraf
+	cmd := exec.Command("bash", "-c", "systemctl status telegraf")
+
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+
+	err = cmd.Run()
+	outStr, errStr := string(stdout.Bytes()), string(stderr.Bytes())
+	logger.Debug(fmt.Sprintf("out:\n%s\nerr:\n%s\n", outStr, errStr))
+
+	if err != nil || errStr != "" {
+		return errors.New("systemctl status telegraf failed")
+	} else {
+		logger.Info("systemctl status telegraf ok")
+		return nil
+	}
+}
+
+func (pro *Prom)restartTelegraf() (err error) {
+
+	// restart telegraf
+	cmd := exec.Command("bash", "-c", "systemctl restart telegraf")
+
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	err = cmd.Run()
+	outStr, errStr := string(stdout.Bytes()), string(stderr.Bytes())
+	logger.Debug(fmt.Sprintf("out:\n%s\nerr:\n%s\n", outStr, errStr))
+
+	if err != nil || errStr != "" {
+		logger.Error("systemctl restart telegraf failed")
+		return err
+	} else {
+		logger.Info("systemctl restart telegraf ok")
+	}
+
+	return pro.statusTelegraf()
+}
+
+func (pro *Prom)Update() (err error) {
+
+	if err = pro.incTags(); err != nil {
 		return
 	}
-	fmt.Println("service..")
-	if err = v5.GetServices(); err != nil {
+	if err = pro.print(); err != nil {
 		return
 	}
-	if err = v5.getTemplate(); err != nil {
+	if err = pro.GetServices(); err != nil {
+		return
+	}
+	if err = pro.genTemplate(); err != nil {
 		return
 	}
 
-	logrus.Info("template...")
 	// 创建模板
 	t, err := template.New("telegrafConfig").Funcs(template.FuncMap{
 		"join": func(elements []string, sep string) string {
 			return fmt.Sprintf("%s", sep, elements)
 		},
-	}).Parse(v5.Templ)
+	}).Parse(pro.Templ)
 	if err != nil {
 		fmt.Println("parse config file error:", err)
-		return err
+		return
 	}
-	logrus.Info("telegraf...")
-	telegrafConfig := v5.TelegrafConfig
+
+	telegrafConfig := pro.TelegrafConfig
+	// 如果目录不存在就创建目录
+	dirname_ := filepath.Dir(setting.ProSetting.PromeTelegrafConf)
+	if _, err := os.Stat(dirname_); os.IsNotExist(err) {
+		err := os.MkdirAll(dirname_, os.ModePerm)
+		if err != nil {
+			logger.Error("Error creating directory:", err)
+		} else {
+			fmt.Println("Directory created successfully")
+		}
+	}
 	// 创建配置文件
 	file, err := os.OpenFile(setting.ProSetting.PromeTelegrafConf, os.O_WRONLY|os.O_TRUNC|os.O_CREATE, 0644)
 	if err != nil {
-		logrus.Error(err.Error())
-		return err
+		logger.Error(err.Error())
+		return
 	}
+	logger.Info("generate telegraf:", setting.ProSetting.PromeTelegrafConf)
 	// 生成Telegraf配置文件
 	err = t.Execute(file, telegrafConfig)
 	if err != nil {
-		fmt.Println("generate config file error:", err)
-		return err
+		logger.Error("telegrafConfig:", err)
+		return
 	}
-	// restart telegraf
-	cmd := exec.Command("bash", "-c", "systemctl restart telegraf")
-	output, err := cmd.Output()
-	if err != nil {
-		logrus.Error(err.Error())
-		return err
-	}
-	logrus.Info("restart telegraf:", string(output))
+	err = pro.restartTelegraf()
+	return
+}
 
-	// status telegraf
-	cmd = exec.Command("bash", "-c", "systemctl status telegraf")
-	output, err = cmd.Output()
-	if err != nil {
-		logrus.Error(err.Error())
-		return err
-	}
-	logrus.Info("status telegraf:", string(output))
+func (pro *Prom)Read() (err error) {
+
 	return nil
 }
 
-func (v5 *Prom)Run(ana *anaylze.Analyze, promc *load.PromConfig) (err error) {
+func (pro *Prom)UpdateForce() (err error) {
 
+	err = pro.Delete()
+	if err != nil {
+		return err
+	}
+	return pro.Update()
+}
 
-	v5.analyze = ana
-	v5.promconfig = promc
-	if v5.promconfig.Config.CmdType == "query" {
-		return nil
-	} else if  v5.promconfig.Config.CmdType == "delete" {
-		return v5.Delete()
-	} else if  v5.promconfig.Config.CmdType == "update" {
-		return v5.Update()
-	} else if  v5.promconfig.Config.CmdType == "update_force" {
-		err := v5.Delete()
-		if err != nil {
-			logrus.Error(err.Error())
-			return err
-		}
-		err = v5.Update()
-		if err != nil {
-			logrus.Error(err.Error())
-			return err
-		}
-		return nil
+func (pro *Prom)Run(ana *anaylze.Analyze, promc *load.PromConfig) (err error) {
+
+	pro.promconfig = promc
+	pro.IncPidServicePortMap = ana.IncPidServicePortMap
+
+	// 状态检查
+	err = pro.statusTelegraf()
+	if err != nil {
+		_ = message.Feishu(err.Error())
+		return err
+	}
+
+	if pro.promconfig.Config.CmdType == "query" {
+
+		return pro.Read()
+	} else if pro.promconfig.Config.CmdType == "delete" {
+
+		return pro.Delete()
+	} else if pro.promconfig.Config.CmdType == "update" {
+
+		return pro.Update()
+	} else if pro.promconfig.Config.CmdType == "update_force" {
+		// 比较特殊
+		pro.IncPidServicePortMap = ana.PidServicePortMap
+		return pro.UpdateForce()
 
 	} else {
 		// toDo: not support

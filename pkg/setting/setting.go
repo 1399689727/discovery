@@ -7,27 +7,17 @@ import (
 
 type App struct {
 
-	Netstat 		string
-	JavaNetstat     string
-	JAVAFeature	    string
-	//RuntimeRootPath string
-	//LogSavePath 	  string
-	//LogSaveName 	  string
-	//LogFileExt  	  string
-	Feishu          string
-	TimeFormat  	string
-	IP	        	string
-	//ENV         	string
-	SwitchOn		string
-
-	DBAURL			string
-	DBATOKEN		string
-
-	User				string
-	Pwd					string
-	ConnString			string
-	Port				int
-	DB					string
+	Netstat 			string
+	JavaNetstat     	string
+	JAVAFeature	    	string
+	Feishu          	string
+	TimeFormat  		string
+	IP	        		string
+	SwitchOn			string
+	DBAURL				string
+	DBATOKEN			string
+	PidServiceHisFile	string
+	PidServiceTagFile   string
 }
 
 type N9e struct {
@@ -47,7 +37,9 @@ type Pro struct {
 	MyUserPwd       	string
 	MgoUserPwd      	string
 	RabbitUserPwd   	string
+	ESUserPwd			string
 	PromeTelegrafConf	string
+	EtcdLocation		string
 }
 
 var AppSetting = &App{}
@@ -71,9 +63,9 @@ func mapTo(section string, v interface{}) {
 func Setup() {
 
 	var err error
-	cfg, err = ini.Load("/etc/discovery_test.ini")
+	cfg, err = ini.Load("/etc/discovery.ini")
 	if err != nil {
-		log.Fatalf("setting.Setup, fail to parse '/etc/discovery_test.ini': %v", err)
+		log.Fatalf("setting.Setup, fail to parse '/etc/discovery.ini': %v", err)
 	}
 	mapTo("app", AppSetting)
 	mapTo("n9e", N9eSetting)

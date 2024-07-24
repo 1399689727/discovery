@@ -12,19 +12,19 @@ func main() {
 	// 是否可以通过配置文件
 	servers := []string{"10.9.10.18:2181"}
 
-	conn, ch, err := zk.Connect(servers, time.Second * 5)
+	conn, _, err := zk.Connect(servers, time.Second * 5)
 	if err != nil {
 		logrus.Info("err:", err)
 	}
-
-	e := <- ch
 	defer conn.Close()
-	logrus.Info("e:", e.Path)
+	children, stat, _, err := conn.ChildrenW("/")
+	if err != nil {
+		logrus.Error(err.Error())
+	}
+	fmt.Println(fmt.Sprintf("children: %v stat: %v",children, stat))
+	//e := <-ch
 
-	childs, stat, err := conn.Children("/zookeeper/config")
-	fmt.Println(stat)
-	fmt.Println(err.Error())
-	fmt.Println(childs)
-	fmt.Println(childs)
+	//logrus.Info("e:", e.Path)
+
 
 }

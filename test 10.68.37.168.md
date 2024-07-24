@@ -5,62 +5,219 @@
 10.68.37.169
 10.68.37.170
 
+``` 
 
-[root@gz-vm-30-75-21 telegraf.d]# cat /etc/discovery_test.ini
+etcdctl --endpoints=172.30.65.37:2379 get /db/prod/10.68.37.170
+
+etcdctl --endpoints=172.30.65.37:2379 put /db/prod/10.68.37.170 '{
+      "id": 0,
+      "name": "10.68.37.170",
+      "hostname": "10.68.37.170",
+      "desc": "test",
+      "businessunit_one": "db",
+      "zone": "test",
+      "ops": "larrySun",
+      "dev": "larrySun",
+      "env": "prod",
+      "server_ip": null,
+      "license": "Default",
+      "monitor": "True",
+      "host_m": "False",
+      "os_type": "vm",
+      "os_version": "7.3",
+      "os": "Centos",
+      "app_name": [
+      ],
+      "add_date": "2022-10-18 11:01",
+      "mod_date": "2023-11-01 04:58",
+      "instance_id": "i-j6c54tyfku55j7k12p40",
+      "region": "cn",
+      "has_db": "False"
+  }'
+  
 
 ```
 
-[app]
-
-## 服务发现类
-Netstat = `netstat -tlnp|egrep "codis|redis|mysqld|mongod|haproxy|tidb-|dm-|pd-|tikv-|cdc|PrometheusAl|alertmana|promethe|beam.smp|erl"|grep -v "127.0.0.1"|awk '{print $7,$4}'|sed 's/:::/:/'|awk -F":" '{print $1,$NF}'|awk '{print $1,$NF}'|sort -k 1n -k2n`
-JavaNetstat = `netstat -tlnp|grep java|grep -v "127.0.0.1"|awk '{print $7,$4}'|sed 's/:::/:/'|awk -F":" '{print $1,$NF}'|awk '{print $1,$NF}'|sort -k 1n -k2n`
-JAVAFeature = apache-zookeeper:zookeeper|zoo.cfg:zookeeper|canal.properties:canal|canal_local.properties:canal|canal-admin:canal|otter_node:otter|kafkaServer:kafka|nacos:nacos
-
-# db02告警群
-Feishu = ed214aed-a865-4e14-9a33-0c939e3f4054
-TimeFormat = 20060102
-IP = 172.30.75.21
-
-# DBA接口
-# 接口：获取业务线、集群、用户名、密码等信息。拿不到 就记录到err_log，用于定期告警。
-
-DBAURL = https://dba.tigerbrokers.net
-DBATOKEN =
-
-User = discover
-Pwd = OkVfcMhWVjSyAF
-ConnString = 172.30.65.241
-Port = 3306
-DB = dba
-
-# 开关 switchOn: n9e|prom|both
-SwitchOn = prom
-
-[pro]
-
-# prometheus
-# 主配置文件 /etc/telegraf/telegraf.conf 由ansible部署。
-# 中间件配置文件，由 discovery 生成
-# /etc/telegraf/telegraf.d/telegraf.conf
-
-PromeTelegrafConf = /etc/telegraf/telegraf.d/telegraf.conf
-## 通用密码
-MyUserPwd = zbxmonitor:::e7yungtztj7rcEaecMe
-MgoUserPwd = zbxmonitor:::e7yungtztj7rcEaecMe
-RabbitUserPwd = n9e_monitor:::vkwticsjya9KFhoewit1xdFFslbJjoaz
 
 
-[n9e]
+INFO[0000] 985:::kafka
+INFO[0000] 12223:::nacos
 
-# n9e
-N9eURL = https://n9e-cn.tigerbrokers.net
-N9eTOKEN = acdbc1a1e4ac98f9ec21ba67f96079b5
-N9eAGENT = /usr/local/n9e-agent/etc/port
-N9eFREQUENCE = 30
-N9eManualBranches = backup|mha
-N9eBranches = cdc:2354|dm-master:2354|dm-worker:2354|pd-server:2354|tidb-server:2354|tikv-server:2354|codis-dashboard:2348|codis-fe:2348|codis-proxy:2348|codis-server:2348|redis-server:2353|redis-sentinel:2353|mongod:2351|canal:2349|otter:2495|zookeeper:2355|kafka:2634|mysqld:2352|haproxy:2350|alertmanager:2543|prometheus:2543|PrometheusAlert:2543|beam.smp:2633|nacos:2635
-N9ePATH = db
-N9eDBID = 2346
+INFO[0000] 9768:::codis-server      + 
+INFO[0000] 10580:::redis-sentinel   +
+INFO[0000] 4564:::beam.smp          +
+INFO[0000] 2046:::zookeeper         +
+INFO[0000] 8588:::codis-proxy
+INFO[0000] 9815:::codis-server
+INFO[0000] 7727:::codis-dashboard
+INFO[0000] 8103:::codis-fe
+
+
+```
+
+[root@v031.alihy.db.tiger ~]# cat /etc/telegraf/telegraf.d/telegraf.conf
+# Telegraf Configuration
+
+# 输入插件 - MiddleWares
+
+[[inputs.net_response]]
+  protocol = "tcp"
+  address = "10.68.37.168:15672"
+  [inputs.net_response.tags]
+    db_important = "2"
+    db_category = "beam.smp"
+    db_cluster = "test36"
+    db_business_unit = "test36"
+
+[[inputs.net_response]]
+  protocol = "tcp"
+  address = "10.68.37.168:6379"
+  [inputs.net_response.tags]
+    db_important = "2"
+    db_category = "codis-server"
+    db_cluster = "test36"
+    db_business_unit = "test36"
+
+[[inputs.net_response]]
+  protocol = "tcp"
+  address = "10.68.37.168:11081"
+  [inputs.net_response.tags]
+    db_important = "2"
+    db_category = "codis-proxy"
+    db_cluster = "test36"
+    db_business_unit = "test36"
+
+[[inputs.net_response]]
+  protocol = "tcp"
+  address = "10.68.37.168:7848"
+  [inputs.net_response.tags]
+    db_important = "2"
+    db_category = "nacos"
+    db_cluster = "test36"
+    db_business_unit = "test36"
+
+[[inputs.net_response]]
+  protocol = "tcp"
+  address = "10.68.37.168:26379"
+  [inputs.net_response.tags]
+    db_important = "2"
+    db_category = "redis-sentinel"
+    db_cluster = "test36"
+    db_business_unit = "test36"
+
+[[inputs.net_response]]
+  protocol = "tcp"
+  address = "10.68.37.168:6380"
+  [inputs.net_response.tags]
+    db_important = "2"
+    db_category = "codis-server"
+    db_cluster = "test36"
+    db_business_unit = "test36"
+
+[[inputs.net_response]]
+  protocol = "tcp"
+  address = "10.68.37.168:9717"
+  [inputs.net_response.tags]
+    db_important = "2"
+    db_category = "kafka"
+    db_cluster = "test36"
+    db_business_unit = "test36"
+
+[[inputs.net_response]]
+  protocol = "tcp"
+  address = "10.68.37.168:9091"
+  [inputs.net_response.tags]
+    db_important = "2"
+    db_category = "codis-fe"
+    db_cluster = "test36"
+    db_business_unit = "test36"
+
+[[inputs.net_response]]
+  protocol = "tcp"
+  address = "10.68.37.168:2181"
+  [inputs.net_response.tags]
+    db_important = "2"
+    db_category = "zookeeper"
+    db_cluster = "test36"
+    db_business_unit = "test36"
+
+[[inputs.net_response]]
+  protocol = "tcp"
+  address = "10.68.37.168:18081"
+  [inputs.net_response.tags]
+    db_important = "2"
+    db_category = "codis-dashboard"
+    db_cluster = "test36"
+    db_business_unit = "test36"
+
+
+# 输入插件 - MySQL
+# servers = ["zbxmonitor:e7yungtztj7rcEaecMe@tcp(127.0.0.1:3308)/?tls=false"]
+
+
+# 输入插件 - Redis
+# servers = ["tcp://:RXfvuz4Cwfsad1223@172.30.75.21:6379"]
+
+
+# 输入插件 - Redis Sentinel
+# servers = ["tcp://127.0.0.1:26379"]
+
+[[inputs.redis_sentinel]]
+servers = ["tcp://10.68.37.168:26379"]
+  [inputs.redis_sentinel.tags]
+    db_important = "2"
+    db_category = "redis-sentinel"
+    db_cluster = "test36"
+    db_business_unit = "test36"
+
+
+# 输入插件 - Codis
+# servers = ["tcp://:VobkqaJlVmtz08ami1faxYuhrmodguhYmpzmnGiz@172.30.75.21:6383"]
+
+[[inputs.redis]]
+  servers = ["tcp://:lhzq@123qwe@10.68.37.168:6379"]
+  [inputs.redis.tags]
+    db_important = "2"
+    db_category = "codis-server"
+    db_cluster = "test36"
+    db_business_unit = "test36"
+
+[[inputs.redis]]
+  servers = ["tcp://:lhzq@123qwe@10.68.37.168:6380"]
+  [inputs.redis.tags]
+    db_important = "2"
+    db_category = "codis-server"
+    db_cluster = "test36"
+    db_business_unit = "test36"
+
+
+# 输入插件 - MongoDB
+#  servers = ["mongodb://zbxmonitor:e7yungtztj7rcEaecMe@127.0.0.1:27018/?connect=direct"]
+
+
+# 输入插件 - RabbitMQ
+# url = "http://172.30.75.21:15672"
+
+[[inputs.rabbitmq]]
+  url = "http://10.68.37.168:15672"
+  username = "n9e_monitor"
+  password = "vkwticsjya9KFhoewit1xdFFslbJjoaz"
+  [inputs.rabbitmq.tags]
+    db_important = "2"
+    db_category = "beam.smp"
+    db_cluster = "test36"
+    db_business_unit = "test36"
+
+
+# 输入插件 - Zookeeper
+# servers = ["172.30.75.21:2181"]
+
+[[inputs.zookeeper]]
+  servers = [ "10.68.37.168:2181" ]
+  [inputs.zookeeper.tags]
+    db_important = "2"
+    db_category = "zookeeper"
+    db_cluster = "test36"
+    db_business_unit = "test36"
 
 ```

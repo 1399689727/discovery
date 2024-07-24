@@ -2,10 +2,10 @@ package n9ev3
 
 import (
 	"bytes"
+	"discovery/pkg/logger"
 	"discovery/pkg/setting"
 	"encoding/json"
 	"fmt"
-	"github.com/sirupsen/logrus"
 	"io/ioutil"
 	"net/http"
 	"strconv"
@@ -22,45 +22,87 @@ type Instances struct {
 	AddURLSlice          []string
 }
 
+func (i *Instances)Service2Branches() error {
+
+	// 生成需要插入的n9e branch的记录
+	// var branch int
+	//logger.Info("ana.NetstatServiceMap:", ana.NetstatServiceMap)
+	// 生成待更新的分支
+	// 20230316，修复注册到n9e v3失败;
+	// INFO[0000] ana.PidServicePortMap:map[21373:::mysqld:[3306] 2735:::redis-server:[6379] 2788:::redis-sentinel:[11000] 8907:::mongod:[27017]]
+
+	ServiceMap := map[string]int{}
+	for pid_service, _ := range i.n9ev3.PidServicePortMap {
+		ServiceMap[strings.Split(pid_service, ":::")[1]] = 0
+	}
+	// ServiceMap: map[13762:0 19679:0 28519:0 29059:0 3679:0]
+	fmt.Println("ServiceMap:", ServiceMap)
+	// ServiceMap: map[mongod:0 mysqld:0 redis-sentinel:0 redis-server:0]
+	currService := make(map[int]int)
+	for service, _ := range ServiceMap {
+		branch, ok := i.n9ev3.N9econfig.ServiceBranchMap[service]
+		if ok && branch > 0 {
+			//logger.Debug("branch:", branch)
+			currService[branch] = 0
+		}
+	}
+	i.n9ev3.n9eBranchIdMap = currService
+	return nil
+
+}
+
+
 func (i *Instances)Run(n9ev3 *N9eV3) error {
 
-	fmt.Println("***************old mount list*********************")
+
 	i.n9ev3 = n9ev3
 
-	err := i.Query()
+	// 服务转化成n9e对应的分支
+	err := i.Service2Branches()
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
 
-	logrus.Debug("real run")
-	// query之后才能拿到hostId
-	if i.n9ev3.N9econfig.Config.CmdType == "query" && i.HostId > 0 {
-		logrus.Debug("query")
-		return nil
-	} else if (i.n9ev3.N9econfig.Config.CmdType == "delete" || i.n9ev3.N9econfig.Config.CmdType == "update_force") && i.HostId > 0 {
-		// 删除老挂载
-		logrus.Debug("delete")
-		err = i.Clean()
-		if err != nil {
-			logrus.Error(err.Error())
-			return err
-		}
-	} else if i.n9ev3.N9econfig.Config.CmdType == "update" || i.n9ev3.N9econfig.Config.CmdType == "update_force" {
-		// 增加
-		logrus.Debug("add")
-		err = i.Add()
-		if err != nil {
-			logrus.Error(err.Error())
-			return err
-		}
-	}
-
-	fmt.Println("***************new mount list*********************")
+	fmt.Println("---------------old mount list---------------")
 
 	err = i.Query()
 	if err != nil {
-		logrus.Error(err.Error())
+		return err
+	}
+
+	// query之后才能拿到hostId
+	if i.n9ev3.N9econfig.Config.CmdType == "query" && i.HostId > 0 {
+		return nil
+	} else if i.n9ev3.N9econfig.Config.CmdType == "delete" && i.HostId > 0 {
+		// 删除老挂载
+		err = i.Clean()
+		if err != nil {
+			return err
+		}
+	} else if i.n9ev3.N9econfig.Config.CmdType == "update" {
+		// 增加
+		err = i.Add()
+		if err != nil {
+			return err
+		}
+	} else if  i.n9ev3.N9econfig.Config.CmdType == "update_force" {
+		if i.HostId > 0 {
+			err = i.Clean()
+			if err != nil {
+				return err
+			}
+		}
+		err = i.Add()
+		if err != nil {
+			return err
+		}
+
+	}
+
+	fmt.Println("---------------new mount list---------------")
+
+	err = i.Query()
+	if err != nil {
 		return err
 	}
 	return nil
@@ -130,13 +172,13 @@ func (i *Instances)queryHostId() error {
 
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
 	full_url := i.n9ev3.N9econfig.PrefixURL +  fmt.Sprintf("/api/rdb/node/1/resources?limit=100&p=1&query=%s", setting.AppSetting.IP)
-	//logrus.Debug("full_url:", full_url)
+	//logger.Debug("full_url:", full_url)
 
 	//var result Result
 	request, err := http.NewRequest("GET", full_url, nil)
 
 	if err != nil {
-		logrus.Error(err.Error())
+		logger.Error(err.Error())
 		return err
 	}
 
@@ -147,20 +189,20 @@ func (i *Instances)queryHostId() error {
 	resp, err := client.Do(request)
 	defer resp.Body.Close()
 	if err != nil {
-		logrus.Error(err.Error())
+		logger.Error(err.Error())
 		return err
 	}
 	//fmt.Println("Body:", resp.Body, "Status:",  resp.Status)
 	body, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
-		logrus.Error(err.Error())
+		logger.Error(err.Error())
 		return err
 	}
 
 	result := HostResult{}
 	err = json.Unmarshal(body, &result)
 	if err != nil {
-		logrus.Error(err.Error())
+		logger.Error(err.Error())
 		return err
 	}
 	// fmt.Println("result:", result)
@@ -171,11 +213,11 @@ func (i *Instances)queryHostId() error {
 			if v.IDENT == setting.AppSetting.IP {
 
 				i.HostId = v.ID
-				//logrus.Debug(fmt.Sprintf("n9e.HostId = %d", i.HostId))
+				//logger.Debug(fmt.Sprintf("n9e.HostId = %d", i.HostId))
 			}
 		}
 
-		//logrus.Debug("q.HostId:", i.HostId)
+		//logger.Debug("q.HostId:", i.HostId)
 	}
 
 	return nil
@@ -185,23 +227,21 @@ func (i *Instances)Query() error {
 
 	err := i.queryHostId()
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
 
 	if i.HostId == 0 {
 		// bug fix 20230314，如果这这个机器没有任何挂载就hostId=0；
-		logrus.Info("node is not mount in n9ev3")
+		logger.Error("node is not mount in n9ev3")
 		return nil
 	}
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
 	full_url := i.n9ev3.N9econfig.PrefixURL +  fmt.Sprintf("/api/rdb/resources/bindings?ids=%d", i.HostId)
-	//logrus.Debug("full_url:", full_url)
+	//logger.Debug("full_url:", full_url)
 
 	request, err := http.NewRequest("GET", full_url, nil)
 
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
 
@@ -212,20 +252,17 @@ func (i *Instances)Query() error {
 	resp, err := client.Do(request)
 	defer resp.Body.Close()
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
 	//fmt.Println("Body:", resp.Body, "Status:",  resp.Status)
 	body, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
 	var result NodeResult
-	//logrus.Debug("body:",string(body))
+	//logger.Debug("body:",string(body))
 	err = json.Unmarshal(body, &result)
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
 
@@ -234,7 +271,8 @@ func (i *Instances)Query() error {
 	for _, db := range nodes_slice {
 		// 打印当前的挂载点;
 		// db.path: inner.other.other db.id: 150
-		fmt.Println( "db.path:", db.PATH, "db.id:", db.ID)
+		// fmt.Println( "db.path:", db.PATH, "db.id:", db.ID)
+		fmt.Printf("db.path: %-30s db.id: %-5d \n", db.PATH, db.ID)
 		// db分支下才被管理。
 		if strings.Split(db.PATH, ".")[1] == i.n9ev3.N9econfig.PATH {
 			// 20220928 手工维护的分支
@@ -249,7 +287,7 @@ func (i *Instances)Query() error {
 		}
 
 	}
-	//logrus.Debug("AllNodes:", i.AllNodes)
+	//logger.Debug("AllNodes:", i.AllNodes)
 
 	return nil
 }
@@ -257,7 +295,7 @@ func (i *Instances)Query() error {
 func (i *Instances)clean(node int) error {
 
 	if i.HostId == 0 {
-		logrus.Info("node is not mount in n9e v3")
+		logger.Info("node is not mount in n9e v3")
 		return nil
 	}
 	fmt.Println(fmt.Sprintf("delete node_id %d", node))
@@ -270,7 +308,6 @@ func (i *Instances)clean(node int) error {
 
 	bytesData, err := json.Marshal(host)
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
 	reader := bytes.NewReader(bytesData)
@@ -278,7 +315,6 @@ func (i *Instances)clean(node int) error {
 	request, err := http.NewRequest("POST", url, reader)
 	defer request.Body.Close()
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
 	request.Header.Set("Content-Type", "application/json")
@@ -287,7 +323,6 @@ func (i *Instances)clean(node int) error {
 	client := http.Client{}
 	resp, err := client.Do(request)
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
 	//fmt.Println("Body:", resp.Body, "Status:",  resp.Status)
@@ -295,7 +330,7 @@ func (i *Instances)clean(node int) error {
 
 	//if err != nil {
 	//	fmt.Println(err.Error())
-	logrus.Debug("respBytes: ", string((respBytes)))
+	logger.Debug("respBytes: ", string((respBytes)))
 	return nil
 
 }
@@ -305,7 +340,6 @@ func (i *Instances)Clean() error {
 	for _, node := range i.DelNodes {
 		err := i.clean(node)
 		if err != nil {
-			logrus.Error(err.Error())
 			return err
 		}
 	}
@@ -316,11 +350,10 @@ func (i *Instances)Clean() error {
 func (i *Instances)addOne(url string) error {
 
 
-	//logrus.Debug("Hosts:", i.n9ev3.N9econfig.Hosts)
+	//logger.Debug("Hosts:", i.n9ev3.N9econfig.Hosts)
 	//fmt.Println("add url:", url)
 	bytesData, err := json.Marshal(i.n9ev3.N9econfig.Hosts)
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
 	reader := bytes.NewReader(bytesData)
@@ -328,7 +361,6 @@ func (i *Instances)addOne(url string) error {
 	request, err := http.NewRequest("POST", url, reader)
 	defer request.Body.Close()
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
 	request.Header.Set("Content-Type", "application/json")
@@ -337,7 +369,6 @@ func (i *Instances)addOne(url string) error {
 	client := http.Client{}
 	resp, err := client.Do(request)
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
 	//fmt.Println("Body:", resp.Body, "Status:",  resp.Status)
@@ -345,7 +376,7 @@ func (i *Instances)addOne(url string) error {
 
 	//if err != nil 
 	//	fmt.Println(err.Error())
-	logrus.Debug("respBytes: ", string((respBytes)))
+	logger.Debug("respBytes: ", string((respBytes)))
 	return nil
 }
 
@@ -364,17 +395,15 @@ func (i *Instances)Add() error {
 
 	err := i.addgetURLs()
 	if err != nil {
-		logrus.Error(err.Error())
 		return err
 	}
-	//logrus.Debug("i.URLSlice:", i.AddURLSlice)
+	//logger.Debug("i.URLSlice:", i.AddURLSlice)
 
 	for _, url := range i.AddURLSlice {
 
-		logrus.Debug("url: ", url)
+		logger.Debug("url: ", url)
 		err := i.addOne(url)
 		if err != nil {
-			logrus.Error(err.Error())
 			return err
 		}
 

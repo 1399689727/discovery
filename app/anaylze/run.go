@@ -2,9 +2,10 @@ package anaylze
 
 import (
 	"discovery/app/load"
+	"discovery/pkg/logger"
 	"discovery/pkg/setting"
+	"errors"
 	"fmt"
-	"github.com/sirupsen/logrus"
 	"os/exec"
 	"sort"
 	"strconv"
@@ -15,8 +16,9 @@ import (
 type Analyze struct {
 
 	Config 					 *load.BaseConfig
-	PidServicePortMap        map[string][]int        // 出参： pid service = [port01,port02]
-
+	pidServicePortsMap       map[string][]int
+	PidServicePortMap        map[string]int        // 出参：n9ev3
+	IncPidServicePortMap	 map[string]int        // 出参：prometheus
 }
 
 func (ana *Analyze)Run(config *load.BaseConfig) (err error) {
@@ -26,13 +28,19 @@ func (ana *Analyze)Run(config *load.BaseConfig) (err error) {
 	// 生成非java类型的服务；
 	err = ana.getStage01()
 	if err != nil {
-		logrus.Error(err.Error())
 		return
 	}
 	// 生成java类型的服务；
 	err = ana.getStage02()
 	if err != nil {
-		logrus.Error(err.Error())
+		return
+	}
+	err = ana.selectMonitorPorts()
+	if err != nil {
+		return
+	}
+	err = ana.inc()
+	if err != nil {
 		return
 	}
 	return
@@ -72,20 +80,20 @@ func isServiceTag(pid int, service_tag string) (bool, error) {
 	var err error
 	// 精确匹配
 	ps_cmd := fmt.Sprintf("ps -ef|grep -v grep|grep -w %d", pid)
-	//logrus.Debug("ps_cmd: ", ps_cmd)
+	//logger.Debug("ps_cmd: ", ps_cmd)
 	ps_raw_result := exec.Command("/bin/sh", "-c", ps_cmd)
 
 	if ps_byte_result, err = ps_raw_result.Output(); err != nil {
-		logrus.Error(err)
+		logger.Error(err)
 		return false, err
 	}
 	ps_str_result := strings.TrimSpace(string(ps_byte_result))
-	// logrus.Debug(fmt.Sprintf("ps_str_result: %s service_tag: %s",ps_str_result, service_tag))
+	// logger.Debug(fmt.Sprintf("ps_str_result: %s service_tag: %s",ps_str_result, service_tag))
 	if strings.Contains(ps_str_result, service_tag) {
-		logrus.Debug("yes")
+		logger.Debug("yes")
 		return true, nil
 	} else {
-		logrus.Debug("no")
+		logger.Debug("no")
 		return false, nil
 	}
 }
@@ -102,11 +110,11 @@ func (ana *Analyze)getStage01() error {
 
 	cmd = exec.Command("/bin/sh", "-c", setting.AppSetting.Netstat)
 	if out_byte, err = cmd.Output(); err != nil {
-		logrus.Error(err.Error())
+		logger.Error(err.Error())
 		return err
 	}
 	out_slice := strings.Split(string(out_byte), "\n")
-	//logrus.Debug("out_slice: ", out_slice)
+	//logger.Debug("out_slice: ", out_slice)
 	//fmt.Println("out_slice:", out_slice)
 
 	for _, row := range out_slice {
@@ -135,17 +143,16 @@ func (ana *Analyze)getStage01() error {
 			} else
 			{
 				proc := fmt.Sprintf("cat /proc/%d/status|grep Name|awk '{print $NF}'", pid)
-				//logrus.Debug("proc: ", proc)
+				//logger.Debug("proc: ", proc)
 				//fmt.Println(proc)
 				cmd_proc = exec.Command("/bin/sh", "-c", proc)
 
 				if out_byte_proc, err = cmd_proc.Output(); err != nil {
-					logrus.Error(err.Error())
+					logger.Error(err.Error())
 					return err
 				}
 				service = strings.TrimSpace(string(out_byte_proc))
-				fmt.Println("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
-				//logrus.Debug("port:", port, "service:", service, "len(service):", len(service), "pid:", pid)
+				//fmt.Printf("%-30s %-5d \n", fmt.Sprintf("%d:::%s", pid,  service), port)
 
 			}
 			//n9e_map 去重
@@ -164,8 +171,8 @@ func (ana *Analyze)getStage01() error {
 		}
 	}
 
-	ana.PidServicePortMap = MergeMapStringIntArray(pid_service_ports_map, ana.PidServicePortMap)
-	//logrus.Debug("other.NetstatServiceMap: ", ana.NetstatServiceMap)
+	ana.pidServicePortsMap = MergeMapStringIntArray(pid_service_ports_map, ana.pidServicePortsMap)
+	//logger.Debug("other.NetstatServiceMap: ", ana.NetstatServiceMap)
 
 	return nil
 
@@ -183,12 +190,10 @@ func (ana *Analyze)getStage02() error {
 	pid_service_ports_map := make(map[string][]int)
 	cmd = exec.Command("/bin/sh", "-c", setting.AppSetting.JavaNetstat)
 	if ps_byte_result, err = cmd.Output(); err != nil {
-		logrus.Error(err.Error())
+		logger.Error(err.Error())
 		return err
 	}
 	out_slice := strings.Split(string(ps_byte_result), "\n")
-
-	//logrus.Debug("out_slice: ", out_slice)
 
 	for _, value := range out_slice {
 
@@ -197,7 +202,7 @@ func (ana *Analyze)getStage02() error {
 			row_slice := strings.Split(value, " ")
 			port, err := strconv.Atoi(row_slice[1])
 			if err != nil {
-				logrus.Error(err.Error())
+				logger.Error(err.Error())
 				return err
 			}
 			pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
@@ -220,22 +225,132 @@ func (ana *Analyze)getStage02() error {
 
 			is_match, err := isServiceTag(pid, service_tag)
 			if err != nil {
-				logrus.Error(err.Error())
+				logger.Error(err.Error())
 				return err
 			}
 			if is_match {
 				key := fmt.Sprintf("%s:::%s", strconv.Itoa(pid), service)
 				pid_service_ports_map[key] = ports
-				fmt.Println("ports:", ports, "java_service:", service, "pid:", pid)
-				//logrus.Debug("ports:", ports, "java_service:", service, "pid:", pid)
+
+				//fmt.Printf("%-30s %-5d \n", fmt.Sprintf("%d:::%s", pid,  service), ports)
 			}
 		}
 	}
 
-	ana.PidServicePortMap = MergeMapStringIntArray(pid_service_ports_map, ana.PidServicePortMap)
-	logrus.Info("ana.PidServicePortMap:", ana.PidServicePortMap)
+	ana.pidServicePortsMap = MergeMapStringIntArray(pid_service_ports_map, ana.pidServicePortsMap)
+	//logger.Info("ana.pidServicePortsMap:", ana.pidServicePortsMap)
 	return nil
 
 }
+
+func (ana *Analyze)selectMonitorPorts() (err error) {
+
+	PidServicePortMap :=  map[string]int{}
+
+	for pid_service, ports := range ana.pidServicePortsMap {
+		logger.Debug(pid_service)
+		service := strings.Split(pid_service, ":::")[1]
+		switch service {
+		case "mysqld":
+			PidServicePortMap[pid_service] = ports[0]
+		case "redis-server":
+			// #bind 172.30.65.37 不配置bind关系会存在tcp和tcp6
+			// tcp        0      0 0.0.0.0:6381            0.0.0.0:*               LISTEN      20147/redis-server
+			// tcp6       0      0 :::6381                 :::*                    LISTEN      20147/redis-server
+			PidServicePortMap[pid_service] = ports[0]
+		case "codis-proxy":
+			for _, p := range ports {
+				if (p >= 19000 && p < 19009) {
+					PidServicePortMap[pid_service] = p
+				}
+			}
+		case "mongod":
+			PidServicePortMap[pid_service] = ports[0]
+		case "beam.smp":
+			for _, p := range ports {
+				if (p >= 15672 && p < 15692) {
+					PidServicePortMap[pid_service] = p
+				}
+			}
+		case "kafka":
+			for _, p := range ports {
+				if (p >= 9092 && p < 9999) || (p >= 19092 && p < 19999) {
+					PidServicePortMap[pid_service] = p
+				}
+			}
+		case "zookeeper":
+			for _, p := range ports {
+				if (p >= 2181 && p < 2189) {
+					PidServicePortMap[pid_service] = p
+				}
+			}
+		case "nacos":
+			for _, p := range ports {
+				if (p >= 8848 && p < 8858) {
+					PidServicePortMap[pid_service] = p
+				}
+			}
+		case "etcd":
+			PidServicePortMap[pid_service] = ports[0]
+		case "canal-server":
+			PidServicePortMap[pid_service] = ports[len(ports)-1]
+		default:
+			PidServicePortMap[pid_service] = ports[0]
+		}
+	}
+
+	ana.PidServicePortMap = PidServicePortMap
+	logger.Debug("ana.PidServicePortMap:", ana.PidServicePortMap)
+
+	return
+}
+
+func (ana *Analyze)inc() (err error) {
+
+	s := &Sink2Disk{}
+	s.currMap = ana.PidServicePortMap
+	s.fname = ana.Config.PidServiceHisFile
+
+	if ana.Config.CmdType == "query" {
+		err = s.Query()
+		if err != nil {
+			return err
+		}
+		return nil
+	} else if ana.Config.CmdType == "delete" {
+
+		err = s.Delete()
+		if err != nil {
+			return err
+		}
+		ana.IncPidServicePortMap = s.fileMap
+		return
+	} else if ana.Config.CmdType == "update" {
+
+		err = s.Update()
+		if err != nil {
+			return err
+		}
+		ana.IncPidServicePortMap = s.fileMap
+		return
+	} else if ana.Config.CmdType == "update_force" {
+
+		err = s.UpdateForce()
+		if err != nil {
+			return err
+		}
+		ana.IncPidServicePortMap = ana.PidServicePortMap
+
+		return
+
+	} else {
+		// toDo: not support
+		return errors.New("only support query|delete|update|update_force ")
+	}
+
+}
+
+
+
 
 
