@@ -84,7 +84,7 @@ func isServiceTag(pid int, service_tag string) (bool, error) {
 	ps_raw_result := exec.Command("/bin/sh", "-c", ps_cmd)
 
 	if ps_byte_result, err = ps_raw_result.Output(); err != nil {
-		logger.Error(err)
+
 		return false, err
 	}
 	ps_str_result := strings.TrimSpace(string(ps_byte_result))
@@ -110,7 +110,7 @@ func (ana *Analyze)getStage01() error {
 
 	cmd = exec.Command("/bin/sh", "-c", setting.AppSetting.Netstat)
 	if out_byte, err = cmd.Output(); err != nil {
-		logger.Error(err.Error())
+
 		return err
 	}
 	out_slice := strings.Split(string(out_byte), "\n")
@@ -148,9 +148,10 @@ func (ana *Analyze)getStage01() error {
 				cmd_proc = exec.Command("/bin/sh", "-c", proc)
 
 				if out_byte_proc, err = cmd_proc.Output(); err != nil {
-					logger.Error(err.Error())
+
 					return err
 				}
+				// tag: kafka_export servie: kafka_exporter
 				service = strings.TrimSpace(string(out_byte_proc))
 				//fmt.Printf("%-30s %-5d \n", fmt.Sprintf("%d:::%s", pid,  service), port)
 
@@ -190,7 +191,7 @@ func (ana *Analyze)getStage02() error {
 	pid_service_ports_map := make(map[string][]int)
 	cmd = exec.Command("/bin/sh", "-c", setting.AppSetting.JavaNetstat)
 	if ps_byte_result, err = cmd.Output(); err != nil {
-		logger.Error(err.Error())
+
 		return err
 	}
 	out_slice := strings.Split(string(ps_byte_result), "\n")
@@ -202,7 +203,7 @@ func (ana *Analyze)getStage02() error {
 			row_slice := strings.Split(value, " ")
 			port, err := strconv.Atoi(row_slice[1])
 			if err != nil {
-				logger.Error(err.Error())
+
 				return err
 			}
 			pid, _ := strconv.Atoi(strings.Split(row_slice[0], "/")[0])
@@ -225,7 +226,7 @@ func (ana *Analyze)getStage02() error {
 
 			is_match, err := isServiceTag(pid, service_tag)
 			if err != nil {
-				logger.Error(err.Error())
+
 				return err
 			}
 			if is_match {
@@ -273,6 +274,7 @@ func (ana *Analyze)selectMonitorPorts() (err error) {
 				}
 			}
 		case "kafka":
+			// 3014 为kafka jmx端口 和 9094 为kafka broker端口
 			for _, p := range ports {
 				if (p >= 9092 && p < 9999) || (p >= 19092 && p < 19999) {
 					PidServicePortMap[pid_service] = p

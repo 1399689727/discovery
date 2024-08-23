@@ -64,7 +64,11 @@ func (i *Instances)Run(n9ev3 *N9eV3) error {
 	}
 
 	fmt.Println("---------------old mount list---------------")
-
+	// i.HostId == 0的处理
+	// if 0 说明没有挂载任何服务
+	// query 不能查询
+	// delete 做没有意义
+	// update 和 update_force 可以做
 	err = i.Query()
 	if err != nil {
 		return err
@@ -178,7 +182,7 @@ func (i *Instances)queryHostId() error {
 	request, err := http.NewRequest("GET", full_url, nil)
 
 	if err != nil {
-		logger.Error(err.Error())
+
 		return err
 	}
 
@@ -189,20 +193,20 @@ func (i *Instances)queryHostId() error {
 	resp, err := client.Do(request)
 	defer resp.Body.Close()
 	if err != nil {
-		logger.Error(err.Error())
+
 		return err
 	}
 	//fmt.Println("Body:", resp.Body, "Status:",  resp.Status)
 	body, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
-		logger.Error(err.Error())
+
 		return err
 	}
 
 	result := HostResult{}
 	err = json.Unmarshal(body, &result)
 	if err != nil {
-		logger.Error(err.Error())
+
 		return err
 	}
 	// fmt.Println("result:", result)
@@ -232,7 +236,7 @@ func (i *Instances)Query() error {
 
 	if i.HostId == 0 {
 		// bug fix 20230314，如果这这个机器没有任何挂载就hostId=0；
-		logger.Error("node is not mount in n9ev3")
+		logger.Info("no service mount on n9ev3")
 		return nil
 	}
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36

@@ -15,7 +15,10 @@ func removeNewlines(s string) string {
 
 func Feishu(msg string) error {
 	// 注意：飞书丢固定信息会好一些。
-
+	if len(msg) == 0 {
+		logger.Warn("msg is empty stop send to feishu")
+		return nil
+	}
 	// Content 是 string 类型， JSON 结构需要转义。可以先构造一个结构体，然后使用 JSON 序列化转成 string 类型，也可以通过已有的网页 JSON 转换工具进行转义。
 	contentType := "application/json"
 	apiUrl := fmt.Sprintf("https://open.feishu.cn/open-apis/bot/v2/hook/%s", setting.AppSetting.Feishu)

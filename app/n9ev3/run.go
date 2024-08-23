@@ -3,6 +3,7 @@ package n9ev3
 import (
 	"bytes"
 	"discovery/app/load"
+	"discovery/pkg"
 	"discovery/pkg/logger"
 	"errors"
 	"fmt"
@@ -20,10 +21,20 @@ type N9eV3 struct {
 
 func CheckN9eAgent() (err error) {
 
-	logger.Debug("systemctl status n9e-agent.service")
-
+	stat_check := ""
+	is6, err := pkg.IsCentOS6()
+	if err != nil {
+		logger.Error(err.Error())
+		return err
+	}
+	if is6 {
+		stat_check = "/etc/init.d/n9e-agent status"
+	} else {
+		stat_check = "systemctl status n9e-agent.service"
+	}
+	logger.Debug(stat_check)
 	// status telegraf
-	cmd := exec.Command("bash", "-c", "systemctl status n9e-agent.service")
+	cmd := exec.Command("bash", "-c", stat_check)
 
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
@@ -33,10 +44,12 @@ func CheckN9eAgent() (err error) {
 	logger.Debug(fmt.Sprintf("out:\n%s\nerr:\n%s\n", outStr, errStr))
 
 	if err != nil || errStr != "" {
+		logger.Warn(errStr)
 		return errors.New(errStr)
 	}
 	return nil
 }
+
 
 func (n9ev3 *N9eV3)Run() error {
 
@@ -52,6 +65,7 @@ func (n9ev3 *N9eV3)Run() error {
 	if err != nil {
 		return err
 	}
+
 	// 检查本客户端是否注册到tiger的租户
 	t := Tenant{}
 	err = t.Run(n9ev3)

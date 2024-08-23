@@ -5,6 +5,7 @@ import (
 	"discovery/app/load"
 	"discovery/app/n9ev3"
 	"discovery/app/prom"
+	"discovery/pkg/logger"
 	"discovery/pkg/message"
 	"errors"
 	"fmt"
@@ -58,7 +59,8 @@ func Run(cmd_type string) (err error) {
 
 	basec, err := load.LoadBaseConfig(cmd_type)
 	if err != nil {
-		_ = message.Feishu(err.Error())
+		logger.Error(err.Error())
+		_ = message.Feishu("load base config failed")
 		return err
 	}
 
@@ -66,7 +68,8 @@ func Run(cmd_type string) (err error) {
 
 	// 分析DB机器上需要被监控的服务；
 	if err = ana.Run(basec); err != nil {
-		_ = message.Feishu(err.Error())
+		logger.Error(err.Error())
+		_ = message.Feishu("run analyze failed")
 		return err
 	}
 
@@ -76,23 +79,27 @@ func Run(cmd_type string) (err error) {
 	if basec.SwitchOn == "n9e" {
 		err = app.n9e()
 		if err != nil {
-			_ = message.Feishu(err.Error())
+			logger.Error(err.Error())
+			_ = message.Feishu("run n9e failed")
 		}
 		return nil
 	} else if  basec.SwitchOn == "prom" {
 		err = app.prom()
 		if err != nil {
-			_ = message.Feishu(err.Error())
+			logger.Error(err.Error())
+			_ = message.Feishu("run prom failed")
 		}
 		return nil
 	} else if basec.SwitchOn == "both" {
 		err1 := app.n9e()
-		err2 := app.prom()
 		if err1 != nil {
-			_ = message.Feishu(err1.Error())
+			logger.Error(err1)
+			_ = message.Feishu("run n9e failed")
 		}
+		err2 := app.prom()
 		if err2 != nil {
-			_ = message.Feishu(err2.Error())
+			logger.Error(err2)
+			_ = message.Feishu("run prom failed")
 		}
 		return nil
 	} else {

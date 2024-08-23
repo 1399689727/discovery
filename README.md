@@ -23,7 +23,35 @@ go run main.go -c 0
 
 注意：为避免配置文件相对路径，配置文件放到/etc/discovery.ini
 
-#### 功能描述：  
+
+## 组件
+
+
+### 未完成
+
+cloudwatch
+cloudwathc_metrics_streams
+kafka_consumer
+ceph
+clickhouse
+
+### 已完成
+
+mysql
+redis
+mongo
+zookeeper
+rabbitmq
+canal
+elasticSearch
+etcd
+elasticSearch_query废弃
+
+
+
+
+## 功能描述
+
 
 范围
 1，依赖n9e，支持codis、redis、mysql、mongo、haproxy、tidb、kafka、zookeeper等。  
@@ -52,8 +80,7 @@ zk
 哪一个更符合告警预期啊？
 
 
-
-#### 编译
+## 编译
 
 
 export GOOS=linux  
@@ -69,7 +96,7 @@ scp discovery root@172.31.223.112:/tmp
 systemctl status telegraf
 
 
-#### bug fix
+## bug fix
 
 
 curl https://n9e-cn.tigerbrokers.net
@@ -121,84 +148,6 @@ netstat -tlnp|grep java|grep -v "127.0.0.1"|awk '{print $7,$4}'|sed 's/:::/:/'|a
 ps -ef|grep -v grep|grep 173359
 
 apache-zookeeper:zookeeper|canal.properties:canal|otter_node:otter|kafkaServer:kafka
-
-#### 记录ip和instance的映射关系
-
-CREATE TABLE `ip_instance_mapping` (
-`ID` int(11) NOT NULL AUTO_INCREMENT,
-`HOST` varchar(20) DEFAULT NULL,
-`PID` int(11) DEFAULT NULL,
-`SERVICE` varchar(30) DEFAULT NULL,
-`PORT` int(11) DEFAULT NULL,
-PRIMARY KEY (`ID`),
-UNIQUE KEY `ind_ip_instance_mapping_01` (`HOST`,`PID`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8
-
-https://www.cnblogs.com/rickiyang/p/11074180.html
-
-DB, _ := sql.Open("mysql", "root:123456@tcp(127.0.0.1:3306)/test")
-//设置数据库最大连接数
-DB.SetConnMaxLifetime(100)
-//设置上数据库最大闲置连接数
-DB.SetMaxIdleConns(10)
-//验证连接
-if err := DB.Ping(); err != nil {
-fmt.Println("open database fail")
-return
-}
-fmt.Println("connnect success")
-
-
-CREATE USER 'discover'@'%' IDENTIFIED BY 'OkVfcMhWVjSyAF';
-GRANT SELECT, INSERT, UPDATE, DELETE ON `dba`.`ip_instance_mapping` TO 'discover'@'%';
-
-
-UPDATE discover
-SET password = PASSWORD('newpasswd')
-WHERE user = 'dbadmin' AND
-host = 'localhost';
-
-
-//更多请阅读：https://www.yiibai.com/mysql/changing-password.html
-
-
-
-Request URL: https://n9e-cn.tigerbrokers.net/api/ams-ce/hosts/tenant
-Request Method: PUT
-
-{tenant: "inner", ids: [4262]}
-ids
-:
-[4262]
-tenant
-:
-"inner"
-
-
-{err: ""}
-err
-:
-""
-
-
-
-
-Request URL: https://n9e-cn.tigerbrokers.net/api/ams-ce/hosts/search?batch=172.31.223.112&field=ident&limit=10&p=1
-Request Method: GET
-
-batch: 172.31.223.112
-field: ident
-limit: 10
-p: 1
-
-
-fatal: [10.7.10.11]: FAILED! => {"changed": true, "cmd": "/data0/scripts/install//discovery/discovery update_force", "delta": "0:00:00.307405",
-"end": "2023-03-16 08:50:25.399415", "msg": "non-zero return code", "rc": 2, "start": "2023-03-16 08:50:25.092010", 
-
-"stderr": "panic: runtime error: index out of range [0] with length 0\n\ngoroutine 1 [running]:\ndiscovery/app/n9ev3.(*Query).Run(0xc0001d9d08)\n\t
-
-/Users/wecash/go/discovery/app/n9ev3/branch.go:178 
-+0xbcf\ndiscovery/app.(*Discovery).N9eV3(0xc0001479a0)\n\t/Users/wecash/go/discovery/app/app.go:235 +0x5ea\ndiscovery/app.(*Discovery).Run(0xc0001479a0)\n\t/Users/wecash/go/discovery/app/app.go:110 +0xaf\nmain.main()\n\t/Users/wecash/go/discovery/main.go:79 +0x6dd", "stderr_lines": ["panic: runtime error: index out of range [0] with length 0", "", "goroutine 1 [running]:", "discovery/app/n9ev3.(*Query).Run(0xc0001d9d08)", "\t/Users/wecash/go/discovery/app/n9ev3/branch.go:178 +0xbcf", "discovery/app.(*Discovery).N9eV3(0xc0001479a0)", "\t/Users/wecash/go/discovery/app/app.go:235 +0x5ea", "discovery/app.(*Discovery).Run(0xc0001479a0)", "\t/Users/wecash/go/discovery/app/app.go:110 +0xaf", "main.main()", "\t/Users/wecash/go/discovery/main.go:79 +0x6dd"], "stdout": "***************env and ip*********************\nenv: gz \nip: 10.7.10.11\nport: 3306 service: mysqld len(service): 6 pid: 20590\nport: 3307 service: mysqld len(service): 6 pid: 156086\n\u001b[0;90m[2023-03-16.08:50:25.187187]\u001b[0m \u001b[0;32m INFO\u001b[0m ana.PidServicePortMap:map[156086:::mysqld:[3307] 20590:::mysqld:[3306]]\nServiceMap: map[156086:0 20590:0]\n***************db port monitor*********************\n/bin/rm -f /usr/local/n9e-agent/etc/port/*\n/bin/mkdir -p /usr/local/n9e-agent/etc/port\n/bin/echo 'mysqld' > /usr/local/n9e-agent/etc/port/30_3306\n/bin/echo 'mysqld' > /usr/local/n9e-agent/etc/port/30_3307\nresult: {[{559 B8BKV53 10.7.10.11 10.7.10.11 hk-qw-0-11 [db-marketing]:qw-market-10.7.10.245:3307(m),qw-message-10.7.10.244:3306(m) 48 125Gi 5078Gi physical 1678927146 inner}] }\n***************old mount list*********************\ndb.path: inner.db.mysql db.id: 2352\ndelete node_id 2352\n***************new mount list*********************", "stdout_lines": ["***************env and ip*********************", "env: gz ", "ip: 10.7.10.11", "port: 3306 service: mysqld len(service): 6 pid: 20590", "port: 3307 service: mysqld len(service): 6 pid: 156086", "\u001b[0;90m[2023-03-16.08:50:25.187187]\u001b[0m \u001b[0;32m INFO\u001b[0m ana.PidServicePortMap:map[156086:::mysqld:[3307] 20590:::mysqld:[3306]]", "ServiceMap: map[156086:0 20590:0]", "***************db port monitor*********************", "/bin/rm -f /usr/local/n9e-agent/etc/port/*", "/bin/mkdir -p /usr/local/n9e-agent/etc/port", "/bin/echo 'mysqld' > /usr/local/n9e-agent/etc/port/30_3306", "/bin/echo 'mysqld' > /usr/local/n9e-agent/etc/port/30_3307", "result: {[{559 B8BKV53 10.7.10.11 10.7.10.11 hk-qw-0-11 [db-marketing]:qw-market-10.7.10.245:3307(m)
 
 
 172.30.65.35

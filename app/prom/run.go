@@ -29,11 +29,14 @@ type Prom struct {
 	TelegrafConfig
 }
 
+
 func (pro *Prom)incTags() (err error) {
 
-	data, err := GetTagFromDBA(pro)
+	s := &Sink2Disk{}
+	s.fname = setting.AppSetting.PidServiceTagFile
+	s.IncPidServicePortMap = pro.IncPidServicePortMap
+	data, err := s.Run()
 	if err != nil {
-		logger.Error(err.Error())
 		return
 	}
 	pro.fileMap = data
@@ -89,6 +92,7 @@ func (pro *Prom)print() (err error) {
 
 func (pro *Prom)Delete() (err error) {
 
+	err_cnt := 0
 	logger.Info("delete file ", setting.ProSetting.PromeTelegrafConf)
 	err = os.RemoveAll(setting.ProSetting.PromeTelegrafConf)
 	if os.IsNotExist(err) {
@@ -96,15 +100,48 @@ func (pro *Prom)Delete() (err error) {
 	} else if err != nil {
 		return err
 	}
-	return pro.restartTelegraf()
+	err = pro.restartTelegraf()
+	if err != nil {
+		logger.Error( fmt.Sprintf("restartTelegraf with error %s ", err.Error()))
+		err_cnt ++
+	}
+	is_ok, err := DBADeRegister()
+	if err != nil {
+		logger.Error(fmt.Sprintf("DBADeRegister with error %s ", err.Error()))
+		err_cnt ++
+	}
+	if !is_ok {
+		logger.Error("DBADeRegister failed")
+		err_cnt ++
+	}
+	if err_cnt > 0 {
+		return errors.New("delete failed with err_cnt > 0")
+	}
+
+	return
 }
 
 func (prom *Prom)statusTelegraf() (err error) {
 
 	var stdout, stderr bytes.Buffer
 
+	stat_check := ""
+	is6, err := pkg.IsCentOS6()
+	if err != nil {
+		logger.Error(err.Error())
+		return err
+	}
+
+	if is6 {
+		// centos 6：建议用 1.14，避免telegraf启动的bug。但是1.14不支持 redis sentinel
+		stat_check = "/etc/init.d/telegraf status"
+	} else {
+		// centos 7：建议用 1.31
+		stat_check = "systemctl status telegraf"
+	}
+	logger.Debug(stat_check)
 	// status telegraf
-	cmd := exec.Command("bash", "-c", "systemctl status telegraf")
+	cmd := exec.Command("bash", "-c", stat_check)
 
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
@@ -114,17 +151,30 @@ func (prom *Prom)statusTelegraf() (err error) {
 	logger.Debug(fmt.Sprintf("out:\n%s\nerr:\n%s\n", outStr, errStr))
 
 	if err != nil || errStr != "" {
-		return errors.New("systemctl status telegraf failed")
+		logger.Error(fmt.Sprintf("err = %s, errStr = %s",err, errStr))
+		return errors.New(fmt.Sprintf("%s failed",stat_check))
 	} else {
-		logger.Info("systemctl status telegraf ok")
+		logger.Info(fmt.Sprintf("%s ok",stat_check))
 		return nil
 	}
 }
 
 func (pro *Prom)restartTelegraf() (err error) {
 
+	stat_check := ""
+	is6, err := pkg.IsCentOS6()
+	if err != nil {
+		logger.Error(err.Error())
+		return err
+	}
+	if is6 {
+		stat_check = "/etc/init.d/telegraf restart"
+	} else {
+		stat_check = "systemctl restart telegraf"
+	}
+	logger.Debug(stat_check)
 	// restart telegraf
-	cmd := exec.Command("bash", "-c", "systemctl restart telegraf")
+	cmd := exec.Command("bash", "-c", stat_check)
 
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
@@ -134,10 +184,10 @@ func (pro *Prom)restartTelegraf() (err error) {
 	logger.Debug(fmt.Sprintf("out:\n%s\nerr:\n%s\n", outStr, errStr))
 
 	if err != nil || errStr != "" {
-		logger.Error("systemctl restart telegraf failed")
+		logger.Error(fmt.Sprintf("%s failed",stat_check))
 		return err
 	} else {
-		logger.Info("systemctl restart telegraf ok")
+		logger.Info(fmt.Sprintf("%s ok",stat_check))
 	}
 
 	return pro.statusTelegraf()
@@ -175,7 +225,8 @@ func (pro *Prom)Update() (err error) {
 	if _, err := os.Stat(dirname_); os.IsNotExist(err) {
 		err := os.MkdirAll(dirname_, os.ModePerm)
 		if err != nil {
-			logger.Error("Error creating directory:", err)
+			logger.Error(err.Error())
+			return errors.New("Directory created failed")
 		} else {
 			fmt.Println("Directory created successfully")
 		}
@@ -183,7 +234,7 @@ func (pro *Prom)Update() (err error) {
 	// 创建配置文件
 	file, err := os.OpenFile(setting.ProSetting.PromeTelegrafConf, os.O_WRONLY|os.O_TRUNC|os.O_CREATE, 0644)
 	if err != nil {
-		logger.Error(err.Error())
+
 		return
 	}
 	logger.Info("generate telegraf:", setting.ProSetting.PromeTelegrafConf)
@@ -191,7 +242,7 @@ func (pro *Prom)Update() (err error) {
 	err = t.Execute(file, telegrafConfig)
 	if err != nil {
 		logger.Error("telegrafConfig:", err)
-		return
+		return	errors.New("generate telegrafConfig failed")
 	}
 	err = pro.restartTelegraf()
 	return
@@ -218,8 +269,10 @@ func (pro *Prom)Run(ana *anaylze.Analyze, promc *load.PromConfig) (err error) {
 
 	// 状态检查
 	err = pro.statusTelegraf()
+	//logger.Debug("statusTelegraf:", err)
 	if err != nil {
-		_ = message.Feishu(err.Error())
+		logger.Error(err.Error())
+		_ = message.Feishu("statusTelegraf failed")
 		return err
 	}
 

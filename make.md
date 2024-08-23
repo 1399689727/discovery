@@ -9,6 +9,8 @@ mv main discovery
 # scp discovery root@172.30.65.36:/root
 # scp discovery root@172.30.65.37:/data0/scripts/install/discovery/
 # scp discovery root@172.30.65.37:/data0/scripts/ansible_base/tool_command
+# scp discovery root@172.30.65.37:/tmp
+
 # cp discovery /Users/wecash/go/dba_tools/ansible/ansible_base/tool_command
 # scp discovery root@172.30.65.69:/data0/scripts/install/discovery/
 # scp discovery root@172.30.65.67:/data0/scripts/install/discovery/
@@ -30,6 +32,14 @@ mv main discovery
 # scp discovery root@10.68.37.146:/data0/scripts/install/discovery/discovery
 # scp discovery root@10.68.37.174:/data0/scripts/install/discovery/discovery
 # scp discovery root@10.77.4.97:/data0/scripts/install/discovery/discovery
+# scp discovery root@10.20.128.32:/data0/scripts/install/discovery/discovery
+# scp discovery root@192.168.146.91:/data0/scripts/install/discovery/discovery
+# scp discovery root@172.30.65.22:/tmp
+# scp discovery root@172.30.65.22:/data0/scripts/install/discovery/discovery
+# scp discovery root@172.17.101.19:/data0/scripts/install/discovery/discovery
+# scp discovery root@172.31.222.252:/data0/scripts/install/discovery/discovery
+# scp discovery root@10.7.13.54:/data0/scripts/install/discovery/discovery
+
 
 scp discovery root@172.30.75.21:/root
 scp discovery root@172.30.75.22:/data0/scripts/install/discovery/

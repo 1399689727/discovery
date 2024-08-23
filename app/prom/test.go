@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"database/sql"
+	"discovery/pkg"
 	"discovery/pkg/logger"
 	"discovery/pkg/message"
 	"discovery/pkg/setting"
@@ -13,6 +14,7 @@ import (
 	"github.com/redis/go-redis/v9"
 	"github.com/samuel/go-zookeeper/zk"
 	"github.com/toolkits/pkg/file"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 	"io/ioutil"
@@ -60,9 +62,8 @@ func (mid *MiddleWare)PortTest() error {
 	// 连接到服务器
 	conn, err := net.Dial("tcp", address)
 	if err != nil {
-		error_message := fmt.Sprintf("telnet %s %s error: %s", mid.Host, port, err)
-		logger.Error(error_message)
-		_ = message.Feishu(error_message)
+		logger.Error(err.Error())
+		_ = message.Feishu(fmt.Sprintf("telnet %s %s failed", mid.Host, port))
 		return err
 	}
 	logger.Debug("telnet ", mid.Host, ":", port, " success")
@@ -141,12 +142,18 @@ func (prom *HttpWithNoPwd)TestURL(url string) (err error) {
 	// 是否可以通过配置文件
 	logger.Debug("prom:", url)
 	// 发送GET请求
-	resp, err := http.Get(url)
+	client := &http.Client{
+		// 20240814 larry fix 发现canal卡住了
+		// curl http://10.9.10.126:11115/metrics
+		Timeout: 5 * time.Second, // 设置总超时时间为10秒
+	}
+	resp, err := client.Get(url)
+	//resp, err := http.Get(url)
 	if err != nil {
 		// 20240722 larry fix 服务服务关掉之后的报错
 		// Get "http://10.68.36.119:11112/metrics\": dial tcp 10.68.36.119:11112: connect: connection refused
 		logger.Error(err.Error())
-		_ = message.Feishu(err.Error())
+		_ = message.Feishu(fmt.Sprintf("operation %s failed", url))
 		return nil
 	}
 	defer resp.Body.Close() // 确保在函数结束时关闭响应体
@@ -169,6 +176,53 @@ func (prom *HttpWithNoPwd)TestURL(url string) (err error) {
 	return nil
 }
 
+func (prom *HttpWithPwd)TestURL(url string, user string, pwd string) (err error){
+
+	// 创建一个新的 HTTP 请求
+	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+
+		return
+	}
+
+	// 设置基本认证
+	req.SetBasicAuth(user, pwd)
+
+	// 创建一个 HTTP 客户端
+	client := &http.Client{
+		Timeout: 5 * time.Second,
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		// 20240722 larry fix 服务服务关掉之后的报错
+		// Get "http://10.68.36.119:11112/metrics\": dial tcp 10.68.36.119:11112: connect: connection refused
+		logger.Error(err.Error())
+		_ = message.Feishu(fmt.Sprintf("operation %s failed", url))
+		return nil
+	}
+	defer resp.Body.Close()
+
+	// 检查响应状态码是否为200
+	if resp.StatusCode != http.StatusOK {
+
+		// 读取响应内容
+		body, err := ioutil.ReadAll(resp.Body)
+		if err != nil {
+			fmt.Println("读取响应内容失败:", err)
+			return err
+		}
+		logger.Error(fmt.Sprintf("%s %d %s",url, resp.StatusCode, string(body)))
+		message.Feishu("resp StatusCode failed")
+		return nil
+	}
+
+	// 打印响应状态和响应
+	//logger.Info(string(body))
+	logger.Debug("test ok")
+	return nil
+
+}
+
 func (my *MySQL)Test() error {
 
 	my.Username = strings.Split(setting.ProSetting.MyUserPwd, ":::")[0]
@@ -189,7 +243,7 @@ func (my *MySQL)Test() error {
 	err = db.Ping()
 	if err != nil {
 		error_message := fmt.Sprintf("conn mysql error: %s", MyConnStr)
-		logger.Error(err.Error())
+		logger.Error(error_message)
 		_ = message.Feishu(error_message)
 		return nil
 	}
@@ -216,7 +270,7 @@ func (rds *RedisServer)GetPass(config_file string) (err error) {
 		return err
 	} else
 	{
-		return errors.New("can't find redis config under /etc/redis_port.conf")
+		return errors.New(fmt.Sprintf("can't find redis config under %s", config_file))
 	}
 }
 
@@ -256,7 +310,7 @@ func (rds *RedisServer)Test() (err error) {
 	}
 	err = rds.Check()
 	if err != nil {
-		logger.Error(err)
+
 		return
 	}
 	logger.Debug("redis test ok")
@@ -280,12 +334,12 @@ func (cod *CodisServer)Test() (err error) {
 	logger.Debug(config_file)
 	err = cod.GetPass(config_file)
 	if err != nil {
-		logger.Error(err.Error())
+
 		return
 	}
 	err = cod.Check()
 	if err != nil {
-		logger.Error(err.Error())
+
 		return
 	}
 	logger.Debug("codis test ok")
@@ -302,11 +356,13 @@ func (zoo *Zookeeper)Test() (err error) {
 	conn, _, err := zk.Connect(servers, time.Second * 5)
 	if err != nil {
 		logger.Error(fmt.Sprintf("url: %s %s", zoo_url, err.Error()))
-		_ = message.Feishu(err.Error())
+		_ = message.Feishu(fmt.Sprintf("zookeeper %s test error", zoo_url))
 		return
 	}
 	defer conn.Close()
-	children, stat, _, err := conn.ChildrenW("/")
+	// 20240814 larry 使用Children替换 ChildrenW避免查询zookeeper阻塞
+	//children, stat, _, err := conn.ChildrenW("/")
+	children, stat, err := conn.Children("/")
 	if err != nil {
 		return
 	}
@@ -358,51 +414,6 @@ func (kae *KafkaExporter)Test() (err error) {
 
 }
 
-func (prom *HttpWithPwd)TestURL(url string, user string, pwd string) (err error){
-
-	// 创建一个新的 HTTP 请求
-	req, err := http.NewRequest("GET", url, nil)
-	if err != nil {
-		logger.Error(err.Error())
-		return
-	}
-
-	// 设置基本认证
-	req.SetBasicAuth(user, pwd)
-
-	// 创建一个 HTTP 客户端
-	client := &http.Client{}
-	resp, err := client.Do(req)
-	if err != nil {
-		// 20240722 larry fix 服务服务关掉之后的报错
-		// Get "http://10.68.36.119:11112/metrics\": dial tcp 10.68.36.119:11112: connect: connection refused
-		logger.Error(err.Error())
-		_ = message.Feishu(err.Error())
-		return nil
-	}
-	defer resp.Body.Close()
-
-	// 检查响应状态码是否为200
-	if resp.StatusCode != http.StatusOK {
-
-		// 读取响应内容
-		body, err := ioutil.ReadAll(resp.Body)
-		if err != nil {
-			fmt.Println("读取响应内容失败:", err)
-			return err
-		}
-		logger.Error(fmt.Sprintf("%s %d %s",url, resp.StatusCode, string(body)))
-		message.Feishu(fmt.Sprintf("resp StatusCode %d", resp.StatusCode))
-		return nil
-	}
-
-	// 打印响应状态和响应
-	//logger.Info(string(body))
-	logger.Debug("test ok")
-	return nil
-
-}
-
 func (es *ElasticSearch)Test() (err error) {
 
 	// mq: 不好测试
@@ -430,29 +441,45 @@ func (mgo *Mongo)Test() (err error) {
 	option :=  options.Client().ApplyURI(mgo_url).SetConnectTimeout(5*time.Second)
 	client, err := mongo.Connect(ctx, option)
 	if err != nil {
-		logger.Error(err.Error())
+
 		return
 	}
 	// 使用defer关键字确保在main函数结束时断开连接
 	defer func() {
 		if err := client.Disconnect(ctx); err != nil {
-			logger.Error(err.Error())
+
 		}
 		logger.Debug("Connection to MongoDB closed.")
 	}()
 
-	err = client.Ping(ctx,nil)
+	var result bson.M
+	err = client.Database("admin").RunCommand(ctx, bson.D{{"buildInfo", 1}}).Decode(&result)
 	if err != nil {
-		logger.Error(fmt.Sprintf("url: %s %s", mgo_url, err.Error()))
-		_ = message.Feishu(err.Error())
-		return nil
+		return
 	}
-	logger.Debug("test ok")
+
+	version, ok := result["version"].(string)
+	if !ok {
+		return errors.New("MongoDB version not found")
+	} else {
+		logger.Debug(fmt.Sprintf("MongoDB version: %s", version))
+	}
+
+	is_big, err := pkg.IsMongoBig36(version)
+	if err != nil {
+		return
+	}
+	// 20240731 因为telegraf不能采集3.6以下的版本，所以需要捕获异常并处理。
+	if !is_big {
+		return errors.New("MongoDB >= 3.6")
+	}
+
 	return
 }
 
 func (v5 *Prom)GetServices() (err error) {
 
+	// 除了端口存活，一旦校验不通过的服务，都会被过滤掉
 	mys :=   []MySQL{}
 	rdses := []RedisServer{}
 	cods :=  []CodisServer{}
@@ -469,106 +496,135 @@ func (v5 *Prom)GetServices() (err error) {
 	cans :=  []CanalServer{}
 	ess :=   []ElasticSearch{}
 
+	is6, err := pkg.IsCentOS6()
 
 	for _, middleware := range v5.MiddleWares {
 		logger.Debug("v5.analyze.MiddleWares:",  middleware.DBCategory)
 
 		err = middleware.PortTest()
 		if err != nil {
+			logger.Error("middleware.PortTest error:", err.Error())
 			return err
 		}
-		switch middleware.DBCategory {
+		switch {
 
-		case "mysqld":
+		case middleware.DBCategory == "mysqld":
 			my := &MySQL{}
 			my.MiddleWare = middleware
 			err = my.Test()
 			if err != nil {
-				return err
+				logger.Error("my.Test error:", err.Error())
+				message.Feishu(fmt.Sprintf("my.Test error: %s", err.Error()))
+				return nil
 			}
 			mys = append(mys, *my)
-		case "redis-server":
+		case middleware.DBCategory == "redis-server":
 			rds := &RedisServer{}
 			rds.MiddleWare = middleware
 			err = rds.Test()
 			if err != nil {
-				return err
+				logger.Error("rds.Test error:", err.Error())
+				message.Feishu(fmt.Sprintf("rds.Test error: %s", err.Error()))
+				return nil
 			}
 			rdses = append(rdses, *rds)
-		case "codis-server":
+		case middleware.DBCategory == "codis-server":
 			rds := &CodisServer{}
 			rds.MiddleWare = middleware
 			err = rds.Test()
 			if err != nil {
-				return err
+				logger.Error("Codis.Test error:", err.Error())
+				message.Feishu(fmt.Sprintf("Codis.Test error: %s", err.Error()))
+				return nil
 			}
 			cods = append(cods, *rds)
-		case "redis-sentinel":
+		case middleware.DBCategory == "redis-sentinel" && is6 == false:
 			sentinel := &RedisSentinel{}
 			sentinel.MiddleWare = middleware
 			rds_sentinels = append(rds_sentinels, *sentinel)
-		case "mongod":
+		case middleware.DBCategory == "mongod":
 			mgo := &Mongo{}
 			mgo.MiddleWare = middleware
 			err = mgo.Test()
 			if err != nil {
-				return err
+				if err.Error() == "MongoDB >= 3.6"{
+					logger.Warn("telegraf requires MongoDB version >= 3.6, skip")
+				} else {
+					logger.Error("mgo.Test error:", err.Error())
+					message.Feishu(fmt.Sprintf("mgo.Test error: %s", err.Error()))
+				}
+				return nil
+
 			}
 			mgos = append(mgos, *mgo)
-		case "beam.smp":
+		case middleware.DBCategory == "beam.smp":
 			mq := &RabbitMQ{}
 			mq.MiddleWare = middleware
 			err = mq.Test()
 			if err != nil {
-				return err
+				logger.Error("mq.Test error:", err.Error())
+				message.Feishu(fmt.Sprintf("mq.Test error: %s", err.Error()))
+				return nil
 			}
 			mqs = append(mqs, *mq)
-		case "kafka_exporter":
+		case middleware.DBCategory == "kafka_exporter":
 			kafe := &KafkaExporter{}
 			kafe.MiddleWare = middleware
 			err = kafe.Test()
 			if err != nil {
-				return err
+				logger.Error("kafe.Test error:", err.Error())
+				message.Feishu(fmt.Sprintf("kafe.Test error: %s", err.Error()))
+				return nil
 			}
 			kafes = append(kafes, *kafe)
-		case "zookeeper":
+		case middleware.DBCategory == "zookeeper":
 			zoo := &Zookeeper{}
 			zoo.MiddleWare = middleware
 			err = zoo.Test()
 			if err != nil {
-				return err
+				logger.Error("zoo.Test error:", err.Error())
+				message.Feishu(fmt.Sprintf("zoo.Test error: %s", err.Error()))
+				return nil
 			}
 			zoos = append(zoos, *zoo)
-		case "nacos":
+		case middleware.DBCategory == "nacos" && is6 == false:
 			nac := &Nacos{}
 			nac.MiddleWare = middleware
 			err = nac.Test()
 			if err != nil {
-				return err
+				logger.Error("nac.Test error:", err.Error())
+				message.Feishu(fmt.Sprintf("nac.Test error: %s", err.Error()))
+				return nil
 			}
 			nacs = append(nacs, *nac)
-		case "canal-server":
+		case middleware.DBCategory == "canal-server" && is6 == false:
 			can := &CanalServer{}
 			can.MiddleWare = middleware
 			err = can.Test()
 			if err != nil {
-				return err
+				logger.Error("can.Test error:", err.Error())
+				message.Feishu(fmt.Sprintf("can.Test error: %s", err.Error()))
+				return nil
 			}
 			cans = append(cans, *can)
-		case "es":
+		case middleware.DBCategory == "es":
 			es := &ElasticSearch{}
 			es.MiddleWare = middleware
 			err = es.Test()
 			if err != nil {
-				return err
+				logger.Error("es.Test error:", err.Error())
+				message.Feishu(fmt.Sprintf("es.Test error: %s", err.Error()))
+				return nil
 			}
 			ess = append(ess, *es)
-		case "etcd":
+		case middleware.DBCategory == "etcd" && is6 == false:
 			et := &ETCD{}
 			et.MiddleWare = middleware
 			err = et.Test()
 			if err != nil {
-				return err
+				logger.Error("et.Test error:", err.Error())
+				message.Feishu(fmt.Sprintf("et.Test error: %s", err.Error()))
+				return nil
 			}
 			ets = append(ets, *et)
 
