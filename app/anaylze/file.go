@@ -49,7 +49,7 @@ func (s *Sink2Disk)recordInc() error {
 
 	jsonData, err := ioutil.ReadFile(s.fname)
 	if err != nil {
-		logger.Error(err.Error())
+
 		return err
 	}
 	// 处理文件为空
@@ -60,7 +60,7 @@ func (s *Sink2Disk)recordInc() error {
 	err = json.Unmarshal(jsonData, &s.fileMap)
 	if err != nil {
 		logger.Error("jsonData:", jsonData)
-		logger.Error(err.Error())
+
 		return err
 	}
 
@@ -81,7 +81,7 @@ func (s *Sink2Disk)Delete() error {
 
 	_, err := os.OpenFile(s.fname, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
 	if err != nil {
-		logger.Error(err.Error())
+
 		return err
 	}
 
@@ -93,19 +93,19 @@ func (s *Sink2Disk)Update() error {
 	
 	err := s.recordInc()
 	if err != nil {
-		logger.Error(err.Error())
+
 		return err
 	}
 
 	err = s.write()
 	if err != nil {
-		logger.Error(err.Error())
+
 		return err
 	}
 	// 打印结果
 	err = s.print()
 	if err != nil {
-		logger.Error(err.Error())
+
 		return err
 	}
 	return nil
@@ -127,13 +127,13 @@ func (s *Sink2Disk)Query() error {
 
 	err := s.recordInc()
 	if err != nil {
-		logger.Error(err.Error())
+
 		return err
 	}
 
 	err = s.print()
 	if err != nil {
-		logger.Error(err.Error())
+
 		return err
 	}
 	return nil
