@@ -29,7 +29,7 @@ func DBADeRegister() (is_ok bool, err error){
 
 	// 组装request数据
 	is_ok = false
-	if len(setting.AppSetting.DBAURL) > 0 && len(setting.AppSetting.DBATOKEN) > 0 {
+	if len(setting.AppSetting.DBAURL) == 0 || len(setting.AppSetting.DBATOKEN) == 0 {
 		return is_ok, errors.New("DBAURL or DBATOKEN is empty in config file")
 	}
 	r := EtcdData{}
@@ -108,7 +108,7 @@ type ResponseData struct {
 
 func DBAQuery(IncPidServicePortMap map[string]int) (data map[int]PortTag, err error){
 
-	if len(setting.AppSetting.DBAURL) > 0 && len(setting.AppSetting.DBATOKEN) > 0 {
+	if len(setting.AppSetting.DBAURL) == 0 || len(setting.AppSetting.DBATOKEN) == 0 {
 		return nil, errors.New("DBAURL or DBATOKEN is empty in config file")
 	}
 	// 组装request数据

@@ -5,28 +5,28 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5a6ae0ec-8b49-4a30-9125-e334b5b27b40" name="Default" comment="">
-      <change afterPath="$PROJECT_DIR$/app/prom/dba.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/pkg/version.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/testcase/test14/discovery" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/testcase/test14/main.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/testcase/test15/main.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/anaylze/extra.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/arch.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/conf/discovery.service" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/conf/discovery.tag" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/testcase/test16/main" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/testcase/test16/main.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/172.31.223.112.png" beforeDir="false" afterPath="$PROJECT_DIR$/testcase/172.31.223.112.png" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/anaylze/file.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/anaylze/file.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/anaylze/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/anaylze/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/n9ev3/instances.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/n9ev3/instances.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/n9ev3/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/n9ev3/run.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/prom/dba.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/prom/dba.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/prom/file.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/prom/file.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/prom/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/prom/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/prom/test.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/prom/test.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conf/app.ini" beforeDir="false" afterPath="$PROJECT_DIR$/conf/app.ini" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/discovery" beforeDir="false" afterPath="$PROJECT_DIR$/discovery" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/go.mod" beforeDir="false" afterPath="$PROJECT_DIR$/go.mod" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/go.sum" beforeDir="false" afterPath="$PROJECT_DIR$/go.sum" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/make.md" beforeDir="false" afterPath="$PROJECT_DIR$/make.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pkg/message/feishu.go" beforeDir="false" afterPath="$PROJECT_DIR$/pkg/message/feishu.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/requirement.md" beforeDir="false" afterPath="$PROJECT_DIR$/requirement.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pkg/function.go" beforeDir="false" afterPath="$PROJECT_DIR$/pkg/function.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/telegraf.conf" beforeDir="false" afterPath="$PROJECT_DIR$/testcase/telegraf.conf" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/telegraf_install.sh" beforeDir="false" afterPath="$PROJECT_DIR$/testcase/telegraf_install.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test 10.68.37.168.md" beforeDir="false" afterPath="$PROJECT_DIR$/testcase/test 10.68.37.168.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test 172.30.75.21.md" beforeDir="false" afterPath="$PROJECT_DIR$/testcase/test 172.30.75.21.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test 172.30.75.37.md" beforeDir="false" afterPath="$PROJECT_DIR$/testcase/test 172.30.75.37.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test.md" beforeDir="false" afterPath="$PROJECT_DIR$/testcase/test.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -210,11 +210,11 @@
       <recent name="$PROJECT_DIR$/test04" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/conf" />
+      <recent name="$PROJECT_DIR$/testcase" />
       <recent name="$PROJECT_DIR$/app/anaylze" />
       <recent name="$PROJECT_DIR$/test" />
       <recent name="$PROJECT_DIR$/pkg/message" />
-      <recent name="$PROJECT_DIR$/test10" />
-      <recent name="$PROJECT_DIR$" />
     </key>
   </component>
   <component name="RunManager">

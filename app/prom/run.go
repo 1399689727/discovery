@@ -39,10 +39,20 @@ func (pro *Prom)incTags() (err error) {
 	if err != nil {
 		return
 	}
+	// portTag file
 	pro.fileMap = data
 
-	MiddleWares  :=  []MiddleWare{}
+	MiddleWares := []MiddleWare{}
+	// 因为服务重启pid会变化，如果discovery不执行 update_force, 文件PidServiceHisFile 同一个端口必然存在多个相同的port
+	// 所以IncPidServicePortMap按照port获取需要去除重复
+	portMap := make(map[int]bool)
 	for pid_service, port := range pro.IncPidServicePortMap {
+
+		logger.Debug("pid_service:", pid_service, "port:", port)
+		if portMap[port] {
+			logger.Warn(fmt.Sprintf("port %d is duplicate, skip it", port))
+			continue
+		}
 		m := MiddleWare{}
 		service := strings.Split(pid_service, ":::")[1]
 		switch service {
@@ -64,6 +74,8 @@ func (pro *Prom)incTags() (err error) {
 			m.Important = "99"
 		}
 
+		// 将端口添加到 portMap 中
+		portMap[port] = true
 		MiddleWares = append(MiddleWares, m)
 	}
 
@@ -117,6 +129,7 @@ func (pro *Prom)Delete() (err error) {
 	if err_cnt > 0 {
 		return errors.New("delete failed with err_cnt > 0")
 	}
+	logger.Info("delete success with telegraf and etcd")
 
 	return
 }

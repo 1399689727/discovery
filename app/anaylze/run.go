@@ -2,9 +2,7 @@ package anaylze
 
 import (
 	"discovery/app/load"
-	"discovery/pkg/logger"
 	"discovery/pkg/setting"
-	"errors"
 	"fmt"
 	"os/exec"
 	"sort"
@@ -17,8 +15,14 @@ type Analyze struct {
 
 	Config 					 *load.BaseConfig
 	pidServicePortsMap       map[string][]int
-	PidServicePortMap        map[string]int        // 出参：n9ev3
-	IncPidServicePortMap	 map[string]int        // 出参：prometheus
+	PidServicePortMap        map[string]int        	   // 出参：n9ev3
+	IncPidServicePortMap	 map[string]int        	   // 出参：prometheus
+	ServiceExporterMap	     map[string]*Exporter
+}
+
+type Exporter struct {
+	Port	 int
+	Alive	 bool
 }
 
 func (ana *Analyze)Run(config *load.BaseConfig) (err error) {
@@ -35,16 +39,18 @@ func (ana *Analyze)Run(config *load.BaseConfig) (err error) {
 	if err != nil {
 		return
 	}
+	// 生成服务被监控的唯一端口
 	err = ana.selectMonitorPorts()
 	if err != nil {
 		return
 	}
+	// 生产服务增量的端口
 	err = ana.inc()
 	if err != nil {
 		return
 	}
-	return
 
+	return
 }
 
 func MergeMapStringIntArray(mObj ...map[string][]int) map[string][]int {
@@ -90,10 +96,8 @@ func isServiceTag(pid int, service_tag string) (bool, error) {
 	ps_str_result := strings.TrimSpace(string(ps_byte_result))
 	// logger.Debug(fmt.Sprintf("ps_str_result: %s service_tag: %s",ps_str_result, service_tag))
 	if strings.Contains(ps_str_result, service_tag) {
-		logger.Debug("yes")
 		return true, nil
 	} else {
-		logger.Debug("no")
 		return false, nil
 	}
 }
@@ -215,7 +219,7 @@ func (ana *Analyze)getStage02() error {
 				ports =  tmp_map[pid]
 			}
 			ports = append(ports, port)
-			//sort.Ints(ports)
+
 			tmp_map[pid] = RemoveDumpliAndSort(ports)
 		}
 	}
@@ -244,113 +248,6 @@ func (ana *Analyze)getStage02() error {
 
 }
 
-func (ana *Analyze)selectMonitorPorts() (err error) {
-
-	PidServicePortMap :=  map[string]int{}
-
-	for pid_service, ports := range ana.pidServicePortsMap {
-		logger.Debug(pid_service)
-		service := strings.Split(pid_service, ":::")[1]
-		switch service {
-		case "mysqld":
-			PidServicePortMap[pid_service] = ports[0]
-		case "redis-server":
-			// #bind 172.30.65.37 不配置bind关系会存在tcp和tcp6
-			// tcp        0      0 0.0.0.0:6381            0.0.0.0:*               LISTEN      20147/redis-server
-			// tcp6       0      0 :::6381                 :::*                    LISTEN      20147/redis-server
-			PidServicePortMap[pid_service] = ports[0]
-		case "codis-proxy":
-			for _, p := range ports {
-				if (p >= 19000 && p < 19009) {
-					PidServicePortMap[pid_service] = p
-				}
-			}
-		case "mongod":
-			PidServicePortMap[pid_service] = ports[0]
-		case "beam.smp":
-			for _, p := range ports {
-				if (p >= 15672 && p < 15692) {
-					PidServicePortMap[pid_service] = p
-				}
-			}
-		case "kafka":
-			// 3014 为kafka jmx端口 和 9094 为kafka broker端口
-			for _, p := range ports {
-				if (p >= 9092 && p < 9999) || (p >= 19092 && p < 19999) {
-					PidServicePortMap[pid_service] = p
-				}
-			}
-		case "zookeeper":
-			for _, p := range ports {
-				if (p >= 2181 && p < 2189) {
-					PidServicePortMap[pid_service] = p
-				}
-			}
-		case "nacos":
-			for _, p := range ports {
-				if (p >= 8848 && p < 8858) {
-					PidServicePortMap[pid_service] = p
-				}
-			}
-		case "etcd":
-			PidServicePortMap[pid_service] = ports[0]
-		case "canal-server":
-			PidServicePortMap[pid_service] = ports[len(ports)-1]
-		default:
-			PidServicePortMap[pid_service] = ports[0]
-		}
-	}
-
-	ana.PidServicePortMap = PidServicePortMap
-	logger.Debug("ana.PidServicePortMap:", ana.PidServicePortMap)
-
-	return
-}
-
-func (ana *Analyze)inc() (err error) {
-
-	s := &Sink2Disk{}
-	s.currMap = ana.PidServicePortMap
-	s.fname = ana.Config.PidServiceHisFile
-
-	if ana.Config.CmdType == "query" {
-		err = s.Query()
-		if err != nil {
-			return err
-		}
-		return nil
-	} else if ana.Config.CmdType == "delete" {
-
-		err = s.Delete()
-		if err != nil {
-			return err
-		}
-		ana.IncPidServicePortMap = s.fileMap
-		return
-	} else if ana.Config.CmdType == "update" {
-
-		err = s.Update()
-		if err != nil {
-			return err
-		}
-		ana.IncPidServicePortMap = s.fileMap
-		return
-	} else if ana.Config.CmdType == "update_force" {
-
-		err = s.UpdateForce()
-		if err != nil {
-			return err
-		}
-		ana.IncPidServicePortMap = ana.PidServicePortMap
-
-		return
-
-	} else {
-		// toDo: not support
-		return errors.New("only support query|delete|update|update_force ")
-	}
-
-}
 
 
 
