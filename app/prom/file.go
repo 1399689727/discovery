@@ -10,13 +10,6 @@ import (
 	"os"
 )
 
-//type IP struct {
-//	Hostname string `json:"hostname"`
-//	Zone  	 string `json:"zone"`
-//	Cabinet  string `json:"cabinet"`
-//	Env  	 string `json:"env"`
-//	BU  	 string `json:"bu"`
-//}
 
 type PortTag struct {
 	Cluster  	 string `json:"cluster"`
