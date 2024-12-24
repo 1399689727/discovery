@@ -134,7 +134,7 @@ func getPid(kafka_server string) (pid string, err error){
 
 func (exp *Exporters)fixStatusExporter() (tmpPidServicePortMap map[string]int, err error) {
 
-	//tmpPidServicePortMap := map[string]int{}
+	tmpPidServicePortMap = map[string]int{}
 	for service_port, exporter := range exp.ServiceExporterMap {
 
 		service := strings.Split(service_port, ":::")[0]
@@ -185,7 +185,7 @@ func (exp *Exporters)fixStatusExporter() (tmpPidServicePortMap map[string]int, e
 		}
 
 	}
-	return
+	return tmpPidServicePortMap, nil
 
 }
 
