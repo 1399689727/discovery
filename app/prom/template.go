@@ -1,5 +1,60 @@
 package prom
 
+import (
+	"discovery/pkg/logger"
+	"discovery/pkg/setting"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"text/template"
+)
+
+func (pro *Prom)GenTemplate() (err error) {
+
+
+	if err = pro.genTemplate(); err != nil {
+		return
+	}
+	// 创建模板
+	t, err := template.New("telegrafConfig").Funcs(template.FuncMap{
+		"join": func(elements []string, sep string) string {
+			return fmt.Sprintf("%s", sep, elements)
+		},
+	}).Parse(pro.Templ)
+	if err != nil {
+		fmt.Println("parse config file error:", err)
+		return
+	}
+
+	telegrafConfig := pro.TelegrafConfig
+	// 如果目录不存在就创建目录
+	dirname_ := filepath.Dir(setting.ProSetting.PromeTelegrafConf)
+	if _, err := os.Stat(dirname_); os.IsNotExist(err) {
+		err := os.MkdirAll(dirname_, os.ModePerm)
+		if err != nil {
+			logger.Error(err.Error())
+			return errors.New("Directory created failed")
+		} else {
+			fmt.Println("Directory created successfully")
+		}
+	}
+	// 创建配置文件
+	file, err := os.OpenFile(setting.ProSetting.PromeTelegrafConf, os.O_WRONLY|os.O_TRUNC|os.O_CREATE, 0644)
+	if err != nil {
+
+		return
+	}
+	logger.Info("generate telegraf:", setting.ProSetting.PromeTelegrafConf)
+	// 生成Telegraf配置文件
+	err = t.Execute(file, telegrafConfig)
+	if err != nil {
+		logger.Error("telegrafConfig:", err)
+		return	errors.New("generate telegrafConfig failed")
+	}
+	return pro.restartTelegraf()
+}
+
 
 func (pro *Prom)genTemplate() (err error) {
 

@@ -5,62 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5a6ae0ec-8b49-4a30-9125-e334b5b27b40" name="Default" comment="">
-      <change afterPath="$PROJECT_DIR$/app/anaylze/exporter.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/disk/print.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/operate/operate.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/anaylze/extra.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/anaylze/extra.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/anaylze/file.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/disk/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/anaylze/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/anaylze/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/n9ev3/instances.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/n9ev3/instances.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/n9ev3/port.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/n9ev3/port.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/n9ev3/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/n9ev3/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/n9ev3/tenant.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/n9ev3/tenant.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/prom/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/prom/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/prom/test.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/prom/test.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conf/app.ini" beforeDir="false" afterPath="$PROJECT_DIR$/conf/app.ini" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/discovery" beforeDir="false" afterPath="$PROJECT_DIR$/discovery" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/main.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/prom/template.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/prom/template.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/make.md" beforeDir="false" afterPath="$PROJECT_DIR$/make.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test01/feishu.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test02/cluster.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test02/codis" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test02/codis.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test02/go.mod" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test02/go.sum" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test02/kafka.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test02/mid.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test02/mongo.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test02/mysql.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test02/rabbitmq" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test02/rabbitmq.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test02/redis.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test02/redis_sentinel.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test02/tidb.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test02/zookeeper.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test03/ReadMe.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test03/go.mod" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test03/main2.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test04/1.conf" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test04/main.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test05/template.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test06/go.sum" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test06/nacos.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test07/canal.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test08/main.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test08/map.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test09/logger/logger.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test09/main.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test10/mysql.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test11/main.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test12/rabbitmq.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test13/main.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test14/discovery" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test14/main.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test15/main.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test16/main" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test16/main.go" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
