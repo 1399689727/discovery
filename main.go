@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"github.com/alecthomas/kingpin/v2"
 	"github.com/sirupsen/logrus"
-	"os"
 )
 
 
@@ -32,15 +31,9 @@ func main() {
 
 	fmt.Println(fmt.Sprintf("ip: %s", setting.AppSetting.IP))
 
-	err := app.Run(*cmd_type)
-	if err != nil {
+	if err := app.Run(*cmd_type); err != nil {
 		logger.Error(err.Error())
-		err = message.Feishu("main error")
-		if err != nil {
-			logger.Error(err.Error())
-			os.Exit(1)
-		}
-		os.Exit(1)
+		_ = message.Feishu("main function error")
 	}
 	logger.Info("finish")
 

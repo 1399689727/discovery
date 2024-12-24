@@ -28,6 +28,7 @@ import (
 
 
 type TelegrafConfig struct {
+
 	MiddleWares     []MiddleWare
 	MySQLs   	    []MySQL
 	Redises	    	[]RedisServer
@@ -496,7 +497,7 @@ func (v5 *Prom)GetServices() (err error) {
 	cans :=  []CanalServer{}
 	ess :=   []ElasticSearch{}
 
-	is6, err := pkg.IsCentOS6()
+	//is6, err := pkg.IsCentOS6()
 
 	for _, middleware := range v5.MiddleWares {
 		logger.Debug("v5.analyze.MiddleWares:",  middleware.DBCategory)
@@ -538,7 +539,8 @@ func (v5 *Prom)GetServices() (err error) {
 				return nil
 			}
 			cods = append(cods, *rds)
-		case middleware.DBCategory == "redis-sentinel" && is6 == false:
+		case middleware.DBCategory == "redis-sentinel":
+			// && is6 == false
 			sentinel := &RedisSentinel{}
 			sentinel.MiddleWare = middleware
 			rds_sentinels = append(rds_sentinels, *sentinel)
@@ -587,7 +589,8 @@ func (v5 *Prom)GetServices() (err error) {
 				return nil
 			}
 			zoos = append(zoos, *zoo)
-		case middleware.DBCategory == "nacos" && is6 == false:
+		case middleware.DBCategory == "nacos":
+			// && is6 == false
 			nac := &Nacos{}
 			nac.MiddleWare = middleware
 			err = nac.Test()
@@ -597,7 +600,8 @@ func (v5 *Prom)GetServices() (err error) {
 				return nil
 			}
 			nacs = append(nacs, *nac)
-		case middleware.DBCategory == "canal-server" && is6 == false:
+		case middleware.DBCategory == "canal-server":
+			// && is6 == false
 			can := &CanalServer{}
 			can.MiddleWare = middleware
 			err = can.Test()
@@ -617,7 +621,8 @@ func (v5 *Prom)GetServices() (err error) {
 				return nil
 			}
 			ess = append(ess, *es)
-		case middleware.DBCategory == "etcd" && is6 == false:
+		case middleware.DBCategory == "etcd":
+			//  && is6 == false
 			et := &ETCD{}
 			et.MiddleWare = middleware
 			err = et.Test()

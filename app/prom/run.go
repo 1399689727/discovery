@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"discovery/app/anaylze"
 	"discovery/app/load"
+	"discovery/app/operate"
 	"discovery/pkg"
 	"discovery/pkg/logger"
 	"discovery/pkg/message"
@@ -22,11 +23,20 @@ import (
 
 type Prom struct {
 
-	IncPidServicePortMap	 map[string]int        // 出参：增量map
+	IncPidServicePortMap	 map[string]int        // 增量
 	fileMap 				 map[int]PortTag
 	promconfig               *load.PromConfig
 	Templ 					 string
 	TelegrafConfig
+}
+
+func CreateProm(Basec *load.BaseConfig, Ana *anaylze.Analyze) operate.Operation {
+
+	pro := &Prom{}
+	promc, _ := load.LoadPromConfig(Basec)
+	pro.promconfig = promc
+	pro.IncPidServicePortMap = Ana.IncPidServicePortMap
+	return pro
 }
 
 
@@ -102,7 +112,17 @@ func (pro *Prom)print() (err error) {
 	return
 }
 
-func (pro *Prom)Delete() (err error) {
+func (pro *Prom)Delete() (err error){
+	if err = pro.Query(); err != nil {
+		return
+	}
+	if err = pro.delete(); err != nil {
+		return
+	}
+	return
+}
+
+func (pro *Prom)delete() (err error) {
 
 	err_cnt := 0
 	logger.Info("delete file ", setting.ProSetting.PromeTelegrafConf)
@@ -208,6 +228,9 @@ func (pro *Prom)restartTelegraf() (err error) {
 
 func (pro *Prom)Update() (err error) {
 
+	if err = pro.Query(); err != nil {
+		return
+	}
 	if err = pro.incTags(); err != nil {
 		return
 	}
@@ -261,52 +284,21 @@ func (pro *Prom)Update() (err error) {
 	return
 }
 
-func (pro *Prom)Read() (err error) {
+func (pro *Prom)Query() (err error) {
 
+	// 状态检查
+	if err = pro.statusTelegraf(); err != nil {
+		logger.Error(err.Error())
+		_ = message.Feishu("statusTelegraf failed")
+	}
 	return nil
 }
 
 func (pro *Prom)UpdateForce() (err error) {
 
-	err = pro.Delete()
-	if err != nil {
+	if err = pro.Delete(); err != nil {
 		return err
 	}
 	return pro.Update()
-}
-
-func (pro *Prom)Run(ana *anaylze.Analyze, promc *load.PromConfig) (err error) {
-
-	pro.promconfig = promc
-	pro.IncPidServicePortMap = ana.IncPidServicePortMap
-
-	// 状态检查
-	err = pro.statusTelegraf()
-	//logger.Debug("statusTelegraf:", err)
-	if err != nil {
-		logger.Error(err.Error())
-		_ = message.Feishu("statusTelegraf failed")
-		return err
-	}
-
-	if pro.promconfig.Config.CmdType == "query" {
-
-		return pro.Read()
-	} else if pro.promconfig.Config.CmdType == "delete" {
-
-		return pro.Delete()
-	} else if pro.promconfig.Config.CmdType == "update" {
-
-		return pro.Update()
-	} else if pro.promconfig.Config.CmdType == "update_force" {
-		// 比较特殊
-		pro.IncPidServicePortMap = ana.PidServicePortMap
-		return pro.UpdateForce()
-
-	} else {
-		// toDo: not support
-		return errors.New("only support query|delete|update|update_force ")
-	}
-
 }
 
