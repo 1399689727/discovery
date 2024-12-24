@@ -40,9 +40,8 @@ type Tenent struct {
 }
 
 // n9e v3 tenant 注册
-func (te *Tenant)Run(n9ev3 *N9eV3) error {
+func (te *Tenant)Run() error {
 
-	te.n9ev3 = n9ev3
 	err := te.GetStatus()
 	if err != nil {
 		return err

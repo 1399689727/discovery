@@ -13,7 +13,7 @@ type Port struct {
 	n9ev3 			  *N9eV3
 }
 
-func (p *Port)delete() error {
+func (p *Port)Delete() error {
 
 	var cmd *exec.Cmd
 	var err error
@@ -38,7 +38,7 @@ func (p *Port)delete() error {
 	return nil
 }
 
-func (p *Port)update() error {
+func (p *Port)Update() error {
 
 	var cmd *exec.Cmd
 	var err error
@@ -87,37 +87,17 @@ func (p *Port)update() error {
 	return nil
 }
 
-func (p *Port)Run(n9ev3 *N9eV3) (err error) {
+func (p *Port)Query() error {
+	return nil
+}
 
-	p.n9ev3 = n9ev3
-	fmt.Println("---------------current port monitor---------------")
-
-	// select
-	// update
-	// update_force
-	// delete
-
-	if 	p.n9ev3.N9econfig.Config.CmdType == "query" {
-		return nil
-	} else if p.n9ev3.N9econfig.Config.CmdType == "delete" {
-
-		return p.delete()
-	} else if p.n9ev3.N9econfig.Config.CmdType == "update" {
-
-		return p.update()
-	} else if p.n9ev3.N9econfig.Config.CmdType == "update_force" {
-
-		if err != p.delete() {
-			return
-		}
-		if err != p.update() {
-			return
-		}
-		return nil
-	} else {
-		return errors.New("command not support")
+func (p *Port)UpdateForce() (err error) {
+	if err != p.Delete() {
+		return
 	}
-
+	if err != p.Update() {
+		return
+	}
 	return nil
 }
 

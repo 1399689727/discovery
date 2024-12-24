@@ -17,37 +17,40 @@ type Analyze struct {
 	pidServicePortsMap       map[string][]int
 	PidServicePortMap        map[string]int        	   // 出参：n9ev3
 	IncPidServicePortMap	 map[string]int        	   // 出参：prometheus
-	ServiceExporterMap	     map[string]*Exporter
 }
 
-type Exporter struct {
-	Port	 int
-	Alive	 bool
-}
 
-func (ana *Analyze)Run(config *load.BaseConfig) (err error) {
+
+func (ana *Analyze)Run() (err error) {
 
 	// 获取配置
-	ana.Config = config
+	//ana.Config = config
 	// 生成非java类型的服务；
-	err = ana.getStage01()
-	if err != nil {
+	if err = ana.getStage01(); err != nil {
 		return
 	}
 	// 生成java类型的服务；
-	err = ana.getStage02()
-	if err != nil {
+	if err = ana.getStage02(); err != nil {
 		return
 	}
 	// 生成服务被监控的唯一端口
-	err = ana.selectMonitorPorts()
-	if err != nil {
+	if err = ana.selectMonitorPorts(); err != nil {
 		return
 	}
 	// 生产服务增量的端口
-	err = ana.inc()
+	if err = ana.inc(); err != nil {
+		return
+	}
+
+	tmpPidServicePortMap, err := FixExporters(ana)
 	if err != nil {
 		return
+	}
+	// fix exporter
+	for pid_service, port := range tmpPidServicePortMap {
+		if _, ok := ana.PidServicePortMap[pid_service]; !ok {
+			ana.PidServicePortMap[pid_service] = port
+		}
 	}
 
 	return

@@ -48,6 +48,8 @@ mv main discovery
 # scp discovery root@10.9.10.122:/data0/scripts/install/discovery/
 # scp discovery root@10.7.22.88:/data0/scripts/install/discovery/
 # scp discovery root@10.116.105.197:/data0/scripts/install/discovery/
+# scp discovery root@172.30.75.22:/data0/scripts/install/discovery/
+
 
 scp discovery root@172.30.75.21:/root
 scp discovery root@172.30.75.22:/data0/scripts/install/discovery/
