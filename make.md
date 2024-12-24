@@ -5,7 +5,6 @@ rm -f discovery
 mv main discovery
 
 
-
 # scp discovery root@172.30.65.35:/root
 # scp discovery root@172.30.65.36:/root
 # scp discovery root@172.30.65.37:/data0/scripts/install/discovery/
