@@ -11,9 +11,9 @@ import (
 
 type Sink2Disk struct {
 	fname 		string
-	currMap     map[string]int    // in
-	FileMap 	map[string]int    // file
-	newMap 		map[int]string    //
+	currMap     map[string]int    // 当前的服务
+	newMap 		map[int]string    // 新增的服务
+	FileMap 	map[string]int    // 文件中的服务
 }
 
 func New2Disk(fname string, currMap map[string]int) *Sink2Disk {

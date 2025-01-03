@@ -7,7 +7,7 @@ import (
 )
 
 
-func (ana *Analyze)selectMonitorPorts() (err error) {
+func (ana *Analyze)getUniqMonitorPort() (err error) {
 
 	PidServicePortMap :=  map[string]int{}
 
@@ -72,7 +72,7 @@ func (ana *Analyze)selectMonitorPorts() (err error) {
 }
 
 
-func (ana *Analyze)inc() (err error) {
+func (ana *Analyze)getIncService() (err error) {
 
 	s := disk.New2Disk(ana.Config.PidServiceHisFile, ana.PidServicePortMap)
 
