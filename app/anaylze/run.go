@@ -26,27 +26,27 @@ func (ana *Analyze)Run() (err error) {
 	// 获取配置
 	//ana.Config = config
 	// 生成非java类型的服务；
-	if err = ana.getStage01(); err != nil {
+	if err = ana.getNonJavaService(); err != nil {
 		return
 	}
 	// 生成java类型的服务；
-	if err = ana.getStage02(); err != nil {
+	if err = ana.getJavaService(); err != nil {
 		return
 	}
 	// 生成服务被监控的唯一端口
-	if err = ana.selectMonitorPorts(); err != nil {
+	if err = ana.getUniqMonitorPort(); err != nil {
 		return
 	}
 	// 生产服务增量的端口
-	if err = ana.inc(); err != nil {
+	if err = ana.getIncService(); err != nil {
 		return
 	}
-
+	// fix exporter
 	tmpPidServicePortMap, err := FixExporters(ana)
 	if err != nil {
 		return
 	}
-	// fix exporter
+	// fix exporter pid
 	for pid_service, port := range tmpPidServicePortMap {
 		if _, ok := ana.PidServicePortMap[pid_service]; !ok {
 			ana.PidServicePortMap[pid_service] = port
@@ -105,7 +105,7 @@ func isServiceTag(pid int, service_tag string) (bool, error) {
 	}
 }
 
-func (ana *Analyze)getStage01() error {
+func (ana *Analyze)getNonJavaService() error {
 
 	// 1，先通过netstat监控非java服务；
 	// 2，rabbit比较特殊，通过ps -ef判断服务特征；
@@ -181,12 +181,11 @@ func (ana *Analyze)getStage01() error {
 
 	ana.pidServicePortsMap = MergeMapStringIntArray(pid_service_ports_map, ana.pidServicePortsMap)
 	//logger.Debug("other.NetstatServiceMap: ", ana.NetstatServiceMap)
-
 	return nil
 
 }
 
-func (ana *Analyze)getStage02() error {
+func (ana *Analyze)getJavaService() error {
 
 	// 1，先通过netstat监控java服务；
 	// 2，java服务看不到service name，所以特征是从ps -ef去匹配配置文件JAVA中的特征判断那些java服务是需要被关注的，已经如果注册到n9e
@@ -226,7 +225,7 @@ func (ana *Analyze)getStage02() error {
 			tmp_map[pid] = RemoveDumpliAndSort(ports)
 		}
 	}
-
+	// java应用拿不到service name，所以通过ps -ef去匹配服务的特征
 	for pid, ports := range tmp_map {
 
 		for service_tag, service := range ana.Config.JAVAFeatureServiceMap{
@@ -239,7 +238,6 @@ func (ana *Analyze)getStage02() error {
 			if is_match {
 				key := fmt.Sprintf("%s:::%s", strconv.Itoa(pid), service)
 				pid_service_ports_map[key] = ports
-
 				//fmt.Printf("%-30s %-5d \n", fmt.Sprintf("%d:::%s", pid,  service), ports)
 			}
 		}
