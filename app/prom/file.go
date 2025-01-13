@@ -26,16 +26,21 @@ type Sink2Disk struct {
 
 func (s *Sink2Disk)Run() (fileMap map[int]PortTag, err error){
 
-	data, err := DBAQuery(s.IncPidServicePortMap)
-	if err != nil {
-		logger.Error("DBAQuery error:", err.Error())
-		return nil, err
-	}
-	s.data = data
-	err = s.write()
-	if err != nil {
-		logger.Error(err.Error())
-		return nil, errors.New("write tags file error")
+	dba := NewDBAPlatform(s.IncPidServicePortMap)
+	// 如果dba为空，说明配置文件中没有配置DBAURL或DBATOKEN
+	if dba != nil {
+
+		err = dba.Register()
+		if err != nil {
+			return nil, err
+		}
+		s.data = dba.OutData
+		err = s.write()
+		if err != nil {
+			logger.Error(err.Error())
+			return nil, errors.New("write tags file error")
+		}
+
 	}
 
 	err = s.read()

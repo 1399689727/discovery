@@ -13,9 +13,24 @@ import (
 )
 
 
+type DBAPlatform struct {
+	DBAURL 	 string
+	DBATOKEN string
+	inData   requestData
+	OutData  map[int]PortTag
+}
+
+// Discovery({"ip": "10.68.37.153", "etcd": "gz","ports": {"9200":  "8975:::mysqld"}}).register()
+// Discovery({"ip": "172.28.48.25", "etcd": "gz"}).de_register()
+
 type EtcdData struct {
 	IP    string         `json:"ip"`
 	ETCD  string         `json:"etcd"`
+}
+
+type requestData struct {
+	EtcdData
+	Ports map[int]string `json:"ports"`
 }
 
 type ResponseDeEtcdData struct {
@@ -25,38 +40,56 @@ type ResponseDeEtcdData struct {
 	Message   string 				`json:"message"`
 }
 
-func DBADeRegister() (is_ok bool, err error){
+type ResponseData struct {
+	Data   	  map[int]PortTag       `json:"data"`
+	Code  	  int    				`json:"code"`
+	IsSuccess bool   				`json:"is_success"`
+	Message   string 				`json:"message"`
+}
 
-	// 组装request数据
-	is_ok = false
+func NewDBAPlatform(IncPidServicePortMap map[string]int) *DBAPlatform {
+
 	if len(setting.AppSetting.DBAURL) == 0 || len(setting.AppSetting.DBATOKEN) == 0 {
-		return is_ok, errors.New("DBAURL or DBATOKEN is empty in config file")
+		logger.Error("DBAURL or DBATOKEN is empty in config file")
+		return nil
 	}
-	r := EtcdData{}
-	r.IP = setting.AppSetting.IP
-	r.ETCD = setting.ProSetting.EtcdLocation
-	//fmt.Println(r)
+	inData := requestData{}
+	inData.IP = setting.AppSetting.IP
+	inData.ETCD = setting.ProSetting.EtcdLocation
+
+	ports := make(map[int]string)
+	for pid_service, port := range IncPidServicePortMap {
+		ports[port] = pid_service
+	}
+	inData.Ports = ports
+
+	return &DBAPlatform{
+		DBAURL:   setting.AppSetting.DBAURL,
+		DBATOKEN: setting.AppSetting.DBATOKEN,
+		inData:   inData,
+	}
+}
+
+func (dba *DBAPlatform)DeRegister() (err error){
+
 	// 将Person对象转换为JSON
-	jsonData, err := json.Marshal(r)
+	jsonData, err := json.Marshal(dba.inData)
 	if err != nil {
 		logger.Error("Error marshaling to JSON:", err)
 		return
 	}
-
 	// 接口调用
-	url := fmt.Sprintf("%s/api/v1/public/deregister_discovery/", setting.AppSetting.DBAURL)
+	url := fmt.Sprintf("%s/api/v1/public/deregister_discovery/", dba.DBAURL)
 	logger.Debug("jsonData:",string(jsonData), "url:", url)
 	request, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
 	if err != nil {
 		return
 	}
-
 	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("Authorization", fmt.Sprintf("Token %s", setting.AppSetting.DBATOKEN))
+	request.Header.Set("Authorization", fmt.Sprintf("Token %s", dba.DBATOKEN))
 	client := http.Client{
 		Timeout: 5 * time.Second,
 	}
-
 	// 获取response数据
 	resp, err := client.Do(request)
 	defer func() {
@@ -88,48 +121,24 @@ func DBADeRegister() (is_ok bool, err error){
 
 	if responseData.Code != 200 {
 		logger.Error(fmt.Sprintf("responseData.Code = %d responseData.Message = %s",responseData.Code, responseData.Message))
-		return is_ok, errors.New("access dba platform error")
+		return errors.New("DeRegister failed")
 	} else {
-		return responseData.IsSuccess, nil
+		logger.Info("DeRegister success")
+		return  nil
 	}
 }
 
-type requestData struct {
-	EtcdData
-	Ports map[int]string `json:"ports"`
-}
+func (dba *DBAPlatform)Register() (err error){
 
-type ResponseData struct {
-	Data   	  map[int]PortTag       `json:"data"`
-	Code  	  int    				`json:"code"`
-	IsSuccess bool   				`json:"is_success"`
-	Message   string 				`json:"message"`
-}
-
-func DBAQuery(IncPidServicePortMap map[string]int) (data map[int]PortTag, err error){
-
-	if len(setting.AppSetting.DBAURL) == 0 || len(setting.AppSetting.DBATOKEN) == 0 {
-		return nil, errors.New("DBAURL or DBATOKEN is empty in config file")
-	}
-	// 组装request数据
-	r := requestData{}
-	r.IP = setting.AppSetting.IP
-	r.ETCD = setting.ProSetting.EtcdLocation
-	ports := make(map[int]string)
-	for pid_service, port := range IncPidServicePortMap {
-		ports[port] = pid_service
-	}
-	r.Ports = ports
-	//fmt.Println(r)
 	// 将Person对象转换为JSON
-	jsonData, err := json.Marshal(r)
+	jsonData, err := json.Marshal(dba.inData)
 	if err != nil {
 		logger.Error("Error marshaling to JSON:", err)
 		return
 	}
 
 	// 接口调用
-	url := fmt.Sprintf("%s/api/v1/public/discovery/", setting.AppSetting.DBAURL)
+	url := fmt.Sprintf("%s/api/v1/public/discovery/", dba.DBAURL)
 	logger.Debug("jsonData:",string(jsonData), "url:", url)
 	request, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
 	if err != nil {
@@ -137,7 +146,7 @@ func DBAQuery(IncPidServicePortMap map[string]int) (data map[int]PortTag, err er
 	}
 
 	request.Header.Set("Content-Type", "application/json")
-	request.Header.Set("Authorization", fmt.Sprintf("Token %s", setting.AppSetting.DBATOKEN))
+	request.Header.Set("Authorization", fmt.Sprintf("Token %s", dba.DBATOKEN))
 	client := http.Client{
 		Timeout: 5 * time.Second,
 	}
@@ -170,12 +179,13 @@ func DBAQuery(IncPidServicePortMap map[string]int) (data map[int]PortTag, err er
 		logger.Error(err.Error())
 		return
 	}
-
+	dba.OutData = responseData.Data
 	if responseData.Code != 200 {
 		logger.Error(fmt.Sprintf("responseData.Code = %d responseData.Message = %s",responseData.Code, responseData.Message))
-		return responseData.Data, errors.New("access dba platform error")
+		return errors.New("Register failed")
 	} else {
-		return responseData.Data, nil
+		logger.Info("Register success")
+		return  nil
 	}
 
 }

@@ -31,10 +31,10 @@ func Run(cmd_type string) (err error) {
 
 	monitors := []operate.Operation{}
 	if basec.SwitchOn == "n9e" || basec.SwitchOn == "both" {
-		v3 := n9ev3.CreateN9eV3(basec, ana)
+		v3 := n9ev3.NewN9eV3(basec, ana)
 		monitors = append(monitors, v3)
 	} else if  basec.SwitchOn == "prom" || basec.SwitchOn == "both" {
-		prom := prom.CreateProm(basec, ana)
+		prom := prom.NewProm(basec, ana)
 		monitors = append(monitors, prom)
 	}
 

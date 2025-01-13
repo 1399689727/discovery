@@ -11,6 +11,7 @@ mv main discovery
 # scp discovery root@172.30.65.37:/data0/scripts/ansible_base/tool_command
 # scp discovery root@172.17.133.191:/data0/scripts/install/discovery/
 # scp discovery root@10.23.107.89:/data0/scripts/install/discovery/
+# scp discovery root@10.20.128.42:/data0/scripts/install/discovery/
 
 # cp /data0/scripts/ansible_base/tool_command/discovery /data0/scripts/install/discovery/
 # 172.30.65.37
