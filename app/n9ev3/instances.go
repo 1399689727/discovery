@@ -116,7 +116,6 @@ func (i *Instances)Query() error {
 			db_second := strings.Split(db.PATH, ".")[2]
 			i.AllNodes = append(i.AllNodes, db.ID)
 			_, ok := i.n9ev3.N9econfig.ManualServiceBranchMap[db_second]
-			// _, ok := q.ManualServiceBranchMap[db_second]
 			if !ok {
 				i.DelNodes = append(i.DelNodes, db.ID)
 			}

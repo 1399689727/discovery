@@ -21,7 +21,7 @@ type N9eV3 struct {
 
 }
 
-func CreateN9eV3(Basec *load.BaseConfig, Ana *anaylze.Analyze) operate.Operation {
+func NewN9eV3(Basec *load.BaseConfig, Ana *anaylze.Analyze) operate.Operation {
 
 	n9ec, _ := load.LoadN9eConfig(Basec)
 	// n9ev3

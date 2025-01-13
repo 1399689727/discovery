@@ -28,7 +28,7 @@ type Prom struct {
 	TelegrafConfig
 }
 
-func CreateProm(Basec *load.BaseConfig, Ana *anaylze.Analyze) operate.Operation {
+func NewProm(Basec *load.BaseConfig, Ana *anaylze.Analyze) operate.Operation {
 
 	pro := &Prom{}
 	promc, _ := load.LoadPromConfig(Basec)
@@ -36,7 +36,6 @@ func CreateProm(Basec *load.BaseConfig, Ana *anaylze.Analyze) operate.Operation 
 	pro.IncPidServicePortMap = Ana.IncPidServicePortMap
 	return pro
 }
-
 
 func (pro *Prom)incTags() (err error) {
 
@@ -135,13 +134,13 @@ func (pro *Prom)delete() (err error) {
 		logger.Error( fmt.Sprintf("restartTelegraf with error %s ", err.Error()))
 		err_cnt ++
 	}
-	is_ok, err := DBADeRegister()
-	if err != nil {
-		logger.Error(fmt.Sprintf("DBADeRegister with error %s ", err.Error()))
+	dba := NewDBAPlatform(pro.IncPidServicePortMap)
+	if dba == nil {
 		err_cnt ++
 	}
-	if !is_ok {
-		logger.Error("DBADeRegister failed")
+	err = dba.DeRegister()
+	if err != nil {
+		logger.Error(fmt.Sprintf("DBADeRegister with error %s ", err.Error()))
 		err_cnt ++
 	}
 	if err_cnt > 0 {
@@ -162,7 +161,7 @@ func (prom *Prom)statusTelegraf() (err error) {
 		logger.Error(err.Error())
 		return err
 	}
-
+	logger.Debug("is6:", is6)
 	if is6 {
 		// centos 6：建议用 1.14，避免telegraf启动的bug。但是1.14不支持 redis sentinel
 		stat_check = "/etc/init.d/telegraf status"
