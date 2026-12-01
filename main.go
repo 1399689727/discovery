@@ -1,4 +1,3 @@
-
 package main
 
 import (
@@ -11,14 +10,12 @@ import (
 	"github.com/sirupsen/logrus"
 )
 
-
 func main() {
-
 
 	setting.Setup()
 	//bool类型参数，可以通过 --debug使该值为true
-	debug        := kingpin.Flag("debug", "Enable debug mode.").Bool()
-	cmd_type     := kingpin.Arg("cmd_type", "query|update|update_force|delete").Default("query").String()
+	debug := kingpin.Flag("debug", "Enable debug mode.").Bool()
+	cmdType := kingpin.Arg("cmd_type", "query|update|update_force|delete").Default("query").String()
 
 	kingpin.Parse()
 
@@ -31,7 +28,7 @@ func main() {
 
 	fmt.Println(fmt.Sprintf("ip: %s", setting.AppSetting.IP))
 
-	if err := app.Run(*cmd_type); err != nil {
+	if err := app.Run(*cmdType); err != nil {
 		logger.Error(err.Error())
 		_ = message.Feishu("main function error")
 	}

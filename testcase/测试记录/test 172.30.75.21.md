@@ -21,8 +21,8 @@ IP = 172.30.75.21
 DBAURL = https://dba.tigerbrokers.net
 DBATOKEN =
 
-User = discover
-Pwd = OkVfcMhWVjSyAF
+REPLACE_ME = discover
+Pwd = REPLACE_ME
 ConnString = 172.30.65.241
 Port = 3306
 DB = dba
@@ -48,7 +48,7 @@ RabbitUserPwd = n9e_monitor:::vkwticsjya9KFhoewit1xdFFslbJjoaz
 
 # n9e
 N9eURL = https://n9e-cn.tigerbrokers.net
-N9eTOKEN = acdbc1a1e4ac98f9ec21ba67f96079b5
+N9eTOKEN = REPLACE_ME
 N9eAGENT = /usr/local/n9e-agent/etc/port
 N9eFREQUENCE = 30
 N9eManualBranches = backup|mha
@@ -416,87 +416,87 @@ cat telegraf.conf 备份
 
 
 # 输入插件 - Redis
-# servers = ["tcp://:RXfvuz4Cwfsad1223@172.30.75.21:6379"]
+# servers = ["tcp://USER:PASSWORD@172.30.75.21:6379"]
 
 [[inputs.redis]]
-  servers = ["tcp://:njZOj7dn4Sm6wdc6@172.30.75.21:6380"]
+  servers = ["tcp://USER:PASSWORD@172.30.75.21:6380"]
   [inputs.redis.tags]
     db_category = "redis-server"
     db_cluster = "test"
     db_business_unit = "test"
 
 [[inputs.redis]]
-  servers = ["tcp://:ping001@172.30.75.21:7003"]
+  servers = ["tcp://USER:PASSWORD@172.30.75.21:7003"]
   [inputs.redis.tags]
     db_category = "redis-server"
     db_cluster = "test"
     db_business_unit = "test"
 
 [[inputs.redis]]
-  servers = ["tcp://:ping001@172.30.75.21:7002"]
+  servers = ["tcp://USER:PASSWORD@172.30.75.21:7002"]
   [inputs.redis.tags]
     db_category = "redis-server"
     db_cluster = "test"
     db_business_unit = "test"
 
 [[inputs.redis]]
-  servers = ["tcp://:lhzq@test@172.30.75.21:7005"]
+  servers = ["tcp://USER:PASSWORD@test@172.30.75.21:7005"]
   [inputs.redis.tags]
     db_category = "redis-server"
     db_cluster = "test"
     db_business_unit = "test"
 
 [[inputs.redis]]
-  servers = ["tcp://:RXfvuz4Cwfsad1223@172.30.75.21:6379"]
+  servers = ["tcp://USER:PASSWORD@172.30.75.21:6379"]
   [inputs.redis.tags]
     db_category = "redis-server"
     db_cluster = "test"
     db_business_unit = "test"
 
 [[inputs.redis]]
-  servers = ["tcp://:lhzq@test@172.30.75.21:7004"]
+  servers = ["tcp://USER:PASSWORD@test@172.30.75.21:7004"]
   [inputs.redis.tags]
     db_category = "redis-server"
     db_cluster = "test"
     db_business_unit = "test"
 
 [[inputs.redis]]
-  servers = ["tcp://:pingtai001@172.30.75.21:6385"]
+  servers = ["tcp://USER:PASSWORD@172.30.75.21:6385"]
   [inputs.redis.tags]
     db_category = "redis-server"
     db_cluster = "test"
     db_business_unit = "test"
 
 [[inputs.redis]]
-  servers = ["tcp://:pingtai001@172.30.75.21:7000"]
+  servers = ["tcp://USER:PASSWORD@172.30.75.21:7000"]
   [inputs.redis.tags]
     db_category = "redis-server"
     db_cluster = "test"
     db_business_unit = "test"
 
 [[inputs.redis]]
-  servers = ["tcp://:njZxj7dn6zS6wdc6@172.30.75.21:6381"]
+  servers = ["tcp://USER:PASSWORD@172.30.75.21:6381"]
   [inputs.redis.tags]
     db_category = "redis-server"
     db_cluster = "test"
     db_business_unit = "test"
 
 [[inputs.redis]]
-  servers = ["tcp://:tllfLyP9l0p1K4ty@172.30.75.21:6382"]
+  servers = ["tcp://USER:PASSWORD@172.30.75.21:6382"]
   [inputs.redis.tags]
     db_category = "redis-server"
     db_cluster = "test"
     db_business_unit = "test"
 
 [[inputs.redis]]
-  servers = ["tcp://:comtest00000123@172.30.75.21:6390"]
+  servers = ["tcp://USER:PASSWORD@172.30.75.21:6390"]
   [inputs.redis.tags]
     db_category = "redis-server"
     db_cluster = "test"
     db_business_unit = "test"
 
 [[inputs.redis]]
-  servers = ["tcp://:pingtai001@172.30.75.21:7001"]
+  servers = ["tcp://USER:PASSWORD@172.30.75.21:7001"]
   [inputs.redis.tags]
     db_category = "redis-server"
     db_cluster = "test"
@@ -536,17 +536,17 @@ servers = ["tcp://172.30.75.21:26382"]
 
 
 # 输入插件 - Codis
-# servers = ["tcp://:VobkqaJlVmtz08ami1faxYuhrmodguhYmpzmnGiz@172.30.75.21:6383"]
+# servers = ["tcp://USER:PASSWORD@172.30.75.21:6383"]
 
 [[inputs.redis]]
-  servers = ["tcp://:VobkqaJlVmtz08ami1faxYuhrmodguhYmpzmnGiz@172.30.75.21:6383"]
+  servers = ["tcp://USER:PASSWORD@172.30.75.21:6383"]
   [inputs.redis.tags]
     db_category = "codis-server"
     db_cluster = "test"
     db_business_unit = "test"
 
 [[inputs.redis]]
-  servers = ["tcp://:VobkqaJlVmtz08ami1faxYuhrmodguhYmpzmnGiz@172.30.75.21:6384"]
+  servers = ["tcp://USER:PASSWORD@172.30.75.21:6384"]
   [inputs.redis.tags]
     db_category = "codis-server"
     db_cluster = "test"
@@ -554,24 +554,24 @@ servers = ["tcp://172.30.75.21:26382"]
 
 
 # 输入插件 - MongoDB
-#  servers = ["mongodb://zbxmonitor:e7yungtztj7rcEaecMe@127.0.0.1:27018/?connect=direct"]
+#  servers = ["mongodb://USER:PASSWORD@127.0.0.1:27018/?connect=direct"]
 
 [[inputs.mongodb]]
-  servers = ["mongodb://zbxmonitor:e7yungtztj7rcEaecMe@172.30.75.21:27017/?connect=direct"]
+  servers = ["mongodb://USER:PASSWORD@172.30.75.21:27017/?connect=direct"]
   [inputs.mongodb.tags]
     db_category = "mongod"
     db_cluster = "test"
     db_business_unit = "test"
 
 [[inputs.mongodb]]
-  servers = ["mongodb://zbxmonitor:e7yungtztj7rcEaecMe@172.30.75.21:27018/?connect=direct"]
+  servers = ["mongodb://USER:PASSWORD@172.30.75.21:27018/?connect=direct"]
   [inputs.mongodb.tags]
     db_category = "mongod"
     db_cluster = "test"
     db_business_unit = "test"
 
 [[inputs.mongodb]]
-  servers = ["mongodb://zbxmonitor:e7yungtztj7rcEaecMe@172.30.75.21:27019/?connect=direct"]
+  servers = ["mongodb://USER:PASSWORD@172.30.75.21:27019/?connect=direct"]
   [inputs.mongodb.tags]
     db_category = "mongod"
     db_cluster = "test"
@@ -584,7 +584,7 @@ servers = ["tcp://172.30.75.21:26382"]
 [[inputs.rabbitmq]]
   url = "http://172.30.75.21:15672"
   username = "n9e_monitor"
-  password = "vkwticsjya9KFhoewit1xdFFslbJjoaz"
+  password = REPLACE_ME
   [inputs.rabbitmq.tags]
     db_category = "beam.smp"
     db_cluster = "test"

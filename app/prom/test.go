@@ -26,36 +26,32 @@ import (
 	"time"
 )
 
-
 type TelegrafConfig struct {
-
-	MiddleWares     []MiddleWare
-	MySQLs   	    []MySQL
-	Redises	    	[]RedisServer
-	CodisServeres   []CodisServer
-	RedisSentinels  []RedisSentinel
-	Mongos 		    []Mongo
-	RabbitMQs       []RabbitMQ
-	KafkaEs			[]KafkaExporter
-	Zookeepers      []Zookeeper
-	Nacoses         []Nacos
-	Etcds           []ETCD
-	Canals          []CanalServer
-	Elastics        []ElasticSearch
+	MiddleWares    []MiddleWare
+	MySQLs         []MySQL
+	Redises        []RedisServer
+	CodisServeres  []CodisServer
+	RedisSentinels []RedisSentinel
+	Mongos         []Mongo
+	RabbitMQs      []RabbitMQ
+	KafkaEs        []KafkaExporter
+	Zookeepers     []Zookeeper
+	Nacoses        []Nacos
+	Etcds          []ETCD
+	Canals         []CanalServer
+	Elastics       []ElasticSearch
 }
 
-
 type MiddleWare struct {
-
-	Host     	 string
-	Port     	 int
+	Host         string
+	Port         int
 	DBCategory   string
-	Cluster  	 string
+	Cluster      string
 	BusinessUnit string
 	Important    string
 }
 
-func (mid *MiddleWare)PortTest() error {
+func (mid *MiddleWare) PortTest() error {
 
 	port := strconv.Itoa(mid.Port)
 	address := net.JoinHostPort(mid.Host, port)
@@ -74,8 +70,8 @@ func (mid *MiddleWare)PortTest() error {
 
 type MiddleWareWithPWD struct {
 	MiddleWare
-	Username 	 string
-	Password 	 string
+	Username string
+	Password string
 }
 
 type HttpWithNoPwd struct {
@@ -138,7 +134,7 @@ type MiddleWareTest interface {
 	Test() error
 }
 
-func (prom *HttpWithNoPwd)TestURL(url string) (err error) {
+func (prom *HttpWithNoPwd) TestURL(url string) (err error) {
 
 	// 是否可以通过配置文件
 	logger.Debug("prom:", url)
@@ -177,7 +173,7 @@ func (prom *HttpWithNoPwd)TestURL(url string) (err error) {
 	return nil
 }
 
-func (prom *HttpWithPwd)TestURL(url string, user string, pwd string) (err error){
+func (prom *HttpWithPwd) TestURL(url string, user string, pwd string) (err error) {
 
 	// 创建一个新的 HTTP 请求
 	req, err := http.NewRequest("GET", url, nil)
@@ -212,7 +208,7 @@ func (prom *HttpWithPwd)TestURL(url string, user string, pwd string) (err error)
 			fmt.Println("读取响应内容失败:", err)
 			return err
 		}
-		logger.Error(fmt.Sprintf("%s %d %s",url, resp.StatusCode, string(body)))
+		logger.Error(fmt.Sprintf("%s %d %s", url, resp.StatusCode, string(body)))
 		message.Feishu("resp StatusCode failed")
 		return nil
 	}
@@ -224,7 +220,7 @@ func (prom *HttpWithPwd)TestURL(url string, user string, pwd string) (err error)
 
 }
 
-func (my *MySQL)Test() error {
+func (my *MySQL) Test() error {
 
 	my.Username = strings.Split(setting.ProSetting.MyUserPwd, ":::")[0]
 	my.Password = strings.Split(setting.ProSetting.MyUserPwd, ":::")[1]
@@ -243,21 +239,21 @@ func (my *MySQL)Test() error {
 	// 检查数据库连接是否成功
 	err = db.Ping()
 	if err != nil {
-		error_message := fmt.Sprintf("conn mysql error: %s", MyConnStr)
-		logger.Error(error_message)
-		_ = message.Feishu(error_message)
+		errorMessage := fmt.Sprintf("conn mysql error: %s", MyConnStr)
+		logger.Error(errorMessage)
+		_ = message.Feishu(errorMessage)
 		return nil
 	}
 	logger.Debug("mysql test ok:", MyConnStr)
 	return nil
 }
 
-func (rds *RedisServer)GetPass(config_file string) (err error) {
+func (rds *RedisServer) GetPass(configFile string) (err error) {
 
-	if file.IsExist(config_file) {
+	if file.IsExist(configFile) {
 		//logger.Debug("rds.Config:", rds.Config)
-		redis_pass := fmt.Sprintf("cat %s|grep requirepass|tail -1|awk '{print $2}'", config_file)
-		cmd := exec.Command("bash", "-c", redis_pass)
+		redisPass := fmt.Sprintf("cat %s|grep requirepass|tail -1|awk '{print $2}'", configFile)
+		cmd := exec.Command("bash", "-c", redisPass)
 		var stdout, stderr bytes.Buffer
 		cmd.Stdout = &stdout
 		cmd.Stderr = &stderr
@@ -269,39 +265,38 @@ func (rds *RedisServer)GetPass(config_file string) (err error) {
 		}
 		rds.Password = outStr
 		return err
-	} else
-	{
-		return errors.New(fmt.Sprintf("can't find redis config under %s", config_file))
+	} else {
+		return errors.New(fmt.Sprintf("can't find redis config under %s", configFile))
 	}
 }
 
-func (rds *RedisServer)Check() (err error) {
+func (rds *RedisServer) Check() (err error) {
 
 	ctx := context.Background()
 	conn := fmt.Sprintf("%s:%d", rds.Host, rds.Port)
 	logger.Debug(conn, fmt.Sprintf(" rds.Pwd:%s", rds.Password))
 	// 20240723 larry 增加读redis超时避免检测失败
 	rdb := redis.NewClient(&redis.Options{
-		Addr: conn,
-		Password: rds.Password,
-		DB: 0,
-		DialTimeout:  5 * time.Second,  // 连接超时
-		ReadTimeout:  5 * time.Second,  // 读超时
-		WriteTimeout: 5 * time.Second,  // 写超时
+		Addr:         conn,
+		Password:     rds.Password,
+		DB:           0,
+		DialTimeout:  5 * time.Second, // 连接超时
+		ReadTimeout:  5 * time.Second, // 读超时
+		WriteTimeout: 5 * time.Second, // 写超时
 	})
 	defer rdb.Close()
 	_, err = rdb.Do(ctx, "ping").Result()
 	if err != nil {
-		err_mess := fmt.Sprintf("conn redis error: %s", conn)
-		logger.Error(err_mess)
-		_ = message.Feishu(err_mess)
+		errMess := fmt.Sprintf("conn redis error: %s", conn)
+		logger.Error(errMess)
+		_ = message.Feishu(errMess)
 		return nil
 	}
 
 	return
 }
 
-func (rds *RedisServer)Test() (err error) {
+func (rds *RedisServer) Test() (err error) {
 
 	fname := fmt.Sprintf("/etc/redis_%d.conf", rds.Port)
 	err = rds.GetPass(fname)
@@ -319,21 +314,21 @@ func (rds *RedisServer)Test() (err error) {
 
 }
 
-func (cod *CodisServer)Test() (err error) {
+func (cod *CodisServer) Test() (err error) {
 
-	find_config := fmt.Sprintf("find  /data0/codis* -name 'redis*.conf'|grep -v grep|grep %d", cod.RedisServer.Port)
-	cmd := exec.Command("bash", "-c", find_config)
+	findConfig := fmt.Sprintf("find  /data0/codis* -name 'redis*.conf'|grep -v grep|grep %d", cod.RedisServer.Port)
+	cmd := exec.Command("bash", "-c", findConfig)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 	err = cmd.Run()
-	config_file, errStr := strings.ReplaceAll(strings.ReplaceAll(string(stdout.Bytes()),"\n", ""), "\"", ""), string(stderr.Bytes())
+	configFile, errStr := strings.ReplaceAll(strings.ReplaceAll(string(stdout.Bytes()), "\n", ""), "\"", ""), string(stderr.Bytes())
 	if err != nil {
 		logger.Error("cmd.Run() failed with %s\n", errStr)
 		return
 	}
-	logger.Debug(config_file)
-	err = cod.GetPass(config_file)
+	logger.Debug(configFile)
+	err = cod.GetPass(configFile)
 	if err != nil {
 
 		return
@@ -347,17 +342,17 @@ func (cod *CodisServer)Test() (err error) {
 	return
 }
 
-func (zoo *Zookeeper)Test() (err error) {
+func (zoo *Zookeeper) Test() (err error) {
 
 	// 20240624 larry 修改
 	// 是否可以通过配置文件
-	zoo_url := fmt.Sprintf("%s:%d", zoo.Host ,zoo.Port)
-	logger.Debug("zoo_url:", zoo_url)
-	servers := []string{zoo_url}
-	conn, _, err := zk.Connect(servers, time.Second * 5)
+	zooUrl := fmt.Sprintf("%s:%d", zoo.Host, zoo.Port)
+	logger.Debug("zoo_url:", zooUrl)
+	servers := []string{zooUrl}
+	conn, _, err := zk.Connect(servers, time.Second*5)
 	if err != nil {
-		logger.Error(fmt.Sprintf("url: %s %s", zoo_url, err.Error()))
-		_ = message.Feishu(fmt.Sprintf("zookeeper %s test error", zoo_url))
+		logger.Error(fmt.Sprintf("url: %s %s", zooUrl, err.Error()))
+		_ = message.Feishu(fmt.Sprintf("zookeeper %s test error", zooUrl))
 		return
 	}
 	defer conn.Close()
@@ -367,59 +362,59 @@ func (zoo *Zookeeper)Test() (err error) {
 	if err != nil {
 		return
 	}
-	logger.Debug(fmt.Sprintf("children: %v stat: %v",children, stat))
+	logger.Debug(fmt.Sprintf("children: %v stat: %v", children, stat))
 	logger.Debug("zookeeper test ok")
 	return
 }
 
-func (na *Nacos)Test() (err error) {
+func (na *Nacos) Test() (err error) {
 
-	url := fmt.Sprintf("http://%s:%d/actuator/prometheus", na.Host ,na.Port)
+	url := fmt.Sprintf("http://%s:%d/actuator/prometheus", na.Host, na.Port)
 	logger.Debug("url:", url)
 	return na.TestURL(url)
 }
 
-func (cal *CanalServer)Test() (err error) {
+func (cal *CanalServer) Test() (err error) {
 
 	// 是否可以通过配置文件
 	// http://10.68.36.119:11112/metrics"
-	url := fmt.Sprintf("http://%s:%d/metrics", cal.Host ,cal.Port)
+	url := fmt.Sprintf("http://%s:%d/metrics", cal.Host, cal.Port)
 	logger.Debug("url:", url)
 	return cal.TestURL(url)
 }
 
-func (et *ETCD)Test() (err error) {
+func (et *ETCD) Test() (err error) {
 
-	url := fmt.Sprintf("http://%s:%d/metrics", et.Host ,et.Port)
+	url := fmt.Sprintf("http://%s:%d/metrics", et.Host, et.Port)
 	logger.Debug("url:", url)
 	return et.TestURL(url)
 }
 
-func (mq *RabbitMQ)Test() (err error) {
+func (mq *RabbitMQ) Test() (err error) {
 
 	// mq: 不好测试
 	// curl -u n9e_monitor:vkwticsjya9KFhoewit1xdFFslbJjoaz 172.30.75.21:15672/api/overview
 	mq.Username = strings.Split(setting.ProSetting.RabbitUserPwd, ":::")[0]
 	mq.Password = strings.Split(setting.ProSetting.RabbitUserPwd, ":::")[1]
-	url := fmt.Sprintf("http://%s:%d/api/overview", mq.Host ,mq.Port)
+	url := fmt.Sprintf("http://%s:%d/api/overview", mq.Host, mq.Port)
 	logger.Debug("url:", url, " user:", mq.Username, " pwd:", mq.Password)
 	return mq.TestURL(url, mq.Username, mq.Password)
 
 }
 
-func (kae *KafkaExporter)Test() (err error) {
+func (kae *KafkaExporter) Test() (err error) {
 	// http://10.68.37.168:3002/metrics
-	url := fmt.Sprintf("http://%s:%d/metrics", kae.Host ,kae.Port)
+	url := fmt.Sprintf("http://%s:%d/metrics", kae.Host, kae.Port)
 	logger.Debug("url:", url, "user:")
 	return kae.TestURL(url)
 
 }
 
-func (es *ElasticSearch)Test() (err error) {
+func (es *ElasticSearch) Test() (err error) {
 
 	// mq: 不好测试
 	// curl -u elastic:uimjNYMFZwjSVGqJjZAo http://172.30.64.46:9200/_cat/nodes
-	url := fmt.Sprintf("http://%s:%d/_cat/nodes", es.Host ,es.Port)
+	url := fmt.Sprintf("http://%s:%d/_cat/nodes", es.Host, es.Port)
 	es.Username = strings.Split(setting.ProSetting.ESUserPwd, ":::")[0]
 	es.Password = strings.Split(setting.ProSetting.ESUserPwd, ":::")[1]
 	logger.Debug("url:", url, "user:", es.Username, "pwd:", es.Password)
@@ -427,7 +422,7 @@ func (es *ElasticSearch)Test() (err error) {
 
 }
 
-func (mgo *Mongo)Test() (err error) {
+func (mgo *Mongo) Test() (err error) {
 
 	// 20240624 larry
 	// http://127.0.0.1:11112
@@ -437,9 +432,9 @@ func (mgo *Mongo)Test() (err error) {
 
 	mgo.Username = strings.Split(setting.ProSetting.MgoUserPwd, ":::")[0]
 	mgo.Password = strings.Split(setting.ProSetting.MgoUserPwd, ":::")[1]
-	mgo_url := fmt.Sprintf("mongodb://%s:%s@%s:%d/admin", mgo.Username, mgo.Password, mgo.Host, mgo.Port)
-	logger.Debug("mgo_url:", mgo_url)
-	option :=  options.Client().ApplyURI(mgo_url).SetConnectTimeout(5*time.Second)
+	mgoUrl := fmt.Sprintf("mongodb://%s:%s@%s:%d/admin", mgo.Username, mgo.Password, mgo.Host, mgo.Port)
+	logger.Debug("mgo_url:", mgoUrl)
+	option := options.Client().ApplyURI(mgoUrl).SetConnectTimeout(5 * time.Second)
 	client, err := mongo.Connect(ctx, option)
 	if err != nil {
 
@@ -466,41 +461,41 @@ func (mgo *Mongo)Test() (err error) {
 		logger.Debug(fmt.Sprintf("MongoDB version: %s", version))
 	}
 
-	is_big, err := pkg.IsMongoBig36(version)
+	isBig, err := pkg.IsMongoBig36(version)
 	if err != nil {
 		return
 	}
 	// 20240731 因为telegraf不能采集3.6以下的版本，所以需要捕获异常并处理。
-	if !is_big {
+	if !isBig {
 		return errors.New("MongoDB >= 3.6")
 	}
 
 	return
 }
 
-func (v5 *Prom)GetServices() (err error) {
+func (v5 *Prom) GetServices() (err error) {
 
 	// 除了端口存活，一旦校验不通过的服务，都会被过滤掉
-	mys :=   []MySQL{}
+	mys := []MySQL{}
 	rdses := []RedisServer{}
-	cods :=  []CodisServer{}
-	rds_sentinels := []RedisSentinel{}
-	mgos :=  []Mongo{}
+	cods := []CodisServer{}
+	rdsSentinels := []RedisSentinel{}
+	mgos := []Mongo{}
 
-	mqs :=   []RabbitMQ{}
+	mqs := []RabbitMQ{}
 	kafes := []KafkaExporter{}
 
-	zoos :=  []Zookeeper{}
-	nacs :=  []Nacos{}
-	ets :=   []ETCD{}
+	zoos := []Zookeeper{}
+	nacs := []Nacos{}
+	ets := []ETCD{}
 
-	cans :=  []CanalServer{}
-	ess :=   []ElasticSearch{}
+	cans := []CanalServer{}
+	ess := []ElasticSearch{}
 
 	//is6, err := pkg.IsCentOS6()
 
 	for _, middleware := range v5.MiddleWares {
-		logger.Debug("v5.analyze.MiddleWares:",  middleware.DBCategory)
+		logger.Debug("v5.analyze.MiddleWares:", middleware.DBCategory)
 
 		err = middleware.PortTest()
 		if err != nil {
@@ -543,13 +538,13 @@ func (v5 *Prom)GetServices() (err error) {
 			// && is6 == false
 			sentinel := &RedisSentinel{}
 			sentinel.MiddleWare = middleware
-			rds_sentinels = append(rds_sentinels, *sentinel)
+			rdsSentinels = append(rdsSentinels, *sentinel)
 		case middleware.DBCategory == "mongod":
 			mgo := &Mongo{}
 			mgo.MiddleWare = middleware
 			err = mgo.Test()
 			if err != nil {
-				if err.Error() == "MongoDB >= 3.6"{
+				if err.Error() == "MongoDB >= 3.6" {
 					logger.Warn("telegraf requires MongoDB version >= 3.6, skip")
 				} else {
 					logger.Error("mgo.Test error:", err.Error())
@@ -640,7 +635,7 @@ func (v5 *Prom)GetServices() (err error) {
 	v5.MySQLs = mys
 	v5.Redises = rdses
 	v5.CodisServeres = cods
-	v5.RedisSentinels = rds_sentinels
+	v5.RedisSentinels = rdsSentinels
 	v5.Mongos = mgos
 	v5.RabbitMQs = mqs
 	v5.KafkaEs = kafes

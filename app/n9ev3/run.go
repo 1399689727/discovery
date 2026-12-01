@@ -12,12 +12,10 @@ import (
 	"os/exec"
 )
 
-
 type N9eV3 struct {
-
-	N9econfig                       *load.N9eConfig
-	n9eBranchIdMap        			map[int]int
-	PidServicePortMap        		map[string]int        // 出参：n9ev3
+	N9econfig         *load.N9eConfig
+	n9eBranchIdMap    map[int]int
+	PidServicePortMap map[string]int // 出参：n9ev3
 
 }
 
@@ -33,20 +31,20 @@ func NewN9eV3(Basec *load.BaseConfig, Ana *anaylze.Analyze) operate.Operation {
 
 func CheckN9eAgent() (err error) {
 
-	stat_check := ""
+	statCheck := ""
 	is6, err := pkg.IsCentOS6()
 	if err != nil {
 		logger.Error(err.Error())
 		return err
 	}
 	if is6 {
-		stat_check = "/etc/init.d/n9e-agent status"
+		statCheck = "/etc/init.d/n9e-agent status"
 	} else {
-		stat_check = "systemctl status n9e-agent.service"
+		statCheck = "systemctl status n9e-agent.service"
 	}
-	logger.Debug(stat_check)
+	logger.Debug(statCheck)
 	// status telegraf
-	cmd := exec.Command("bash", "-c", stat_check)
+	cmd := exec.Command("bash", "-c", statCheck)
 
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
@@ -56,12 +54,12 @@ func CheckN9eAgent() (err error) {
 	logger.Debug(fmt.Sprintf("out:\n%s\nerr:\n%s\n", outStr, errStr))
 
 	if err != nil || errStr != "" {
-		return errors.New(fmt.Sprintf("%s failed",stat_check))
+		return errors.New(fmt.Sprintf("%s failed", statCheck))
 	}
 	return nil
 }
 
-func (n9ev3 *N9eV3)Query() error {
+func (n9ev3 *N9eV3) Query() error {
 	// 检查agent运行状态
 	if err := CheckN9eAgent(); err != nil {
 		return err
@@ -69,7 +67,7 @@ func (n9ev3 *N9eV3)Query() error {
 	return nil
 }
 
-func (n9ev3 *N9eV3)Update() error {
+func (n9ev3 *N9eV3) Update() error {
 
 	// 检查agent运行状态
 	if err := CheckN9eAgent(); err != nil {
@@ -98,7 +96,7 @@ func (n9ev3 *N9eV3)Update() error {
 	return nil
 }
 
-func (n9ev3 *N9eV3)Delete() error {
+func (n9ev3 *N9eV3) Delete() error {
 
 	// 检查agent运行状态
 	if err := CheckN9eAgent(); err != nil {
@@ -125,12 +123,12 @@ func (n9ev3 *N9eV3)Delete() error {
 	return nil
 }
 
-func (n9ev3 *N9eV3)UpdateForce() error {
+func (n9ev3 *N9eV3) UpdateForce() error {
 
 	if err := n9ev3.Delete(); err != nil {
 		return err
 	}
-	if err :=n9ev3.Update(); err != nil {
+	if err := n9ev3.Update(); err != nil {
 		return err
 	}
 	return nil

@@ -20,11 +20,10 @@ import (
 )
 
 type Prom struct {
-
-	IncPidServicePortMap	 map[string]int        // 增量
-	fileMap 				 map[int]PortTag
-	promconfig               *load.PromConfig
-	Templ 					 string
+	IncPidServicePortMap map[string]int // 增量
+	fileMap              map[int]PortTag
+	promconfig           *load.PromConfig
+	Templ                string
 	TelegrafConfig
 }
 
@@ -37,7 +36,7 @@ func NewProm(Basec *load.BaseConfig, Ana *anaylze.Analyze) operate.Operation {
 	return pro
 }
 
-func (pro *Prom)incTags() (err error) {
+func (pro *Prom) incTags() (err error) {
 
 	s := &Sink2Disk{}
 	s.fname = setting.AppSetting.PidServiceTagFile
@@ -53,25 +52,25 @@ func (pro *Prom)incTags() (err error) {
 	// 因为服务重启pid会变化，如果discovery不执行 update_force, 文件PidServiceHisFile 同一个端口必然存在多个相同的port
 	// 所以IncPidServicePortMap按照port获取需要去除重复
 	portMap := make(map[int]bool)
-	for pid_service, port := range pro.IncPidServicePortMap {
+	for pidService, port := range pro.IncPidServicePortMap {
 
-		logger.Debug("pid_service:", pid_service, "port:", port)
+		logger.Debug("pid_service:", pidService, "port:", port)
 		if portMap[port] {
 			logger.Warn(fmt.Sprintf("port %d is duplicate, skip it", port))
 			continue
 		}
 		m := MiddleWare{}
-		service := strings.Split(pid_service, ":::")[1]
+		service := strings.Split(pidService, ":::")[1]
 		switch service {
 		//case "mysqld":
 		//	m.Host =  "127.0.0.1"
 		default:
-			m.Host =  setting.AppSetting.IP
+			m.Host = setting.AppSetting.IP
 		}
 		m.Port = port
 		m.DBCategory = service
 
-		if val, ok := pro.fileMap[port]; ok{
+		if val, ok := pro.fileMap[port]; ok {
 			m.BusinessUnit = val.BusinessUnit
 			m.Cluster = val.Cluster
 			m.Important = strconv.Itoa(val.Important)
@@ -90,7 +89,7 @@ func (pro *Prom)incTags() (err error) {
 	return
 }
 
-func (pro *Prom)print() (err error) {
+func (pro *Prom) print() (err error) {
 
 	var keys []int
 	printPortServiceMap := make(map[int]string)
@@ -109,7 +108,7 @@ func (pro *Prom)print() (err error) {
 	return
 }
 
-func (pro *Prom)Delete() (err error){
+func (pro *Prom) Delete() (err error) {
 	if err = pro.Query(); err != nil {
 		return
 	}
@@ -119,9 +118,9 @@ func (pro *Prom)Delete() (err error){
 	return
 }
 
-func (pro *Prom)delete() (err error) {
+func (pro *Prom) delete() (err error) {
 
-	err_cnt := 0
+	errCnt := 0
 	logger.Info("delete file ", setting.ProSetting.PromeTelegrafConf)
 	err = os.RemoveAll(setting.ProSetting.PromeTelegrafConf)
 	if os.IsNotExist(err) {
@@ -131,19 +130,19 @@ func (pro *Prom)delete() (err error) {
 	}
 	err = pro.restartTelegraf()
 	if err != nil {
-		logger.Error( fmt.Sprintf("restartTelegraf with error %s ", err.Error()))
-		err_cnt ++
+		logger.Error(fmt.Sprintf("restartTelegraf with error %s ", err.Error()))
+		errCnt++
 	}
 	dba := NewDBAPlatform(pro.IncPidServicePortMap)
 	if dba == nil {
-		err_cnt ++
+		errCnt++
 	}
 	err = dba.DeRegister()
 	if err != nil {
 		logger.Error(fmt.Sprintf("DBADeRegister with error %s ", err.Error()))
-		err_cnt ++
+		errCnt++
 	}
-	if err_cnt > 0 {
+	if errCnt > 0 {
 		return errors.New("delete failed with err_cnt > 0")
 	}
 	logger.Info("delete success with telegraf and etcd")
@@ -151,11 +150,11 @@ func (pro *Prom)delete() (err error) {
 	return
 }
 
-func (prom *Prom)statusTelegraf() (err error) {
+func (prom *Prom) statusTelegraf() (err error) {
 
 	var stdout, stderr bytes.Buffer
 
-	stat_check := ""
+	statCheck := ""
 	is6, err := pkg.IsCentOS6()
 	if err != nil {
 		logger.Error(err.Error())
@@ -164,14 +163,14 @@ func (prom *Prom)statusTelegraf() (err error) {
 	logger.Debug("is6:", is6)
 	if is6 {
 		// centos 6：建议用 1.14，避免telegraf启动的bug。但是1.14不支持 redis sentinel
-		stat_check = "/etc/init.d/telegraf status"
+		statCheck = "/etc/init.d/telegraf status"
 	} else {
 		// centos 7：建议用 1.31
-		stat_check = "systemctl status telegraf"
+		statCheck = "systemctl status telegraf"
 	}
-	logger.Debug(stat_check)
+	logger.Debug(statCheck)
 	// status telegraf
-	cmd := exec.Command("bash", "-c", stat_check)
+	cmd := exec.Command("bash", "-c", statCheck)
 
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
@@ -181,30 +180,30 @@ func (prom *Prom)statusTelegraf() (err error) {
 	logger.Debug(fmt.Sprintf("out:\n%s\nerr:\n%s\n", outStr, errStr))
 
 	if err != nil || errStr != "" {
-		logger.Error(fmt.Sprintf("err = %s, errStr = %s",err, errStr))
-		return errors.New(fmt.Sprintf("%s failed",stat_check))
+		logger.Error(fmt.Sprintf("err = %s, errStr = %s", err, errStr))
+		return errors.New(fmt.Sprintf("%s failed", statCheck))
 	} else {
-		logger.Info(fmt.Sprintf("%s ok",stat_check))
+		logger.Info(fmt.Sprintf("%s ok", statCheck))
 		return nil
 	}
 }
 
-func (pro *Prom)restartTelegraf() (err error) {
+func (pro *Prom) restartTelegraf() (err error) {
 
-	stat_check := ""
+	statCheck := ""
 	is6, err := pkg.IsCentOS6()
 	if err != nil {
 		logger.Error(err.Error())
 		return err
 	}
 	if is6 {
-		stat_check = "/etc/init.d/telegraf restart"
+		statCheck = "/etc/init.d/telegraf restart"
 	} else {
-		stat_check = "systemctl restart telegraf"
+		statCheck = "systemctl restart telegraf"
 	}
-	logger.Debug(stat_check)
+	logger.Debug(statCheck)
 	// restart telegraf
-	cmd := exec.Command("bash", "-c", stat_check)
+	cmd := exec.Command("bash", "-c", statCheck)
 
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
@@ -214,16 +213,16 @@ func (pro *Prom)restartTelegraf() (err error) {
 	logger.Debug(fmt.Sprintf("out:\n%s\nerr:\n%s\n", outStr, errStr))
 
 	if err != nil || errStr != "" {
-		logger.Error(fmt.Sprintf("%s failed",stat_check))
+		logger.Error(fmt.Sprintf("%s failed", statCheck))
 		return err
 	} else {
-		logger.Info(fmt.Sprintf("%s ok",stat_check))
+		logger.Info(fmt.Sprintf("%s ok", statCheck))
 	}
 
 	return pro.statusTelegraf()
 }
 
-func (pro *Prom)Update() (err error) {
+func (pro *Prom) Update() (err error) {
 
 	if err = pro.Query(); err != nil {
 		return
@@ -243,7 +242,7 @@ func (pro *Prom)Update() (err error) {
 	return
 }
 
-func (pro *Prom)Query() (err error) {
+func (pro *Prom) Query() (err error) {
 
 	// 状态检查
 	if err = pro.statusTelegraf(); err != nil {
@@ -253,11 +252,10 @@ func (pro *Prom)Query() (err error) {
 	return nil
 }
 
-func (pro *Prom)UpdateForce() (err error) {
+func (pro *Prom) UpdateForce() (err error) {
 
 	if err = pro.Delete(); err != nil {
 		return err
 	}
 	return pro.Update()
 }
-

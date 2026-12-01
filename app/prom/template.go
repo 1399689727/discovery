@@ -10,8 +10,7 @@ import (
 	"text/template"
 )
 
-func (pro *Prom)GenTemplate() (err error) {
-
+func (pro *Prom) GenTemplate() (err error) {
 
 	if err = pro.genTemplate(); err != nil {
 		return
@@ -29,9 +28,9 @@ func (pro *Prom)GenTemplate() (err error) {
 
 	telegrafConfig := pro.TelegrafConfig
 	// 如果目录不存在就创建目录
-	dirname_ := filepath.Dir(setting.ProSetting.PromeTelegrafConf)
-	if _, err := os.Stat(dirname_); os.IsNotExist(err) {
-		err := os.MkdirAll(dirname_, os.ModePerm)
+	dirname := filepath.Dir(setting.ProSetting.PromeTelegrafConf)
+	if _, err := os.Stat(dirname); os.IsNotExist(err) {
+		err := os.MkdirAll(dirname, os.ModePerm)
 		if err != nil {
 			logger.Error(err.Error())
 			return errors.New("Directory created failed")
@@ -50,14 +49,12 @@ func (pro *Prom)GenTemplate() (err error) {
 	err = t.Execute(file, telegrafConfig)
 	if err != nil {
 		logger.Error("telegrafConfig:", err)
-		return	errors.New("generate telegrafConfig failed")
+		return errors.New("generate telegrafConfig failed")
 	}
 	return pro.restartTelegraf()
 }
 
-
-func (pro *Prom)genTemplate() (err error) {
-
+func (pro *Prom) genTemplate() (err error) {
 
 	tmpl := `# Telegraf Configuration
 
@@ -229,5 +226,3 @@ servers = ["tcp://{{ $db.Host }}:{{ $db.Port }}"]
 	pro.Templ = tmpl
 	return
 }
-
-

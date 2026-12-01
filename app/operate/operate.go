@@ -1,9 +1,8 @@
 package operate
 
 type Operation interface {
-	Query()	error
+	Query() error
 	Update() error
 	UpdateForce() error
 	Delete() error
 }
-

@@ -12,14 +12,12 @@ import (
 	"strings"
 )
 
-
 type Instances struct {
-
-	n9ev3 *N9eV3
-	HostId            int
-	AllNodes       	  []int
-	DelNodes          []int
-	AddURLSlice       []string
+	n9ev3       *N9eV3
+	HostId      int
+	AllNodes    []int
+	DelNodes    []int
+	AddURLSlice []string
 }
 
 func NewInstance(n9ev3 *N9eV3) (*Instances, error) {
@@ -35,7 +33,7 @@ func NewInstance(n9ev3 *N9eV3) (*Instances, error) {
 	return i, nil
 }
 
-func (i *Instances)Service2Branches() error {
+func (i *Instances) Service2Branches() error {
 
 	// 生成需要插入的n9e branch的记录
 	// var branch int
@@ -45,8 +43,8 @@ func (i *Instances)Service2Branches() error {
 	// INFO[0000] ana.PidServicePortMap:map[21373:::mysqld:[3306] 2735:::redis-server:[6379] 2788:::redis-sentinel:[11000] 8907:::mongod:[27017]]
 
 	ServiceMap := map[string]int{}
-	for pid_service, _ := range i.n9ev3.PidServicePortMap {
-		ServiceMap[strings.Split(pid_service, ":::")[1]] = 0
+	for pidService, _ := range i.n9ev3.PidServicePortMap {
+		ServiceMap[strings.Split(pidService, ":::")[1]] = 0
 	}
 	// ServiceMap: map[13762:0 19679:0 28519:0 29059:0 3679:0]
 	fmt.Println("ServiceMap:", ServiceMap)
@@ -64,7 +62,7 @@ func (i *Instances)Service2Branches() error {
 
 }
 
-func (i *Instances)Query() error {
+func (i *Instances) Query() error {
 
 	if i.HostId == 0 {
 		// bug fix 20230314，如果这这个机器没有任何挂载就hostId=0；
@@ -72,10 +70,10 @@ func (i *Instances)Query() error {
 		return nil
 	}
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
-	full_url := i.n9ev3.N9econfig.PrefixURL +  fmt.Sprintf("/api/rdb/resources/bindings?ids=%d", i.HostId)
+	fullUrl := i.n9ev3.N9econfig.PrefixURL + fmt.Sprintf("/api/rdb/resources/bindings?ids=%d", i.HostId)
 	//logger.Debug("full_url:", full_url)
 
-	request, err := http.NewRequest("GET", full_url, nil)
+	request, err := http.NewRequest("GET", fullUrl, nil)
 
 	if err != nil {
 		return err
@@ -103,8 +101,8 @@ func (i *Instances)Query() error {
 	}
 
 	// 需要增加没有注册上去的异常判断；
-	nodes_slice := result.Dat[0].Nodes
-	for _, db := range nodes_slice {
+	nodesSlice := result.Dat[0].Nodes
+	for _, db := range nodesSlice {
 		// 打印当前的挂载点;
 		// db.path: inner.other.other db.id: 150
 		// fmt.Println( "db.path:", db.PATH, "db.id:", db.ID)
@@ -113,9 +111,9 @@ func (i *Instances)Query() error {
 		if strings.Split(db.PATH, ".")[1] == i.n9ev3.N9econfig.PATH {
 			// 20220928 手工维护的分支
 			//if strings.Split(db.PATH, ".")[2] != "backup" && strings.Split(db.PATH, ".")[2] != "mha" {
-			db_second := strings.Split(db.PATH, ".")[2]
+			dbSecond := strings.Split(db.PATH, ".")[2]
 			i.AllNodes = append(i.AllNodes, db.ID)
-			_, ok := i.n9ev3.N9econfig.ManualServiceBranchMap[db_second]
+			_, ok := i.n9ev3.N9econfig.ManualServiceBranchMap[dbSecond]
 			if !ok {
 				i.DelNodes = append(i.DelNodes, db.ID)
 			}
@@ -127,7 +125,7 @@ func (i *Instances)Query() error {
 	return nil
 }
 
-func (i *Instances)Update() error {
+func (i *Instances) Update() error {
 
 	fmt.Println("---------------old mount list---------------")
 	if err := i.Query(); err != nil {
@@ -144,7 +142,7 @@ func (i *Instances)Update() error {
 	return nil
 }
 
-func (i *Instances)Delete() error {
+func (i *Instances) Delete() error {
 
 	fmt.Println("---------------old mount list---------------")
 	if err := i.Query(); err != nil {
@@ -162,7 +160,7 @@ func (i *Instances)Delete() error {
 	return nil
 }
 
-func (i *Instances)UpdateForce() error {
+func (i *Instances) UpdateForce() error {
 
 	fmt.Println("---------------old mount list---------------")
 	if err := i.Query(); err != nil {
@@ -181,76 +179,68 @@ func (i *Instances)UpdateForce() error {
 	}
 	return nil
 }
-
 
 type HostResult struct {
-
-	Dat  HostDat   	   `json:"dat"`
-	Err  interface{}   `json:"err"`
+	Dat HostDat     `json:"dat"`
+	Err interface{} `json:"err"`
 }
 
 type HostDat struct {
-
-	List  []Host  	`json:"list"`
-	Total int    	`json:"total"`
+	List  []Host `json:"list"`
+	Total int    `json:"total"`
 }
 
 type Host struct {
-
-	ID 		int 		`json:"id"`
-	UUID string 		`json:"uuid"`
-	IDENT interface{} 	`json:"ident"`
-	NAME interface{} 	`json:"name"`
-	LABELS interface{} 	`json:"labels"`
-	NOTE string 		`json:"note"`
-	EXTEND string 		`json:"extend"`
-	CATE string 		`json:"cate"`
-	TENANT string 		`json:"tenant"`
-	LAST_UPDATED string `json:"last_updated"`
-
+	ID           int         `json:"id"`
+	UUID         string      `json:"uuid"`
+	IDENT        interface{} `json:"ident"`
+	NAME         interface{} `json:"name"`
+	LABELS       interface{} `json:"labels"`
+	NOTE         string      `json:"note"`
+	EXTEND       string      `json:"extend"`
+	CATE         string      `json:"cate"`
+	TENANT       string      `json:"tenant"`
+	LAST_UPDATED string      `json:"last_updated"`
 }
 
 type NodeResult struct {
-
-	Dat []NodeDat 	    `json:"dat"`
-	Err  interface{}    `json:"err"`
+	Dat []NodeDat   `json:"dat"`
+	Err interface{} `json:"err"`
 }
 
 type NodeDat struct {
-
-	ID     int    		`json:"id"`
-	UUID   string 		`json:"uuid"`
-	IDENT  interface{} 	`json:"ident"`
-	NAME   interface{} 	`json:"name"`
-	Nodes  []Node  	    `json:"nodes"`
+	ID    int         `json:"id"`
+	UUID  string      `json:"uuid"`
+	IDENT interface{} `json:"ident"`
+	NAME  interface{} `json:"name"`
+	Nodes []Node      `json:"nodes"`
 }
 
 type Node struct {
-
-	ID          int   		 `json:id`
-	PID         int   		 `json:pid`
-	IDENT       interface{}  `json:"ident"`
-	NAME        interface{}  `json:"name"`
-	NOTE        interface{}  `json:"note"`
-	PATH        string		 `json:"path""`
-	Leaf        int          `json:"leaf"`
-	Cate        string       `json:"cate"`
-	IconColor   string       `json:"icon_color"`
-	IconChar    string       `json:"icon_char"`
-	Proxy       int          `json:"proxy"`
-	Creator     string       `json:"creator"`
-	LastUpdates string       `json:"last_updated"`
-	Admins      string       `json:"admins"`
+	ID          int         `json:id`
+	PID         int         `json:pid`
+	IDENT       interface{} `json:"ident"`
+	NAME        interface{} `json:"name"`
+	NOTE        interface{} `json:"note"`
+	PATH        string      `json:"path""`
+	Leaf        int         `json:"leaf"`
+	Cate        string      `json:"cate"`
+	IconColor   string      `json:"icon_color"`
+	IconChar    string      `json:"icon_char"`
+	Proxy       int         `json:"proxy"`
+	Creator     string      `json:"creator"`
+	LastUpdates string      `json:"last_updated"`
+	Admins      string      `json:"admins"`
 }
 
-func (i *Instances)queryHostId() error {
+func (i *Instances) queryHostId() error {
 
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
-	full_url := i.n9ev3.N9econfig.PrefixURL +  fmt.Sprintf("/api/rdb/node/1/resources?limit=100&p=1&query=%s", setting.AppSetting.IP)
+	fullUrl := i.n9ev3.N9econfig.PrefixURL + fmt.Sprintf("/api/rdb/node/1/resources?limit=100&p=1&query=%s", setting.AppSetting.IP)
 	//logger.Debug("full_url:", full_url)
 
 	//var result Result
-	request, err := http.NewRequest("GET", full_url, nil)
+	request, err := http.NewRequest("GET", fullUrl, nil)
 
 	if err != nil {
 
@@ -298,7 +288,7 @@ func (i *Instances)queryHostId() error {
 	return nil
 }
 
-func (i *Instances)cleanOne(node int) error {
+func (i *Instances) cleanOne(node int) error {
 
 	if i.HostId == 0 {
 		logger.Info("node is not mount in n9e v3")
@@ -306,7 +296,7 @@ func (i *Instances)cleanOne(node int) error {
 	}
 	fmt.Println(fmt.Sprintf("delete node_id %d", node))
 	// https://n9e-cn.tigerbrokers.netapi/rdb/node/2041/resources/unbind
-	url := i.n9ev3.N9econfig.PrefixURL +  fmt.Sprintf("/api/rdb/node/%d/resources/unbind", node)
+	url := i.n9ev3.N9econfig.PrefixURL + fmt.Sprintf("/api/rdb/node/%d/resources/unbind", node)
 
 	host := make(map[string]interface{})
 
@@ -341,7 +331,7 @@ func (i *Instances)cleanOne(node int) error {
 
 }
 
-func (i *Instances)clean() error {
+func (i *Instances) clean() error {
 
 	if i.HostId == 0 {
 		// bug fix 20230314，如果这这个机器没有任何挂载就hostId=0；
@@ -358,8 +348,7 @@ func (i *Instances)clean() error {
 	return nil
 }
 
-func (i *Instances)addOne(url string) error {
-
+func (i *Instances) addOne(url string) error {
 
 	//logger.Debug("Hosts:", i.n9ev3.N9econfig.Hosts)
 	//fmt.Println("add url:", url)
@@ -385,24 +374,24 @@ func (i *Instances)addOne(url string) error {
 	//fmt.Println("Body:", resp.Body, "Status:",  resp.Status)
 	respBytes, err := ioutil.ReadAll(resp.Body)
 
-	//if err != nil 
+	//if err != nil
 	//	fmt.Println(err.Error())
 	logger.Debug("respBytes: ", string((respBytes)))
 	return nil
 }
 
-func (i *Instances)addgetURLs() error {
+func (i *Instances) addgetURLs() error {
 
-	var full_url string
+	var fullUrl string
 	//for db, _ := range add.UpdateNodes {
 	for db, _ := range i.n9ev3.n9eBranchIdMap {
-		full_url = i.n9ev3.N9econfig.PrefixURL + "/api/rdb/node/" + strconv.Itoa(db) + "/resources/bind"
-		i.AddURLSlice = append(i.AddURLSlice, full_url)
+		fullUrl = i.n9ev3.N9econfig.PrefixURL + "/api/rdb/node/" + strconv.Itoa(db) + "/resources/bind"
+		i.AddURLSlice = append(i.AddURLSlice, fullUrl)
 	}
 	return nil
 }
 
-func (i *Instances)update() error {
+func (i *Instances) update() error {
 
 	if i.HostId == 0 {
 		// bug fix 20230314，如果这这个机器没有任何挂载就hostId=0；
