@@ -8,7 +8,6 @@ import (
 	"strings"
 )
 
-
 func removeNewlines(s string) string {
 	return strings.ReplaceAll(s, "\n", "\\n")
 }

@@ -5,15 +5,16 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5a6ae0ec-8b49-4a30-9125-e334b5b27b40" name="Default" comment="">
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/discovery.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/discovery.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/grav-plugin.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/grav-plugin.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Documents/优化建议.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Documents/架构说明.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Documents/用户创建.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Documents/项目说明.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/testcase/测试记录/test 10.68.37.168.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/testcase/测试记录/test 172.30.75.21.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/testcase/测试记录/test.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/testcase/测试记录/旧格式示例.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/app/anaylze/exporter.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/anaylze/exporter.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/anaylze/extra.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/anaylze/extra.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/anaylze/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/anaylze/run.go" afterDir="false" />
@@ -31,32 +32,24 @@
       <change beforePath="$PROJECT_DIR$/app/prom/template.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/prom/template.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/prom/test.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/prom/test.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/arch.md" beforeDir="false" afterPath="$PROJECT_DIR$/arch.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bug.md" beforeDir="false" afterPath="$PROJECT_DIR$/bug.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/arch.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/bug.md" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/conf/app.ini" beforeDir="false" afterPath="$PROJECT_DIR$/conf/app.ini" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conf/discovery.md" beforeDir="false" afterPath="$PROJECT_DIR$/conf/discovery.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conf/discovery.service" beforeDir="false" afterPath="$PROJECT_DIR$/conf/discovery.service" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conf/discovery.tag" beforeDir="false" afterPath="$PROJECT_DIR$/conf/discovery.tag" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/discovery" beforeDir="false" afterPath="$PROJECT_DIR$/discovery" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/go.mod" beforeDir="false" afterPath="$PROJECT_DIR$/go.mod" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/go.sum" beforeDir="false" afterPath="$PROJECT_DIR$/go.sum" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/conf/discovery.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/discovery" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/main.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/make.md" beforeDir="false" afterPath="$PROJECT_DIR$/make.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mysql.md" beforeDir="false" afterPath="$PROJECT_DIR$/mysql.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/old_format.md" beforeDir="false" afterPath="$PROJECT_DIR$/old_format.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pkg/function.go" beforeDir="false" afterPath="$PROJECT_DIR$/pkg/function.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pkg/logger/logger.go" beforeDir="false" afterPath="$PROJECT_DIR$/pkg/logger/logger.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/make.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/mysql.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/old_format.md" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/pkg/message/feishu.go" beforeDir="false" afterPath="$PROJECT_DIR$/pkg/message/feishu.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/pkg/setting/setting.go" beforeDir="false" afterPath="$PROJECT_DIR$/pkg/setting/setting.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/pkg/version.go" beforeDir="false" afterPath="$PROJECT_DIR$/pkg/version.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/172.31.223.112.png" beforeDir="false" afterPath="$PROJECT_DIR$/testcase/172.31.223.112.png" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/testcase/telegraf.conf" beforeDir="false" afterPath="$PROJECT_DIR$/testcase/telegraf.conf" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/telegraf_install.sh" beforeDir="false" afterPath="$PROJECT_DIR$/testcase/telegraf_install.sh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test 10.68.37.168.md" beforeDir="false" afterPath="$PROJECT_DIR$/testcase/test 10.68.37.168.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test 172.30.75.21.md" beforeDir="false" afterPath="$PROJECT_DIR$/testcase/test 172.30.75.21.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test 172.30.75.37.md" beforeDir="false" afterPath="$PROJECT_DIR$/testcase/test 172.30.75.37.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test.md" beforeDir="false" afterPath="$PROJECT_DIR$/testcase/test.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/user_creation.md" beforeDir="false" afterPath="$PROJECT_DIR$/user_creation.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/testcase/test 10.68.37.168.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/testcase/test 172.30.75.21.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/testcase/test 172.30.75.37.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/testcase/test.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/user_creation.md" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -222,7 +215,10 @@
   </component>
   <component name="PropertiesComponent">{
   &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.GoLinterPluginOnboarding&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.GoLinterPluginStorageMigration&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.go.formatter.settings.were.checked&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.go.migrated.go.modules.settings&quot;: &quot;true&quot;,
@@ -233,7 +229,7 @@
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.lookFeel&quot;
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.goide.configuration.GoProjectSettingsConfigurable&quot;
   }
 }</component>
   <component name="RecentsManager">
@@ -244,11 +240,11 @@
       <recent name="$PROJECT_DIR$/test04" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/testcase" />
+      <recent name="$PROJECT_DIR$/Documents/测试记录" />
+      <recent name="$PROJECT_DIR$/Documents" />
       <recent name="$PROJECT_DIR$/app/file" />
       <recent name="$PROJECT_DIR$/app/anaylze" />
-      <recent name="$PROJECT_DIR$/app/todisk" />
-      <recent name="$PROJECT_DIR$/app/interface" />
-      <recent name="$PROJECT_DIR$/conf" />
     </key>
   </component>
   <component name="RunManager">
@@ -364,8 +360,8 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-gosdk-d297c17c1fbd-d82d926f19eb-org.jetbrains.plugins.go.sharedIndexes.bundled-GO-243.22562.186" />
-        <option value="bundled-js-predefined-d6986cc7102b-deb605915726-JavaScript-GO-243.22562.186" />
+        <option value="bundled-gosdk-f466f9b0953e-3d2cccfc42a2-org.jetbrains.plugins.go.sharedIndexes.bundled-GO-252.23892.449" />
+        <option value="bundled-js-predefined-d6986cc7102b-e03c56caf84a-JavaScript-GO-252.23892.449" />
       </set>
     </attachedChunks>
   </component>
@@ -470,6 +466,9 @@
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="UnknownFeatures">
+    <option featureType="com.intellij.fileTypeFactory" implementationName="*.service" />
   </component>
   <component name="VcsManagerConfiguration">
     <option name="ADD_EXTERNAL_FILES_SILENTLY" value="true" />

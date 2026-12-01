@@ -11,17 +11,15 @@ import (
 	"net/http"
 )
 
-
 type Tenant struct {
-	n9ev3 			  *N9eV3
-	ID                int64
-	IsTenant          bool
+	n9ev3    *N9eV3
+	ID       int64
+	IsTenant bool
 }
 
 type TenentResult struct {
-
-	Dat  []Tenent   `json:"dat"`
-	Err  interface{}   `json:"err"`
+	Dat []Tenent    `json:"dat"`
+	Err interface{} `json:"err"`
 }
 
 type Tenent struct {
@@ -40,7 +38,7 @@ type Tenent struct {
 }
 
 // n9e v3 tenant 注册
-func (te *Tenant)Run() error {
+func (te *Tenant) Run() error {
 
 	err := te.GetStatus()
 	if err != nil {
@@ -67,15 +65,15 @@ func (te *Tenant)Run() error {
 
 }
 
-func (te *Tenant)GetStatus() error {
+func (te *Tenant) GetStatus() error {
 
 	// 	// Request URL: https://n9e-cn.tigerbrokers.net/api/rdb/node/1/resources?limit=10&p=1&query=172.30.65.36
-	full_url := te.n9ev3.N9econfig.PrefixURL +  fmt.Sprintf("/api/ams-ce/hosts/search?batch=%s&field=ident&limit=10&p=1", setting.AppSetting.IP)
-	logger.Debug("full_url:", full_url)
+	fullUrl := te.n9ev3.N9econfig.PrefixURL + fmt.Sprintf("/api/ams-ce/hosts/search?batch=%s&field=ident&limit=10&p=1", setting.AppSetting.IP)
+	logger.Debug("full_url:", fullUrl)
 
 	//var result Result
 
-	request, err := http.NewRequest("GET", full_url, nil)
+	request, err := http.NewRequest("GET", fullUrl, nil)
 
 	if err != nil {
 		return err
@@ -84,13 +82,12 @@ func (te *Tenant)GetStatus() error {
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("X-User-Token", te.n9ev3.N9econfig.Token)
 
-
 	client := http.Client{}
 	resp, err := client.Do(request)
-	defer resp.Body.Close()
 	if err != nil {
 		return err
 	}
+	defer resp.Body.Close()
 	//fmt.Println("Body:", resp.Body, "Status:",  resp.Status)
 	body, err := ioutil.ReadAll(resp.Body)
 	if err != nil {
@@ -113,13 +110,12 @@ func (te *Tenant)GetStatus() error {
 	return nil
 }
 
-func (te *Tenant)Update() error {
-
+func (te *Tenant) Update() error {
 
 	fmt.Println("UpdateTenant")
 	// Request URL: https://n9e-cn.tigerbrokers.net/api/ams-ce/hosts/tenant
 	// https://n9e-cn.tigerbrokers.netapi/rdb/node/2041/resources/unbind
-	url := te.n9ev3.N9econfig.PrefixURL +  fmt.Sprintf("/api/ams-ce/hosts/tenant")
+	url := te.n9ev3.N9econfig.PrefixURL + fmt.Sprintf("/api/ams-ce/hosts/tenant")
 	host := make(map[string]interface{})
 	// {tenant: "inner", ids: [4262]}
 	host["tenant"] = "inner"

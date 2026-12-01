@@ -12,9 +12,8 @@ import (
 	"time"
 )
 
-
 type DBAPlatform struct {
-	DBAURL 	 string
+	DBAURL   string
 	DBATOKEN string
 	inData   requestData
 	OutData  map[int]PortTag
@@ -24,8 +23,8 @@ type DBAPlatform struct {
 // Discovery({"ip": "172.28.48.25", "etcd": "gz"}).de_register()
 
 type EtcdData struct {
-	IP    string         `json:"ip"`
-	ETCD  string         `json:"etcd"`
+	IP   string `json:"ip"`
+	ETCD string `json:"etcd"`
 }
 
 type requestData struct {
@@ -34,17 +33,17 @@ type requestData struct {
 }
 
 type ResponseDeEtcdData struct {
-	Data   	  string       			`json:"data"`
-	Code  	  int    				`json:"code"`
-	IsSuccess bool   				`json:"is_success"`
-	Message   string 				`json:"message"`
+	Data      string `json:"data"`
+	Code      int    `json:"code"`
+	IsSuccess bool   `json:"is_success"`
+	Message   string `json:"message"`
 }
 
 type ResponseData struct {
-	Data   	  map[int]PortTag       `json:"data"`
-	Code  	  int    				`json:"code"`
-	IsSuccess bool   				`json:"is_success"`
-	Message   string 				`json:"message"`
+	Data      map[int]PortTag `json:"data"`
+	Code      int             `json:"code"`
+	IsSuccess bool            `json:"is_success"`
+	Message   string          `json:"message"`
 }
 
 func NewDBAPlatform(IncPidServicePortMap map[string]int) *DBAPlatform {
@@ -58,8 +57,8 @@ func NewDBAPlatform(IncPidServicePortMap map[string]int) *DBAPlatform {
 	inData.ETCD = setting.ProSetting.EtcdLocation
 
 	ports := make(map[int]string)
-	for pid_service, port := range IncPidServicePortMap {
-		ports[port] = pid_service
+	for pidService, port := range IncPidServicePortMap {
+		ports[port] = pidService
 	}
 	inData.Ports = ports
 
@@ -70,7 +69,7 @@ func NewDBAPlatform(IncPidServicePortMap map[string]int) *DBAPlatform {
 	}
 }
 
-func (dba *DBAPlatform)DeRegister() (err error){
+func (dba *DBAPlatform) DeRegister() (err error) {
 
 	// 将Person对象转换为JSON
 	jsonData, err := json.Marshal(dba.inData)
@@ -80,7 +79,7 @@ func (dba *DBAPlatform)DeRegister() (err error){
 	}
 	// 接口调用
 	url := fmt.Sprintf("%s/api/v1/public/deregister_discovery/", dba.DBAURL)
-	logger.Debug("jsonData:",string(jsonData), "url:", url)
+	logger.Debug("jsonData:", string(jsonData), "url:", url)
 	request, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
 	if err != nil {
 		return
@@ -120,15 +119,15 @@ func (dba *DBAPlatform)DeRegister() (err error){
 	}
 
 	if responseData.Code != 200 {
-		logger.Error(fmt.Sprintf("responseData.Code = %d responseData.Message = %s",responseData.Code, responseData.Message))
+		logger.Error(fmt.Sprintf("responseData.Code = %d responseData.Message = %s", responseData.Code, responseData.Message))
 		return errors.New("DeRegister failed")
 	} else {
 		logger.Info("DeRegister success")
-		return  nil
+		return nil
 	}
 }
 
-func (dba *DBAPlatform)Register() (err error){
+func (dba *DBAPlatform) Register() (err error) {
 
 	// 将Person对象转换为JSON
 	jsonData, err := json.Marshal(dba.inData)
@@ -139,7 +138,7 @@ func (dba *DBAPlatform)Register() (err error){
 
 	// 接口调用
 	url := fmt.Sprintf("%s/api/v1/public/discovery/", dba.DBAURL)
-	logger.Debug("jsonData:",string(jsonData), "url:", url)
+	logger.Debug("jsonData:", string(jsonData), "url:", url)
 	request, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
 	if err != nil {
 		return
@@ -181,11 +180,11 @@ func (dba *DBAPlatform)Register() (err error){
 	}
 	dba.OutData = responseData.Data
 	if responseData.Code != 200 {
-		logger.Error(fmt.Sprintf("responseData.Code = %d responseData.Message = %s",responseData.Code, responseData.Message))
+		logger.Error(fmt.Sprintf("responseData.Code = %d responseData.Message = %s", responseData.Code, responseData.Message))
 		return errors.New("Register failed")
 	} else {
 		logger.Info("Register success")
-		return  nil
+		return nil
 	}
 
 }

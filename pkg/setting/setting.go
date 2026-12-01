@@ -6,50 +6,44 @@ import (
 )
 
 type App struct {
-
-	Netstat 			string
-	JavaNetstat     	string
-	JAVAFeature	    	string
-	Feishu          	string
-	TimeFormat  		string
-	IP	        		string
-	SwitchOn			string
-	DBAURL				string
-	DBATOKEN			string
-	PidServiceHisFile	string
-	PidServiceTagFile   string
+	Netstat           string
+	JavaNetstat       string
+	JAVAFeature       string
+	Feishu            string
+	TimeFormat        string
+	IP                string
+	SwitchOn          string
+	DBAURL            string
+	DBATOKEN          string
+	PidServiceHisFile string
+	PidServiceTagFile string
 }
 
 type N9e struct {
-
-	N9eURL            	string
-	N9eTOKEN    	    string
-	N9eAGENT    		string
-	N9eFREQUENCE		int
-	N9eManualBranches   string
-	N9eBranches    		string
-	N9eDBID	       		string
-	N9ePATH	       		string
+	N9eURL            string
+	N9eTOKEN          string
+	N9eAGENT          string
+	N9eFREQUENCE      int
+	N9eManualBranches string
+	N9eBranches       string
+	N9eDBID           string
+	N9ePATH           string
 }
 
 type Pro struct {
-
-	MyUserPwd       	string
-	MgoUserPwd      	string
-	RabbitUserPwd   	string
-	ESUserPwd			string
-	PromeTelegrafConf	string
-	EtcdLocation		string
+	MyUserPwd         string
+	MgoUserPwd        string
+	RabbitUserPwd     string
+	ESUserPwd         string
+	PromeTelegrafConf string
+	EtcdLocation      string
 }
 
 var AppSetting = &App{}
 var N9eSetting = &N9e{}
 var ProSetting = &Pro{}
 
-
-
 var cfg *ini.File
-
 
 // mapTo map section
 func mapTo(section string, v interface{}) {
@@ -58,7 +52,6 @@ func mapTo(section string, v interface{}) {
 		log.Fatalf("Cfg.MapTo %s err: %v", section, err)
 	}
 }
-
 
 func Setup() {
 

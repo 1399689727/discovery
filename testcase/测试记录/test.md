@@ -157,8 +157,8 @@ ps -ef|grep mysqld
 [[inputs.elasticsearch]]
   ## specify a list of one or more Elasticsearch servers
   ## you can add username and password to your url to use basic authentication:
-  ## servers = ["http://user:pass@localhost:9200"]
-  servers = ["http://elastic:uimjNYMFZwjSVGqJjZAo@172.30.64.44:9200"]
+  ## servers = ["http://USER:PASSWORD@localhost:9200"]
+  servers = ["http://USER:PASSWORD@172.30.64.44:9200"]
 
 
 /usr/bin/telegraf -config /etc/telegraf/telegraf.conf -config-directory /etc/telegraf/telegraf.d --test --input-filter elasticsearch
@@ -241,8 +241,8 @@ codis / canal / nacos / es / etcd
 [[inputs.elasticsearch]]
 ## specify a list of one or more Elasticsearch servers
 ## you can add username and password to your url to use basic authentication:
-## servers = ["http://user:pass@localhost:9200"]
-servers = ["http://elastic:uimjNYMFZwjSVGqJjZAo@172.30.64.44:9200"]
+## servers = ["http://USER:PASSWORD@localhost:9200"]
+servers = ["http://USER:PASSWORD@172.30.64.44:9200"]
 ```
 
 172.30.65.37

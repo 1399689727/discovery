@@ -10,10 +10,9 @@ import (
 	"discovery/pkg/message"
 )
 
+func Run(cmdType string) (err error) {
 
-func Run(cmd_type string) (err error) {
-
-	basec, err := load.LoadBaseConfig(cmd_type)
+	basec, err := load.LoadBaseConfig(cmdType)
 	if err != nil {
 		logger.Error(err.Error())
 		_ = message.Feishu("load base config failed")
@@ -33,28 +32,29 @@ func Run(cmd_type string) (err error) {
 	if basec.SwitchOn == "n9e" || basec.SwitchOn == "both" {
 		v3 := n9ev3.NewN9eV3(basec, ana)
 		monitors = append(monitors, v3)
-	} else if  basec.SwitchOn == "prom" || basec.SwitchOn == "both" {
+	}
+	if basec.SwitchOn == "prom" || basec.SwitchOn == "both" {
 		prom := prom.NewProm(basec, ana)
 		monitors = append(monitors, prom)
 	}
 
 	for _, m := range monitors {
-		if cmd_type == "query" {
+		if cmdType == "query" {
 			if err = m.Query(); err != nil {
 				logger.Error(err.Error())
 				_ = message.Feishu("run read failed")
 			}
-		} else if cmd_type == "update" {
+		} else if cmdType == "update" {
 			if err = m.Update(); err != nil {
 				logger.Error(err.Error())
 				_ = message.Feishu("run update failed")
 			}
-		} else if cmd_type == "update_force" {
+		} else if cmdType == "update_force" {
 			if err = m.UpdateForce(); err != nil {
 				logger.Error(err.Error())
 				_ = message.Feishu("run update_force failed")
 			}
-		} else if cmd_type == "delete" {
+		} else if cmdType == "delete" {
 			if err = m.Delete(); err != nil {
 				logger.Error(err.Error())
 				_ = message.Feishu("run delete failed")

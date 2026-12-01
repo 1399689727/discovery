@@ -156,7 +156,7 @@ INFO[0000] 8103:::codis-fe
 
 
 # 输入插件 - Redis
-# servers = ["tcp://:RXfvuz4Cwfsad1223@172.30.75.21:6379"]
+# servers = ["tcp://USER:PASSWORD@172.30.75.21:6379"]
 
 
 # 输入插件 - Redis Sentinel
@@ -172,10 +172,10 @@ servers = ["tcp://10.68.37.168:26379"]
 
 
 # 输入插件 - Codis
-# servers = ["tcp://:VobkqaJlVmtz08ami1faxYuhrmodguhYmpzmnGiz@172.30.75.21:6383"]
+# servers = ["tcp://USER:PASSWORD@172.30.75.21:6383"]
 
 [[inputs.redis]]
-  servers = ["tcp://:lhzq@123qwe@10.68.37.168:6379"]
+  servers = ["tcp://USER:PASSWORD@123qwe@10.68.37.168:6379"]
   [inputs.redis.tags]
     db_important = "2"
     db_category = "codis-server"
@@ -183,7 +183,7 @@ servers = ["tcp://10.68.37.168:26379"]
     db_business_unit = "test36"
 
 [[inputs.redis]]
-  servers = ["tcp://:lhzq@123qwe@10.68.37.168:6380"]
+  servers = ["tcp://USER:PASSWORD@123qwe@10.68.37.168:6380"]
   [inputs.redis.tags]
     db_important = "2"
     db_category = "codis-server"
@@ -192,7 +192,7 @@ servers = ["tcp://10.68.37.168:26379"]
 
 
 # 输入插件 - MongoDB
-#  servers = ["mongodb://zbxmonitor:e7yungtztj7rcEaecMe@127.0.0.1:27018/?connect=direct"]
+#  servers = ["mongodb://USER:PASSWORD@127.0.0.1:27018/?connect=direct"]
 
 
 # 输入插件 - RabbitMQ
@@ -201,7 +201,7 @@ servers = ["tcp://10.68.37.168:26379"]
 [[inputs.rabbitmq]]
   url = "http://10.68.37.168:15672"
   username = "n9e_monitor"
-  password = "vkwticsjya9KFhoewit1xdFFslbJjoaz"
+  password = REPLACE_ME
   [inputs.rabbitmq.tags]
     db_important = "2"
     db_category = "beam.smp"

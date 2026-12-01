@@ -10,7 +10,6 @@ import (
 	"strings"
 )
 
-
 func IsCentOS6() (bool, error) {
 
 	//fmt.Printf("Operating System: %s\n", runtime.GOOS)
@@ -72,7 +71,7 @@ func IsMongoBig36(version string) (bool, error) {
 
 		result.WriteString(match)
 	}
-	logger.Debug(result.String())  // 输出: 10050
+	logger.Debug(result.String()) // 输出: 10050
 
 	// 将字符串转换为整数
 	num, err := strconv.Atoi(result.String())

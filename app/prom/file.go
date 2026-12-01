@@ -10,21 +10,19 @@ import (
 	"os"
 )
 
-
 type PortTag struct {
-	Cluster  	 string `json:"cluster"`
+	Cluster      string `json:"cluster"`
 	BusinessUnit string `json:"bu"`
 	Important    int    `json:"important"`
 }
 
 type Sink2Disk struct {
-	fname 					 string
-	data				     map[int]PortTag
-	IncPidServicePortMap	 map[string]int
+	fname                string
+	data                 map[int]PortTag
+	IncPidServicePortMap map[string]int
 }
 
-
-func (s *Sink2Disk)Run() (fileMap map[int]PortTag, err error){
+func (s *Sink2Disk) Run() (fileMap map[int]PortTag, err error) {
 
 	dba := NewDBAPlatform(s.IncPidServicePortMap)
 	// 如果dba为空，说明配置文件中没有配置DBAURL或DBATOKEN
@@ -52,7 +50,7 @@ func (s *Sink2Disk)Run() (fileMap map[int]PortTag, err error){
 
 }
 
-func (s *Sink2Disk)write() (err error) {
+func (s *Sink2Disk) write() (err error) {
 
 	// 将 JSON 数据写入文件
 	f, err := os.OpenFile(s.fname, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
@@ -70,7 +68,7 @@ func (s *Sink2Disk)write() (err error) {
 	return nil
 }
 
-func (s *Sink2Disk)read() (err error) {
+func (s *Sink2Disk) read() (err error) {
 
 	// 如果文件不存在，返回空
 	if !pkg.FileExists(s.fname) {
@@ -94,5 +92,5 @@ func (s *Sink2Disk)read() (err error) {
 		return
 	}
 	logger.Debug(fmt.Sprintf("read %s succeed", s.fname))
-	return  nil
+	return nil
 }
