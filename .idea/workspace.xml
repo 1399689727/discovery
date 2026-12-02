@@ -5,46 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5a6ae0ec-8b49-4a30-9125-e334b5b27b40" name="Default" comment="">
-      <change afterPath="$PROJECT_DIR$/app/analyze/exporter.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/analyze/extra.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/analyze/run.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/config/run.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/n9e/instances.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/n9e/port.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/n9e/run.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/n9e/tenant.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/operation/operation.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/servicehistory/print.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/servicehistory/run.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/telegraf/dba.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/telegraf/file.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/telegraf/run.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/telegraf/template.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/telegraf/test.go" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/pkg/notify/feishu.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Documents/架构说明.md" beforeDir="false" afterPath="$PROJECT_DIR$/Documents/架构说明.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Documents/问题修复.md" beforeDir="false" afterPath="$PROJECT_DIR$/Documents/问题修复.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/anaylze/exporter.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/anaylze/extra.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/anaylze/run.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/disk/print.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/disk/run.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/load/run.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/n9ev3/instances.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/n9ev3/port.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/n9ev3/run.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/n9ev3/tenant.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/operate/operate.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/prom/dba.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/prom/file.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/prom/run.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/prom/template.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/prom/test.go" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/main.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pkg/message/feishu.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Documents/项目说明.md" beforeDir="false" afterPath="$PROJECT_DIR$/Documents/项目说明.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -218,7 +180,7 @@
     &quot;RunOnceActivity.go.formatter.settings.were.checked&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.go.migrated.go.modules.settings&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.go.modules.go.list.on.any.changes.was.set&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
     &quot;go.import.settings.migrated&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;/Users/wecash/go/discovery&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
