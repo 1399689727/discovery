@@ -152,7 +152,7 @@ INFO[0000] 8103:::codis-fe
 
 
 # 输入插件 - MySQL
-# servers = ["zbxmonitor:e7yungtztj7rcEaecMe@tcp(127.0.0.1:3308)/?tls=false"]
+# servers = ["zbxmonitor:xxx@tcp(127.0.0.1:3308)/?tls=false"]
 
 
 # 输入插件 - Redis
