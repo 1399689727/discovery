@@ -3,7 +3,7 @@ package main
 import (
 	"discovery/app"
 	"discovery/pkg/logger"
-	"discovery/pkg/message"
+	"discovery/pkg/notify"
 	"discovery/pkg/setting"
 	"fmt"
 	"github.com/alecthomas/kingpin/v2"
@@ -30,7 +30,7 @@ func main() {
 
 	if err := app.Run(*cmdType); err != nil {
 		logger.Error(err.Error())
-		_ = message.Feishu("main function error")
+		_ = notify.Feishu("main function error")
 	}
 	logger.Info("finish")
 

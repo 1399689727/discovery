@@ -1,10 +1,10 @@
-package n9ev3
+package n9e
 
 import (
 	"bytes"
-	"discovery/app/anaylze"
-	"discovery/app/load"
-	"discovery/app/operate"
+	"discovery/app/analyze"
+	"discovery/app/config"
+	"discovery/app/operation"
 	"discovery/pkg"
 	"discovery/pkg/logger"
 	"errors"
@@ -13,15 +13,15 @@ import (
 )
 
 type N9eV3 struct {
-	N9econfig         *load.N9eConfig
+	N9econfig         *config.N9eConfig
 	n9eBranchIdMap    map[int]int
 	PidServicePortMap map[string]int // 出参：n9ev3
 
 }
 
-func NewN9eV3(Basec *load.BaseConfig, Ana *anaylze.Analyze) operate.Operation {
+func NewN9eV3(Basec *config.BaseConfig, Ana *analyze.Analyze) operation.Operation {
 
-	n9ec, _ := load.LoadN9eConfig(Basec)
+	n9ec, _ := config.LoadN9eConfig(Basec)
 	// n9ev3
 	n9ev3 := &N9eV3{}
 	n9ev3.PidServicePortMap = Ana.PidServicePortMap

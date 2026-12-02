@@ -5,51 +5,46 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5a6ae0ec-8b49-4a30-9125-e334b5b27b40" name="Default" comment="">
-      <change afterPath="$PROJECT_DIR$/Documents/优化建议.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Documents/架构说明.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Documents/用户创建.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Documents/项目说明.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/testcase/测试记录/test 10.68.37.168.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/testcase/测试记录/test 172.30.75.21.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/testcase/测试记录/test.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/testcase/测试记录/旧格式示例.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/analyze/exporter.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/analyze/extra.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/analyze/run.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/config/run.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/n9e/instances.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/n9e/port.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/n9e/run.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/n9e/tenant.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/operation/operation.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/servicehistory/print.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/servicehistory/run.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/telegraf/dba.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/telegraf/file.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/telegraf/run.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/telegraf/template.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/app/telegraf/test.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/pkg/notify/feishu.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/anaylze/exporter.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/anaylze/exporter.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/anaylze/extra.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/anaylze/extra.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/anaylze/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/anaylze/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/disk/print.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/disk/print.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/disk/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/disk/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/load/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/load/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/n9ev3/instances.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/n9ev3/instances.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/n9ev3/port.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/n9ev3/port.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/n9ev3/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/n9ev3/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/n9ev3/tenant.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/n9ev3/tenant.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/operate/operate.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/operate/operate.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/prom/dba.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/prom/dba.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/prom/file.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/prom/file.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/prom/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/prom/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/prom/template.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/prom/template.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/prom/test.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/prom/test.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Documents/架构说明.md" beforeDir="false" afterPath="$PROJECT_DIR$/Documents/架构说明.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Documents/问题修复.md" beforeDir="false" afterPath="$PROJECT_DIR$/Documents/问题修复.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/anaylze/exporter.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/anaylze/extra.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/anaylze/run.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/disk/print.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/disk/run.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/load/run.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/n9ev3/instances.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/n9ev3/port.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/n9ev3/run.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/n9ev3/tenant.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/operate/operate.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/prom/dba.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/prom/file.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/prom/run.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/prom/template.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/prom/test.go" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/app/run.go" beforeDir="false" afterPath="$PROJECT_DIR$/app/run.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/arch.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/bug.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/conf/app.ini" beforeDir="false" afterPath="$PROJECT_DIR$/conf/app.ini" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/conf/discovery.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/discovery" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/main.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/make.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/mysql.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/old_format.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/pkg/message/feishu.go" beforeDir="false" afterPath="$PROJECT_DIR$/pkg/message/feishu.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pkg/setting/setting.go" beforeDir="false" afterPath="$PROJECT_DIR$/pkg/setting/setting.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pkg/version.go" beforeDir="false" afterPath="$PROJECT_DIR$/pkg/version.go" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/telegraf.conf" beforeDir="false" afterPath="$PROJECT_DIR$/testcase/telegraf.conf" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test 10.68.37.168.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test 172.30.75.21.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test 172.30.75.37.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/testcase/test.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/user_creation.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/pkg/message/feishu.go" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

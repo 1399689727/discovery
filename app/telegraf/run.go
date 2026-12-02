@@ -1,13 +1,13 @@
-package prom
+package telegraf
 
 import (
 	"bytes"
-	"discovery/app/anaylze"
-	"discovery/app/load"
-	"discovery/app/operate"
+	"discovery/app/analyze"
+	"discovery/app/config"
+	"discovery/app/operation"
 	"discovery/pkg"
 	"discovery/pkg/logger"
-	"discovery/pkg/message"
+	"discovery/pkg/notify"
 	"discovery/pkg/setting"
 	"errors"
 	"fmt"
@@ -19,26 +19,26 @@ import (
 	"strings"
 )
 
-type Prom struct {
+type Telegraf struct {
 	IncPidServicePortMap map[string]int // 增量
 	fileMap              map[int]PortTag
-	promconfig           *load.PromConfig
+	telegrafConfig       *config.TelegrafConfig
 	Templ                string
 	TelegrafConfig
 }
 
-func NewProm(Basec *load.BaseConfig, Ana *anaylze.Analyze) operate.Operation {
+func NewTelegraf(Basec *config.BaseConfig, Ana *analyze.Analyze) operation.Operation {
 
-	pro := &Prom{}
-	promc, _ := load.LoadPromConfig(Basec)
-	pro.promconfig = promc
+	pro := &Telegraf{}
+	telegrafConfig, _ := config.LoadTelegrafConfig(Basec)
+	pro.telegrafConfig = telegrafConfig
 	pro.IncPidServicePortMap = Ana.IncPidServicePortMap
 	return pro
 }
 
-func (pro *Prom) incTags() (err error) {
+func (pro *Telegraf) incTags() (err error) {
 
-	s := &Sink2Disk{}
+	s := &TagStore{}
 	s.fname = setting.AppSetting.PidServiceTagFile
 	s.IncPidServicePortMap = pro.IncPidServicePortMap
 	data, err := s.Run()
@@ -89,7 +89,7 @@ func (pro *Prom) incTags() (err error) {
 	return
 }
 
-func (pro *Prom) print() (err error) {
+func (pro *Telegraf) print() (err error) {
 
 	var keys []int
 	printPortServiceMap := make(map[int]string)
@@ -108,7 +108,7 @@ func (pro *Prom) print() (err error) {
 	return
 }
 
-func (pro *Prom) Delete() (err error) {
+func (pro *Telegraf) Delete() (err error) {
 	if err = pro.Query(); err != nil {
 		return
 	}
@@ -118,7 +118,7 @@ func (pro *Prom) Delete() (err error) {
 	return
 }
 
-func (pro *Prom) delete() (err error) {
+func (pro *Telegraf) delete() (err error) {
 
 	errCnt := 0
 	logger.Info("delete file ", setting.ProSetting.PromeTelegrafConf)
@@ -150,7 +150,7 @@ func (pro *Prom) delete() (err error) {
 	return
 }
 
-func (prom *Prom) statusTelegraf() (err error) {
+func (telegraf *Telegraf) statusTelegraf() (err error) {
 
 	var stdout, stderr bytes.Buffer
 
@@ -188,7 +188,7 @@ func (prom *Prom) statusTelegraf() (err error) {
 	}
 }
 
-func (pro *Prom) restartTelegraf() (err error) {
+func (pro *Telegraf) restartTelegraf() (err error) {
 
 	statCheck := ""
 	is6, err := pkg.IsCentOS6()
@@ -222,7 +222,7 @@ func (pro *Prom) restartTelegraf() (err error) {
 	return pro.statusTelegraf()
 }
 
-func (pro *Prom) Update() (err error) {
+func (pro *Telegraf) Update() (err error) {
 
 	if err = pro.Query(); err != nil {
 		return
@@ -242,17 +242,17 @@ func (pro *Prom) Update() (err error) {
 	return
 }
 
-func (pro *Prom) Query() (err error) {
+func (pro *Telegraf) Query() (err error) {
 
 	// 状态检查
 	if err = pro.statusTelegraf(); err != nil {
 		logger.Error(err.Error())
-		_ = message.Feishu("statusTelegraf failed")
+		_ = notify.Feishu("statusTelegraf failed")
 	}
 	return nil
 }
 
-func (pro *Prom) UpdateForce() (err error) {
+func (pro *Telegraf) UpdateForce() (err error) {
 
 	if err = pro.Delete(); err != nil {
 		return err

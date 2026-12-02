@@ -1,9 +1,9 @@
-package anaylze
+package analyze
 
 import (
 	"bytes"
 	"discovery/pkg/logger"
-	"discovery/pkg/message"
+	"discovery/pkg/notify"
 	"discovery/pkg/setting"
 	"errors"
 	"fmt"
@@ -81,7 +81,7 @@ func (exp *Exporters) checkExporter() (err error) {
 				exporterPort = 3002 + gap
 			} else {
 				logger.Warn(fmt.Sprintf("kafka port is illegal: %d", port))
-				message.Feishu(fmt.Sprintf("kafka port is illegal: %d", port))
+				notify.Feishu(fmt.Sprintf("kafka port is illegal: %d", port))
 				continue
 			}
 		default:

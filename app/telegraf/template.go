@@ -1,4 +1,4 @@
-package prom
+package telegraf
 
 import (
 	"discovery/pkg/logger"
@@ -10,7 +10,7 @@ import (
 	"text/template"
 )
 
-func (pro *Prom) GenTemplate() (err error) {
+func (pro *Telegraf) GenTemplate() (err error) {
 
 	if err = pro.genTemplate(); err != nil {
 		return
@@ -54,7 +54,7 @@ func (pro *Prom) GenTemplate() (err error) {
 	return pro.restartTelegraf()
 }
 
-func (pro *Prom) genTemplate() (err error) {
+func (pro *Telegraf) genTemplate() (err error) {
 
 	tmpl := `# Telegraf Configuration
 

@@ -1,4 +1,4 @@
-package load
+package config
 
 import (
 	"discovery/pkg/setting"
@@ -14,7 +14,7 @@ type BaseConfig struct {
 	JAVAFeatureServiceMap map[string]string // 2181:zookeeper|9092:kafka|11111:canal
 }
 
-type PromConfig struct {
+type TelegrafConfig struct {
 	Config *BaseConfig
 }
 
@@ -58,9 +58,9 @@ func LoadBaseConfig(cmdType string) (*BaseConfig, error) {
 	return basec, nil
 }
 
-func LoadPromConfig(basec *BaseConfig) (*PromConfig, error) {
+func LoadTelegrafConfig(basec *BaseConfig) (*TelegrafConfig, error) {
 
-	promConfig := &PromConfig{}
+	promConfig := &TelegrafConfig{}
 	promConfig.Config = basec
 	return promConfig, nil
 }
