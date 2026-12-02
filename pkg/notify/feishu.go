@@ -1,4 +1,4 @@
-package message
+package notify
 
 import (
 	"discovery/pkg/logger"

@@ -1,7 +1,7 @@
-package anaylze
+package analyze
 
 import (
-	"discovery/app/load"
+	"discovery/app/config"
 	"discovery/pkg/setting"
 	"fmt"
 	"os/exec"
@@ -11,7 +11,7 @@ import (
 )
 
 type Analyze struct {
-	Config               *load.BaseConfig
+	Config               *config.BaseConfig
 	pidServicePortsMap   map[string][]int
 	PidServicePortMap    map[string]int // 出参：n9ev3
 	IncPidServicePortMap map[string]int // 出参：prometheus

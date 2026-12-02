@@ -1,63 +1,63 @@
 package app
 
 import (
-	"discovery/app/anaylze"
-	"discovery/app/load"
-	"discovery/app/n9ev3"
-	"discovery/app/operate"
-	"discovery/app/prom"
+	"discovery/app/analyze"
+	"discovery/app/config"
+	"discovery/app/n9e"
+	"discovery/app/operation"
+	"discovery/app/telegraf"
 	"discovery/pkg/logger"
-	"discovery/pkg/message"
+	"discovery/pkg/notify"
 )
 
 func Run(cmdType string) (err error) {
 
-	basec, err := load.LoadBaseConfig(cmdType)
+	basec, err := config.LoadBaseConfig(cmdType)
 	if err != nil {
 		logger.Error(err.Error())
-		_ = message.Feishu("load base config failed")
+		_ = notify.Feishu("load base config failed")
 		return err
 	}
 
-	ana := &anaylze.Analyze{Config: basec}
+	ana := &analyze.Analyze{Config: basec}
 
 	// 分析DB机器上需要被监控的服务；
 	if err = ana.Run(); err != nil {
 		logger.Error(err.Error())
-		_ = message.Feishu("run analyze failed")
+		_ = notify.Feishu("run analyze failed")
 		return err
 	}
 
-	monitors := []operate.Operation{}
+	monitors := []operation.Operation{}
 	if basec.SwitchOn == "n9e" || basec.SwitchOn == "both" {
-		v3 := n9ev3.NewN9eV3(basec, ana)
+		v3 := n9e.NewN9eV3(basec, ana)
 		monitors = append(monitors, v3)
 	}
 	if basec.SwitchOn == "prom" || basec.SwitchOn == "both" {
-		prom := prom.NewProm(basec, ana)
-		monitors = append(monitors, prom)
+		telegrafOp := telegraf.NewTelegraf(basec, ana)
+		monitors = append(monitors, telegrafOp)
 	}
 
 	for _, m := range monitors {
 		if cmdType == "query" {
 			if err = m.Query(); err != nil {
 				logger.Error(err.Error())
-				_ = message.Feishu("run read failed")
+				_ = notify.Feishu("run read failed")
 			}
 		} else if cmdType == "update" {
 			if err = m.Update(); err != nil {
 				logger.Error(err.Error())
-				_ = message.Feishu("run update failed")
+				_ = notify.Feishu("run update failed")
 			}
 		} else if cmdType == "update_force" {
 			if err = m.UpdateForce(); err != nil {
 				logger.Error(err.Error())
-				_ = message.Feishu("run update_force failed")
+				_ = notify.Feishu("run update_force failed")
 			}
 		} else if cmdType == "delete" {
 			if err = m.Delete(); err != nil {
 				logger.Error(err.Error())
-				_ = message.Feishu("run delete failed")
+				_ = notify.Feishu("run delete failed")
 			}
 		}
 	}

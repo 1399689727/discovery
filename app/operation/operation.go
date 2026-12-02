@@ -1,4 +1,4 @@
-package operate
+package operation
 
 type Operation interface {
 	Query() error

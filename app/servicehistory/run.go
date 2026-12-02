@@ -1,4 +1,4 @@
-package disk
+package servicehistory
 
 import (
 	"discovery/pkg"
@@ -9,21 +9,21 @@ import (
 	"os"
 )
 
-type Sink2Disk struct {
+type HistoryStore struct {
 	fname   string
 	currMap map[string]int // 当前的服务
 	newMap  map[int]string // 新增的服务
 	FileMap map[string]int // 文件中的服务
 }
 
-func New2Disk(fname string, currMap map[string]int) *Sink2Disk {
-	return &Sink2Disk{
+func NewHistoryStore(fname string, currMap map[string]int) *HistoryStore {
+	return &HistoryStore{
 		fname:   fname,
 		currMap: currMap,
 	}
 }
 
-func (s *Sink2Disk) write() error {
+func (s *HistoryStore) write() error {
 
 	// 将 JSON 数据写入文件
 	f, err := os.OpenFile(s.fname, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
@@ -42,7 +42,7 @@ func (s *Sink2Disk) write() error {
 	return nil
 }
 
-func (s *Sink2Disk) recordInc() error {
+func (s *HistoryStore) recordInc() error {
 
 	s.newMap = make(map[int]string)
 	// 如果文件不存在，返回空
@@ -80,7 +80,7 @@ func (s *Sink2Disk) recordInc() error {
 	return nil
 }
 
-func (s *Sink2Disk) Delete() error {
+func (s *HistoryStore) Delete() error {
 
 	s.FileMap = map[string]int{}
 	s.write()
@@ -91,7 +91,7 @@ func (s *Sink2Disk) Delete() error {
 	return nil
 }
 
-func (s *Sink2Disk) Update() error {
+func (s *HistoryStore) Update() error {
 
 	if err := s.recordInc(); err != nil {
 		return err
@@ -107,7 +107,7 @@ func (s *Sink2Disk) Update() error {
 	return nil
 }
 
-func (s *Sink2Disk) UpdateForce() error {
+func (s *HistoryStore) UpdateForce() error {
 
 	if err := s.Delete(); err != nil {
 		return err
@@ -118,7 +118,7 @@ func (s *Sink2Disk) UpdateForce() error {
 	return nil
 }
 
-func (s *Sink2Disk) Query() error {
+func (s *HistoryStore) Query() error {
 
 	if err := s.recordInc(); err != nil {
 		return err

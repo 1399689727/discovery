@@ -1,2 +1,4 @@
 *.ini
 *.log
+# CodeGraph 本地索引与缓存数据
+.codegraph/

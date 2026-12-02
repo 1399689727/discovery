@@ -1,7 +1,7 @@
-package anaylze
+package analyze
 
 import (
-	"discovery/app/disk"
+	"discovery/app/servicehistory"
 	"discovery/pkg/logger"
 	"strings"
 )
@@ -71,7 +71,7 @@ func (ana *Analyze) getUniqMonitorPort() (err error) {
 
 func (ana *Analyze) getIncService() (err error) {
 
-	s := disk.New2Disk(ana.Config.PidServiceHisFile, ana.PidServicePortMap)
+	s := servicehistory.NewHistoryStore(ana.Config.PidServiceHisFile, ana.PidServicePortMap)
 
 	if ana.Config.CmdType == "query" {
 		if err = s.Query(); err != nil {

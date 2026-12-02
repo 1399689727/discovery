@@ -1,4 +1,4 @@
-package prom
+package telegraf
 
 import (
 	"bytes"
@@ -6,7 +6,7 @@ import (
 	"database/sql"
 	"discovery/pkg"
 	"discovery/pkg/logger"
-	"discovery/pkg/message"
+	"discovery/pkg/notify"
 	"discovery/pkg/setting"
 	"errors"
 	"fmt"
@@ -60,7 +60,7 @@ func (mid *MiddleWare) PortTest() error {
 	conn, err := net.Dial("tcp", address)
 	if err != nil {
 		logger.Error(err.Error())
-		_ = message.Feishu(fmt.Sprintf("telnet %s %s failed", mid.Host, port))
+		_ = notify.Feishu(fmt.Sprintf("telnet %s %s failed", mid.Host, port))
 		return err
 	}
 	logger.Debug("telnet ", mid.Host, ":", port, " success")
@@ -134,10 +134,10 @@ type MiddleWareTest interface {
 	Test() error
 }
 
-func (prom *HttpWithNoPwd) TestURL(url string) (err error) {
+func (telegraf *HttpWithNoPwd) TestURL(url string) (err error) {
 
 	// 是否可以通过配置文件
-	logger.Debug("prom:", url)
+	logger.Debug("telegraf:", url)
 	// 发送GET请求
 	client := &http.Client{
 		// 20240814 larry fix 发现canal卡住了
@@ -150,7 +150,7 @@ func (prom *HttpWithNoPwd) TestURL(url string) (err error) {
 		// 20240722 larry fix 服务服务关掉之后的报错
 		// Get "http://10.68.36.119:11112/metrics\": dial tcp 10.68.36.119:11112: connect: connection refused
 		logger.Error(err.Error())
-		_ = message.Feishu(fmt.Sprintf("operation %s failed", url))
+		_ = notify.Feishu(fmt.Sprintf("operation %s failed", url))
 		return nil
 	}
 	defer resp.Body.Close() // 确保在函数结束时关闭响应体
@@ -173,7 +173,7 @@ func (prom *HttpWithNoPwd) TestURL(url string) (err error) {
 	return nil
 }
 
-func (prom *HttpWithPwd) TestURL(url string, user string, pwd string) (err error) {
+func (telegraf *HttpWithPwd) TestURL(url string, user string, pwd string) (err error) {
 
 	// 创建一个新的 HTTP 请求
 	req, err := http.NewRequest("GET", url, nil)
@@ -194,7 +194,7 @@ func (prom *HttpWithPwd) TestURL(url string, user string, pwd string) (err error
 		// 20240722 larry fix 服务服务关掉之后的报错
 		// Get "http://10.68.36.119:11112/metrics\": dial tcp 10.68.36.119:11112: connect: connection refused
 		logger.Error(err.Error())
-		_ = message.Feishu(fmt.Sprintf("operation %s failed", url))
+		_ = notify.Feishu(fmt.Sprintf("operation %s failed", url))
 		return nil
 	}
 	defer resp.Body.Close()
@@ -209,7 +209,7 @@ func (prom *HttpWithPwd) TestURL(url string, user string, pwd string) (err error
 			return err
 		}
 		logger.Error(fmt.Sprintf("%s %d %s", url, resp.StatusCode, string(body)))
-		message.Feishu("resp StatusCode failed")
+		notify.Feishu("resp StatusCode failed")
 		return nil
 	}
 
@@ -241,7 +241,7 @@ func (my *MySQL) Test() error {
 	if err != nil {
 		errorMessage := fmt.Sprintf("conn mysql error: %s", MyConnStr)
 		logger.Error(errorMessage)
-		_ = message.Feishu(errorMessage)
+		_ = notify.Feishu(errorMessage)
 		return nil
 	}
 	logger.Debug("mysql test ok:", MyConnStr)
@@ -289,7 +289,7 @@ func (rds *RedisServer) Check() (err error) {
 	if err != nil {
 		errMess := fmt.Sprintf("conn redis error: %s", conn)
 		logger.Error(errMess)
-		_ = message.Feishu(errMess)
+		_ = notify.Feishu(errMess)
 		return nil
 	}
 
@@ -352,7 +352,7 @@ func (zoo *Zookeeper) Test() (err error) {
 	conn, _, err := zk.Connect(servers, time.Second*5)
 	if err != nil {
 		logger.Error(fmt.Sprintf("url: %s %s", zooUrl, err.Error()))
-		_ = message.Feishu(fmt.Sprintf("zookeeper %s test error", zooUrl))
+		_ = notify.Feishu(fmt.Sprintf("zookeeper %s test error", zooUrl))
 		return
 	}
 	defer conn.Close()
@@ -473,7 +473,7 @@ func (mgo *Mongo) Test() (err error) {
 	return
 }
 
-func (v5 *Prom) GetServices() (err error) {
+func (v5 *Telegraf) GetServices() (err error) {
 
 	// 除了端口存活，一旦校验不通过的服务，都会被过滤掉
 	mys := []MySQL{}
@@ -510,7 +510,7 @@ func (v5 *Prom) GetServices() (err error) {
 			err = my.Test()
 			if err != nil {
 				logger.Error("my.Test error:", err.Error())
-				message.Feishu(fmt.Sprintf("my.Test error: %s", err.Error()))
+				notify.Feishu(fmt.Sprintf("my.Test error: %s", err.Error()))
 				return nil
 			}
 			mys = append(mys, *my)
@@ -520,7 +520,7 @@ func (v5 *Prom) GetServices() (err error) {
 			err = rds.Test()
 			if err != nil {
 				logger.Error("rds.Test error:", err.Error())
-				message.Feishu(fmt.Sprintf("rds.Test error: %s", err.Error()))
+				notify.Feishu(fmt.Sprintf("rds.Test error: %s", err.Error()))
 				return nil
 			}
 			rdses = append(rdses, *rds)
@@ -530,7 +530,7 @@ func (v5 *Prom) GetServices() (err error) {
 			err = rds.Test()
 			if err != nil {
 				logger.Error("Codis.Test error:", err.Error())
-				message.Feishu(fmt.Sprintf("Codis.Test error: %s", err.Error()))
+				notify.Feishu(fmt.Sprintf("Codis.Test error: %s", err.Error()))
 				return nil
 			}
 			cods = append(cods, *rds)
@@ -548,7 +548,7 @@ func (v5 *Prom) GetServices() (err error) {
 					logger.Warn("telegraf requires MongoDB version >= 3.6, skip")
 				} else {
 					logger.Error("mgo.Test error:", err.Error())
-					message.Feishu(fmt.Sprintf("mgo.Test error: %s", err.Error()))
+					notify.Feishu(fmt.Sprintf("mgo.Test error: %s", err.Error()))
 				}
 				return nil
 
@@ -560,7 +560,7 @@ func (v5 *Prom) GetServices() (err error) {
 			err = mq.Test()
 			if err != nil {
 				logger.Error("mq.Test error:", err.Error())
-				message.Feishu(fmt.Sprintf("mq.Test error: %s", err.Error()))
+				notify.Feishu(fmt.Sprintf("mq.Test error: %s", err.Error()))
 				return nil
 			}
 			mqs = append(mqs, *mq)
@@ -570,7 +570,7 @@ func (v5 *Prom) GetServices() (err error) {
 			err = kafe.Test()
 			if err != nil {
 				logger.Error("kafe.Test error:", err.Error())
-				message.Feishu(fmt.Sprintf("kafe.Test error: %s", err.Error()))
+				notify.Feishu(fmt.Sprintf("kafe.Test error: %s", err.Error()))
 				return nil
 			}
 			kafes = append(kafes, *kafe)
@@ -580,7 +580,7 @@ func (v5 *Prom) GetServices() (err error) {
 			err = zoo.Test()
 			if err != nil {
 				logger.Error("zoo.Test error:", err.Error())
-				message.Feishu(fmt.Sprintf("zoo.Test error: %s", err.Error()))
+				notify.Feishu(fmt.Sprintf("zoo.Test error: %s", err.Error()))
 				return nil
 			}
 			zoos = append(zoos, *zoo)
@@ -591,7 +591,7 @@ func (v5 *Prom) GetServices() (err error) {
 			err = nac.Test()
 			if err != nil {
 				logger.Error("nac.Test error:", err.Error())
-				message.Feishu(fmt.Sprintf("nac.Test error: %s", err.Error()))
+				notify.Feishu(fmt.Sprintf("nac.Test error: %s", err.Error()))
 				return nil
 			}
 			nacs = append(nacs, *nac)
@@ -602,7 +602,7 @@ func (v5 *Prom) GetServices() (err error) {
 			err = can.Test()
 			if err != nil {
 				logger.Error("can.Test error:", err.Error())
-				message.Feishu(fmt.Sprintf("can.Test error: %s", err.Error()))
+				notify.Feishu(fmt.Sprintf("can.Test error: %s", err.Error()))
 				return nil
 			}
 			cans = append(cans, *can)
@@ -612,7 +612,7 @@ func (v5 *Prom) GetServices() (err error) {
 			err = es.Test()
 			if err != nil {
 				logger.Error("es.Test error:", err.Error())
-				message.Feishu(fmt.Sprintf("es.Test error: %s", err.Error()))
+				notify.Feishu(fmt.Sprintf("es.Test error: %s", err.Error()))
 				return nil
 			}
 			ess = append(ess, *es)
@@ -623,7 +623,7 @@ func (v5 *Prom) GetServices() (err error) {
 			err = et.Test()
 			if err != nil {
 				logger.Error("et.Test error:", err.Error())
-				message.Feishu(fmt.Sprintf("et.Test error: %s", err.Error()))
+				notify.Feishu(fmt.Sprintf("et.Test error: %s", err.Error()))
 				return nil
 			}
 			ets = append(ets, *et)
