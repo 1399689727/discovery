@@ -39,9 +39,9 @@ SwitchOn = prom
 
 PromeTelegrafConf = /etc/telegraf/telegraf.d/telegraf.conf
 ## 通用密码
-MyUserPwd = zbxmonitor:::e7yungtztj7rcEaecMe
-MgoUserPwd = zbxmonitor:::e7yungtztj7rcEaecMe
-RabbitUserPwd = n9e_monitor:::vkwticsjya9KFhoewit1xdFFslbJjoaz
+MyUserPwd = zbxmonitor:::xx
+MgoUserPwd = zbxmonitor:::xx
+RabbitUserPwd = n9e_monitor:::xx
 
 
 [n9e]
@@ -328,10 +328,10 @@ cat telegraf.conf 备份
 
 
 # 输入插件 - MySQL
-# servers = ["zbxmonitor:e7yungtztj7rcEaecMe@tcp(127.0.0.1:3308)/?tls=false"]
+# servers = ["zbxmonitor:xxx@tcp(127.0.0.1:3308)/?tls=false"]
 
 [[inputs.mysql]]
-  servers = ["zbxmonitor:e7yungtztj7rcEaecMe@tcp(127.0.0.1:3308)/?tls=false"]
+  servers = ["zbxmonitor:xxx@tcp(127.0.0.1:3308)/?tls=false"]
   metric_version = 2
   table_schema_databases = []
   gather_process_list = true
@@ -343,7 +343,7 @@ cat telegraf.conf 备份
     db_business_unit = "test"
 
 [[inputs.mysql]]
-  servers = ["zbxmonitor:e7yungtztj7rcEaecMe@tcp(127.0.0.1:3307)/?tls=false"]
+  servers = ["zbxmonitor:xxx@tcp(127.0.0.1:3307)/?tls=false"]
   metric_version = 2
   table_schema_databases = []
   gather_process_list = true
@@ -355,7 +355,7 @@ cat telegraf.conf 备份
     db_business_unit = "test"
 
 [[inputs.mysql]]
-  servers = ["zbxmonitor:e7yungtztj7rcEaecMe@tcp(127.0.0.1:3311)/?tls=false"]
+  servers = ["zbxmonitor:xxx@tcp(127.0.0.1:3311)/?tls=false"]
   metric_version = 2
   table_schema_databases = []
   gather_process_list = true
@@ -367,7 +367,7 @@ cat telegraf.conf 备份
     db_business_unit = "test"
 
 [[inputs.mysql]]
-  servers = ["zbxmonitor:e7yungtztj7rcEaecMe@tcp(127.0.0.1:3309)/?tls=false"]
+  servers = ["zbxmonitor:xxx@tcp(127.0.0.1:3309)/?tls=false"]
   metric_version = 2
   table_schema_databases = []
   gather_process_list = true
@@ -379,7 +379,7 @@ cat telegraf.conf 备份
     db_business_unit = "test"
 
 [[inputs.mysql]]
-  servers = ["zbxmonitor:e7yungtztj7rcEaecMe@tcp(127.0.0.1:3310)/?tls=false"]
+  servers = ["zbxmonitor:xxx@tcp(127.0.0.1:3310)/?tls=false"]
   metric_version = 2
   table_schema_databases = []
   gather_process_list = true
@@ -391,7 +391,7 @@ cat telegraf.conf 备份
     db_business_unit = "test"
 
 [[inputs.mysql]]
-  servers = ["zbxmonitor:e7yungtztj7rcEaecMe@tcp(127.0.0.1:3306)/?tls=false"]
+  servers = ["zbxmonitor:xxx@tcp(127.0.0.1:3306)/?tls=false"]
   metric_version = 2
   table_schema_databases = []
   gather_process_list = true
@@ -403,7 +403,7 @@ cat telegraf.conf 备份
     db_business_unit = "test"
 
 [[inputs.mysql]]
-  servers = ["zbxmonitor:e7yungtztj7rcEaecMe@tcp(127.0.0.1:3312)/?tls=false"]
+  servers = ["zbxmonitor:xxx@tcp(127.0.0.1:3312)/?tls=false"]
   metric_version = 2
   table_schema_databases = []
   gather_process_list = true

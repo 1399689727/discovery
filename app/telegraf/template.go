@@ -71,7 +71,7 @@ func (pro *Telegraf) genTemplate() (err error) {
 {{ end }}
 
 # 输入插件 - MySQL
-# servers = ["zbxmonitor:e7yungtztj7rcEaecMe@tcp(127.0.0.1:3308)/?tls=false"]
+# servers = ["zbxmonitor:xx@tcp(127.0.0.1:3308)/?tls=false"]
 {{ range $index, $db := .MySQLs }}
 [[inputs.mysql]]
   servers = ["{{ $db.Username }}:{{ $db.Password }}@tcp({{ $db.Host }}:{{ $db.Port }})/?tls=false"]
@@ -88,7 +88,7 @@ func (pro *Telegraf) genTemplate() (err error) {
 {{ end }}
 
 # 输入插件 - Redis
-# servers = ["tcp://:RXfvuz4Cwfsad1223@172.30.75.21:6379"]
+# servers = ["tcp://:xx@172.30.75.21:6379"]
 {{ range $index, $db := .Redises }}
 [[inputs.redis]]
   servers = ["tcp://:{{ $db.Password }}@{{ $db.Host }}:{{ $db.Port }}"]
@@ -112,7 +112,7 @@ servers = ["tcp://{{ $db.Host }}:{{ $db.Port }}"]
 {{ end }}
 
 # 输入插件 - CodisServer
-# servers = ["tcp://:VobkqaJlVmtz08ami1faxYuhrmodguhYmpzmnGiz@172.30.75.21:6383"]
+# servers = ["tcp://:xx@172.30.75.21:6383"]
 {{ range $index, $db := .CodisServeres }}
 [[inputs.redis]]
   servers = ["tcp://:{{ $db.Password }}@{{ $db.Host }}:{{ $db.Port }}"]
@@ -124,7 +124,7 @@ servers = ["tcp://{{ $db.Host }}:{{ $db.Port }}"]
 {{ end }}
 
 # 输入插件 - MongoDB
-#  servers = ["mongodb://zbxmonitor:e7yungtztj7rcEaecMe@127.0.0.1:27018/?connect=direct"]
+#  servers = ["mongodb://zbxmonitor:xx@127.0.0.1:27018/?connect=direct"]
 {{ range $index, $db := .Mongos }}
 [[inputs.mongodb]]
   servers = ["mongodb://{{ $db.Username }}:{{ $db.Password }}@{{ $db.Host }}:{{ $db.Port }}/?connect=direct"]
@@ -210,8 +210,8 @@ servers = ["tcp://{{ $db.Host }}:{{ $db.Port }}"]
 {{ end }}
 
 # 输入插件 - ES
-# curl -u elastic:uimjNYMFZwjSVGqJjZAo http://172.30.64.46:9200/_cat/nodes
-# servers = ["http://elastic:uimjNYMFZwjSVGqJjZAo@172.30.64.44:9200"]
+# curl -u elastic:xxx http://172.30.64.46:9200/_cat/nodes
+# servers = ["http://elastic:xxx@172.30.64.44:9200"]
 {{ range $index, $db := .Elastics }}
 [[inputs.elasticsearch]]
   servers = ["http://{{ $db.Username }}:{{ $db.Password }}@{{ $db.Host}}:{{ $db.Port }}"]
