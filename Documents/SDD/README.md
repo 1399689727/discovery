@@ -27,10 +27,22 @@
 ## 文档布局
 
 - `constitution.md`：适用于整个项目的正式原则。原则应稳定、可检查；拟议修订应在评审通过前明确标注为提议，不得当作已生效约束。
-- `specs/<feature>/spec.md`：一个变更或重构的用户需求、行为要求、验收标准和待澄清问题。
+- `architecture.md`：包职责、依赖方向和架构评审要求；描述项目应遵守的边界。
+- `design.md`：当前组件组装、数据流和外部交互设计；描述已实现的现状，不把目标结构当作现状。
+- `specs/<feature>/spec.md`：一个功能或行为变更的用户需求、行为要求、验收标准和待澄清问题。
 - `specs/<feature>/plan.md`：规格确认后的目标设计、架构边界、接口、数据和迁移策略。
 - `specs/<feature>/tasks.md`：从计划拆分出的可执行、可验证工作项。
 - `specs/<feature>/analysis.md`：实现前后对规格、计划、任务的一致性检查记录；若暂不需要独立文件，可在计划或评审记录中保留结果。
+- Go 编码、测试、依赖和交付规范见[Go 项目通用开发规范](../go/go-project-standard.md)。
+- 本地检查与构建命令见[构建说明](../build.md)。
+
+## 当前项目文档
+
+- [Discovery 系统行为规格](specs/discovery-operations/spec.md)：现有命令行为和验收基线。
+- [项目架构约定](architecture.md)：包职责、依赖方向及架构评审要求。
+- [技术设计](design.md)：当前运行时依赖组装、数据流和外部交互。
+
+Go 项目质量门槛以 `go.mod` 版本为准：提交前格式化 Go 代码，并记录 `go vet ./...`、`go test -count=1 ./...`、`go build ./...` 及目标平台构建的结果。真实 Linux/systemd 或外部服务演练与本地检查分开记录。
 
 ## 评审规则
 
