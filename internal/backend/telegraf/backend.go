@@ -23,6 +23,7 @@ import (
 	"discovery/internal/domain"
 	"discovery/internal/platform/httpclient"
 	linuxplatform "discovery/internal/platform/linux"
+
 	"github.com/go-sql-driver/mysql"
 	"github.com/redis/go-redis/v9"
 	zk "github.com/samuel/go-zookeeper/zk"

@@ -57,16 +57,16 @@ func (r Runner) query() error {
 	if err != nil {
 		return err
 	}
-	historical, err := r.History.Load()
-	if err != nil {
-		return err
-	}
-	r.reportDifference(snapshot, historical)
 	if r.Exporter != nil {
 		if err := r.Exporter.Check(snapshot); err != nil {
 			r.report("Kafka exporter check", err)
 		}
 	}
+	historical, err := r.History.Load()
+	if err != nil {
+		return err
+	}
+	r.reportDifference(snapshot, historical)
 	for _, target := range r.Backends {
 		if err := target.Query(); err != nil {
 			r.report(target.Name()+" query", err)
