@@ -393,7 +393,7 @@ func (et *ETCD) Test() (err error) {
 func (mq *RabbitMQ) Test() (err error) {
 
 	// mq: 不好测试
-	// curl -u n9e_monitor:vkwticsjya9KFhoewit1xdFFslbJjoaz 172.30.75.21:15672/api/overview
+	// curl -u <USERNAME>:<PASSWORD> 172.30.75.21:15672/api/overview
 	mq.Username = strings.Split(setting.ProSetting.RabbitUserPwd, ":::")[0]
 	mq.Password = strings.Split(setting.ProSetting.RabbitUserPwd, ":::")[1]
 	url := fmt.Sprintf("http://%s:%d/api/overview", mq.Host, mq.Port)
@@ -413,7 +413,7 @@ func (kae *KafkaExporter) Test() (err error) {
 func (es *ElasticSearch) Test() (err error) {
 
 	// mq: 不好测试
-	// curl -u elastic:uimjNYMFZwjSVGqJjZAo http://172.30.64.46:9200/_cat/nodes
+	// curl -u <USERNAME>:<PASSWORD> http://172.30.64.46:9200/_cat/nodes
 	url := fmt.Sprintf("http://%s:%d/_cat/nodes", es.Host, es.Port)
 	es.Username = strings.Split(setting.ProSetting.ESUserPwd, ":::")[0]
 	es.Password = strings.Split(setting.ProSetting.ESUserPwd, ":::")[1]
