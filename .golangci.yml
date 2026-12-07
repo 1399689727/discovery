@@ -1,0 +1,22 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - revive
+  settings:
+    revive:
+      rules:
+        # 对应 Go Project Standard 的 Go 标识符命名约定。
+        - name: var-naming
+        # 包名仅允许小写字母和数字，并拦截泛化包名。
+        - name: package-naming
+          arguments:
+            - skip-convention-name-check: false
+              convention-name-check-regex: "^[a-z][a-z0-9]*$"
+              check-extra-bad-name: true
+              user-defined-bad-names:
+                - common
+                - util
+                - utils
+                - helpers
