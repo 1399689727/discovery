@@ -5,7 +5,62 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="5a6ae0ec-8b49-4a30-9125-e334b5b27b40" name="Default" comment="">
+      <change afterPath="$PROJECT_DIR$/AGENTS.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Documents/SDD/specs/system-baseline.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Documents/SDD/tasks.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Documents/go/go学习.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/backend/n9e/backend.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/backend/n9e/backend_test.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/backend/telegraf/backend.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/backend/telegraf/backend_test.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/backend/telegraf/config.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/backend/telegraf/dba.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/backend/telegraf/service_probe.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/backend/telegraf/service_probe_test.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/discovery/linux/collector.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/discovery/linux/collector_test.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/discovery/linux/exporter.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/discovery/linux/exporter_test.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/history/jsonstore/store.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/history/jsonstore/store_test.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/notify/feishu.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/notify/feishu_test.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/adapters/reporter/reporter.go" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/internal/app/ports/ports.go" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Documents/SDD/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/Documents/SDD/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Documents/SDD/architecture.md" beforeDir="false" afterPath="$PROJECT_DIR$/Documents/SDD/architecture.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Documents/SDD/constitution.md" beforeDir="false" afterPath="$PROJECT_DIR$/Documents/SDD/constitution.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Documents/SDD/design.md" beforeDir="false" afterPath="$PROJECT_DIR$/Documents/SDD/design.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Documents/SDD/specs/discovery-operations/spec.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Documents/build.md" beforeDir="false" afterPath="$PROJECT_DIR$/Documents/build.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Documents/go/go-project-standard.md" beforeDir="false" afterPath="$PROJECT_DIR$/Documents/go/go-project-standard.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Documents/sdd-onboarding.md" beforeDir="false" afterPath="$PROJECT_DIR$/Documents/sdd-onboarding.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmd/discovery/main.go" beforeDir="false" afterPath="$PROJECT_DIR$/cmd/discovery/main.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/cmd/discovery/main_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/cmd/discovery/main_test.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/app/command.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/app/command.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/app/reporter.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/app/runner.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/app/runner.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/app/runner_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/app/runner_test.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/backend/backend.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/backend/n9e/backend.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/backend/n9e/backend_test.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/backend/telegraf/backend.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/backend/telegraf/backend_test.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/discovery/discovery.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/discovery/linux/collector.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/discovery/linux/collector_test.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/discovery/linux/exporter.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/discovery/linux/exporter_test.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/history/jsonstore/store.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/history/jsonstore/store_test.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/history/store.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/logging/logger.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/notify/feishu.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/notify/feishu_test.go" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/platform/httpclient/client.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/platform/httpclient/client.go" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/internal/platform/httpclient/client_test.go" beforeDir="false" afterPath="$PROJECT_DIR$/internal/platform/httpclient/client_test.go" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -437,6 +492,17 @@
       </map>
     </environment>
     <settings-migrated>true</settings-migrated>
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="DlvLineBreakpoint">
+          <url>file://$PROJECT_DIR$/internal/adapters/backend/telegraf/backend.go</url>
+          <line>72</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
   </component>
   <component name="editorHistoryManager">
     <entry file="file://$PROJECT_DIR$/README.md">

@@ -2,6 +2,7 @@
 package httpclient
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -19,6 +20,29 @@ func (f transportFunc) RoundTrip(request *http.Request) (*http.Response, error) 
 // response 创建测试所需 HTTP 响应。
 func response(status int, body string) *http.Response {
 	return &http.Response{StatusCode: status, Header: make(http.Header), Body: io.NopCloser(strings.NewReader(body))}
+}
+
+// TestDoStopsRetryWaitWhenContextIsCanceled 验证重试等待期间取消后不会再次发送请求。
+func TestDoStopsRetryWaitWhenContextIsCanceled(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	calls := 0
+	client := Client{
+		HTTP: &http.Client{Transport: transportFunc(func(*http.Request) (*http.Response, error) {
+			calls++
+			return response(http.StatusServiceUnavailable, "temporary"), nil
+		})},
+		Wait: func(time.Duration) { cancel() },
+	}
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://service.invalid/status", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.Do(request, true); !errors.Is(err, context.Canceled) {
+		t.Fatalf("Do() error = %v, want context.Canceled", err)
+	}
+	if calls != 1 {
+		t.Fatalf("request attempts = %d, want 1", calls)
+	}
 }
 
 // TestDoRetriesSafeRequest 验证允许重试的请求在首次传输失败后等待 3 秒并重试一次。

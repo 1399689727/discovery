@@ -3,6 +3,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"strings"
 	"testing"
 
@@ -14,7 +15,7 @@ import (
 // TestRunRejectsInvalidCommandBeforeLoadingConfig 验证非法命令不继续读取配置。
 func TestRunRejectsInvalidCommandBeforeLoadingConfig(t *testing.T) {
 	var stderr bytes.Buffer
-	code := run([]string{"invalid"}, t.TempDir()+"/absent.ini", &stderr)
+	code := run(context.Background(), []string{"invalid"}, t.TempDir()+"/absent.ini", &stderr)
 	if code != 2 {
 		t.Fatalf("exit code = %d, want 2", code)
 	}
@@ -48,7 +49,7 @@ func TestBuildBackendsHonorsSwitchOrder(t *testing.T) {
 // TestRunRejectsMissingConfigBeforeBuildingAdapters 验证缺失配置在构建适配器前失败。
 func TestRunRejectsMissingConfigBeforeBuildingAdapters(t *testing.T) {
 	var stderr bytes.Buffer
-	code := run(nil, t.TempDir()+"/absent.ini", &stderr)
+	code := run(context.Background(), nil, t.TempDir()+"/absent.ini", &stderr)
 	if code != 2 {
 		t.Fatalf("exit code = %d, want 2", code)
 	}

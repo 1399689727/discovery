@@ -1,0 +1,21 @@
+{
+  "source": "/Users/wecash/.codex/standards",
+  "project_type": "go",
+  "languages": [
+    "go"
+  ],
+  "managed_files": {
+    "SDD standard.md": {
+      "source_sha256": "fa55f044690d65c4712305c2e9af2ea27dcf7310684f9e127e1e52ecb61a7799",
+      "target_sha256": "fa55f044690d65c4712305c2e9af2ea27dcf7310684f9e127e1e52ecb61a7799"
+    },
+    "Code comment.md": {
+      "source_sha256": "4e001fb7e20c19556fc3a1f13b917dba240cfa4283f1bef8834b45375a0060d6",
+      "target_sha256": "4e001fb7e20c19556fc3a1f13b917dba240cfa4283f1bef8834b45375a0060d6"
+    },
+    "Go project standard.md": {
+      "source_sha256": "66096334039fac9ce69eb79bef337e4cf656ecb200edc72ac6507f54734dbf76",
+      "target_sha256": "66096334039fac9ce69eb79bef337e4cf656ecb200edc72ac6507f54734dbf76"
+    }
+  }
+}

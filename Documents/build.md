@@ -1,6 +1,6 @@
 # 构建与运行准备
 
-Discovery 是运行在 Linux 数据库服务器上的 Go 命令行工具：它发现本机服务，并按配置维护 N9E v3 或 Prometheus/Telegraf 监控链路。系统背景和用户可观察行为见[行为规格](SDD/specs/discovery-operations/spec.md)，组件职责与数据流见[技术设计](SDD/design.md)。
+Discovery 是运行在 Linux 数据库服务器上的 Go 命令行工具：它发现本机服务，并按配置维护 N9E v3 或 Prometheus/Telegraf 监控链路。系统背景和用户可观察行为见[系统基线](SDD/specs/system-baseline.md)，组件职责与数据流见[技术设计](SDD/design.md)。
 
 ## 兼容基线
 
@@ -19,7 +19,7 @@ discovery [--debug] [query|update|update_force|delete]
 ./discovery --debug update
 ```
 
-凭据应通过权限受限的 `/etc/discovery.ini` 提供，不要写入版本控制、命令行记录或日志。DBA、N9E 和飞书令牌属于平台接口凭据，应按配置要求设置；下列账号是 Prometheus/Telegraf 更新流程用于服务验证和采集的中间件账号。
+凭据应通过权限受限的 `/etc/discovery.ini` 提供，不要写入版本控制、命令行记录或日志。DBA、N9E 和飞书令牌属于平台接口凭据，应按配置要求设置；下列账号是 Prometheus/Telegraf 更新流程用于服务验证和采集的中间件账号。四项 `user:::password` 配置均可留空以匿名探测；配置非空时用户名必须存在且格式必须正确，否则更新报错。
 
 | 中间件 | Discovery 配置项 | 凭据来源或用途 |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ discovery [--debug] [query|update|update_force|delete]
 | MongoDB | `[pro] MgoUserPwd=user:::password` | 验证连接并生成 `inputs.mongodb`。 |
 | RabbitMQ | `[pro] RabbitUserPwd=user:::password` | 验证 `/api/overview` 并生成 `inputs.rabbitmq`。 |
 | Elasticsearch | `[pro] ESUserPwd=user:::password` | 请求 `/_cat/nodes` 并生成 `inputs.elasticsearch`。 |
-| Redis / Codis | 本机 Redis 配置文件 | Discovery 从对应配置文件读取 `requirepass`。 |
+| Redis / Codis | 本机 Redis 配置文件 | Discovery 从对应配置文件读取 `requirepass`；没有密码指令时按匿名探测。密码读取或认证失败会记录并通知，但仍登记服务并生成 Telegraf 配置。 |
 
 ## 中间件账号准备
 

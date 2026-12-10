@@ -30,10 +30,6 @@ func (c Client) Do(request *http.Request, retrySafe bool) (*http.Response, error
 	if delay == 0 {
 		delay = 3 * time.Second
 	}
-	wait := c.Wait
-	if wait == nil {
-		wait = time.Sleep
-	}
 	attempts := 1
 	if retrySafe {
 		attempts = 2
@@ -41,7 +37,9 @@ func (c Client) Do(request *http.Request, retrySafe bool) (*http.Response, error
 	var lastErr error
 	for attempt := 0; attempt < attempts; attempt++ {
 		if attempt > 0 {
-			wait(delay)
+			if err := waitContext(request.Context(), c.Wait, delay); err != nil {
+				return nil, err
+			}
 		}
 		current := request
 		if attempt > 0 {
@@ -66,6 +64,22 @@ func (c Client) Do(request *http.Request, retrySafe bool) (*http.Response, error
 		}
 	}
 	return nil, lastErr
+}
+
+// waitContext 等待重试间隔，并在请求取消时立即结束等待。
+func waitContext(ctx context.Context, injected func(time.Duration), delay time.Duration) error {
+	if injected != nil {
+		injected(delay)
+		return ctx.Err()
+	}
+	timer := time.NewTimer(delay)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
+	}
 }
 
 // DoJSON 执行 JSON API 请求并读取响应体，安全重放必须显式声明。
